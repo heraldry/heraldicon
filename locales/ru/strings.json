@@ -986,7 +986,8 @@
     "segments": "Сегменты",
     "topology": "Топология",
     "editor": {
-      "shift-info": "Shift - add or remove points"
+      "shift-info": "Shift - add or remove points",
+      "snap-to-grid": "Привязка к сетке"
     },
     "layer": "layer"
   },

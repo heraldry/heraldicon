@@ -1003,7 +1003,8 @@
     "segments": "Segments",
     "topology": "Topologie",
     "editor": {
-      "shift-info": "Shift - ajouter ou supprimer des points"
+      "shift-info": "Shift - ajouter ou supprimer des points",
+      "snap-to-grid": "Aligner sur la grille"
     },
     "layer": "calque"
   },

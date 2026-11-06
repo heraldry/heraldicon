@@ -164,7 +164,10 @@
     "layering-presets-choice": {},
     "flow-presets-choice": {},
     "button": {},
-    "segment-type-choice": {}
+    "segment-type-choice": {},
+    "editor": {
+      "snap-to-grid": "Ajustar à grelha"
+    }
   },
   "line": {
     "type": {

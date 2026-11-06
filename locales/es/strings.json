@@ -1003,7 +1003,8 @@
     "segments": "Segmentos",
     "topology": "Topología",
     "editor": {
-      "shift-info": "Mayús - añadir o quitar puntos"
+      "shift-info": "Mayús - añadir o quitar puntos",
+      "snap-to-grid": "Ajustar a la cuadrícula"
     },
     "layer": "capa"
   },

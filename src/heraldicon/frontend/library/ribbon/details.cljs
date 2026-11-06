@@ -35,6 +35,12 @@
 (def ^:private preview-margin
   10)
 
+(def ^:private grid-step
+  10)
+
+(def ^:private major-grid-step
+  50)
+
 (def ^:private ribbon-min-x
   (- (/ preview-width 2)))
 
@@ -60,20 +66,28 @@
   (fn [db _]
     (update-in db [:ui :ribbon-edit :show-points?] not)))
 
+(macros/reg-event-db ::edit-toggle-snap-to-grid
+  (fn [db _]
+    (update-in db [:ui :ribbon-edit :snap-to-grid?] not)))
+
 (defn- snap-point
-  "Rounds the point to whole units; mouse positions carry pixel noise in their
-  fractions."
-  [p]
-  (-> p
-      (update :x js/Math.round)
-      (update :y js/Math.round)))
+  "Rounds the point to whole units, or to the grid with snap-to-grid on; mouse
+  positions carry pixel noise in their fractions."
+  [db p]
+  (let [step (if (get-in db [:ui :ribbon-edit :snap-to-grid?])
+               grid-step
+               1)
+        snap #(* step (js/Math.round (/ % step)))]
+    (-> p
+        (update :x snap)
+        (update :y snap))))
 
 (macros/reg-event-db ::edit-add-point
   (fn [db [_ path idx new-point]]
     (update-in db path
                (fn [points]
                  (vec (concat (take (inc idx) points)
-                              [(snap-point new-point)]
+                              [(snap-point db new-point)]
                               (drop (inc idx) points)))))))
 
 (defn- clamp-point [p]
@@ -155,10 +169,8 @@
     (let [{:keys [dx dy
                   path]} (get-in db [:ui :ribbon-edit :selected-point])]
       (cond-> (assoc-in db [:ui :ribbon-edit :mouse-position] pos)
-        path (assoc-in path (-> pos
-                                (v/sub (v/Vector. dx dy))
-                                clamp-point
-                                snap-point))))))
+        path (assoc-in path (snap-point db (clamp-point
+                                            (v/sub pos (v/Vector. dx dy)))))))))
 
 (macros/reg-event-db ::edit-mouse-leave
   (fn [db _]
@@ -303,10 +315,10 @@
 
 (defn- grid []
   [:g {:style {:pointer-events "none"}}
-   [grid-lines 10 {:stroke "#dddddd"
-                   :stroke-width 0.25}]
-   [grid-lines 50 {:stroke "#bbbbbb"
-                   :stroke-width 0.5}]
+   [grid-lines grid-step {:stroke "#dddddd"
+                          :stroke-width 0.25}]
+   [grid-lines major-grid-step {:stroke "#bbbbbb"
+                                :stroke-width 0.5}]
    [:path {:d (str "M 0," ribbon-min-y " V " ribbon-max-y
                    " M " ribbon-min-x ",0 H " ribbon-max-x)
            :style {:stroke "#888888"
@@ -386,7 +398,16 @@
       [tr :string.button/edit]]
      " "
      (when-not (= edit-mode :none)
-       [tr :string.ribbon.editor/shift-info])]))
+       [:<>
+        [tr :string.ribbon.editor/shift-info]
+        [:div {:style {:margin-top "5px"}}
+         [:input {:type "checkbox"
+                  :id "ribbon-snap-to-grid"
+                  :checked (boolean @(rf/subscribe [:get [:ui :ribbon-edit :snap-to-grid?]]))
+                  :on-change #(rf/dispatch [::edit-toggle-snap-to-grid])}]
+         [:label {:for "ribbon-snap-to-grid"
+                  :style {:margin-left "5px"}}
+          [tr :string.ribbon.editor/snap-to-grid]]]])]))
 
 (defn- ribbon-form [form-db-path]
   (rf/dispatch [::title/set-from-path-or-default

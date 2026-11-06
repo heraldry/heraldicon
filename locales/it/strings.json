@@ -987,7 +987,8 @@
     "segments": "Segmenti",
     "topology": "Topologia",
     "editor": {
-      "shift-info": "Shift - aggiungi o rimuovi punti"
+      "shift-info": "Shift - aggiungi o rimuovi punti",
+      "snap-to-grid": "Aggancia alla griglia"
     },
     "layer": "livello"
   },

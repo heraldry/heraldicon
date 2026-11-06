@@ -1004,7 +1004,8 @@
     "segments": "Segmente",
     "topology": "Topologie",
     "editor": {
-      "shift-info": "Umschalttaste - Punkt hinzufügen oder entfernen"
+      "shift-info": "Umschalttaste - Punkt hinzufügen oder entfernen",
+      "snap-to-grid": "Am Raster ausrichten"
     },
     "layer": "Ebene"
   },
