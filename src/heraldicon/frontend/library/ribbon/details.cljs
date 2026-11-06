@@ -60,12 +60,20 @@
   (fn [db _]
     (update-in db [:ui :ribbon-edit :show-points?] not)))
 
+(defn- snap-point
+  "Rounds the point to whole units; mouse positions carry pixel noise in their
+  fractions."
+  [p]
+  (-> p
+      (update :x js/Math.round)
+      (update :y js/Math.round)))
+
 (macros/reg-event-db ::edit-add-point
   (fn [db [_ path idx new-point]]
     (update-in db path
                (fn [points]
                  (vec (concat (take (inc idx) points)
-                              [new-point]
+                              [(snap-point new-point)]
                               (drop (inc idx) points)))))))
 
 (defn- clamp-point [p]
@@ -147,8 +155,10 @@
     (let [{:keys [dx dy
                   path]} (get-in db [:ui :ribbon-edit :selected-point])]
       (cond-> (assoc-in db [:ui :ribbon-edit :mouse-position] pos)
-        path (assoc-in path (clamp-point
-                             (v/sub pos (v/Vector. dx dy))))))))
+        path (assoc-in path (-> pos
+                                (v/sub (v/Vector. dx dy))
+                                clamp-point
+                                snap-point))))))
 
 (macros/reg-event-db ::edit-mouse-leave
   (fn [db _]
