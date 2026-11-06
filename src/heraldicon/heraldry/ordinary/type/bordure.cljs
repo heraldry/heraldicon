@@ -3,6 +3,7 @@
    [heraldicon.context :as c]
    [heraldicon.heraldry.cottising :as cottising]
    [heraldicon.heraldry.field.environment :as environment]
+   [heraldicon.heraldry.line.closed-path :as closed-path]
    [heraldicon.heraldry.line.core :as line]
    [heraldicon.heraldry.ordinary.interface :as ordinary.interface]
    [heraldicon.heraldry.ordinary.post-process :as post-process]
@@ -108,7 +109,7 @@
         squiggly? (interface/render-option :squiggly? context)
         big-shape (shape/build-shape context :full)
         shape (cond-> edge
-                (not= (:type line) :straight) (line/modify-path line parent-environment))
+                (not= (:type line) :straight) (closed-path/modify-path line parent-environment))
         ;; squiggle only the contour for display; big-shape is the infinity
         ;; backdrop and must stay clean (squiggling it would resample a huge
         ;; perimeter for no visible gain). geometry reads :clean-shape.

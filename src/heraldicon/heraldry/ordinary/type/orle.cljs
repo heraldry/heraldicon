@@ -3,6 +3,7 @@
    [heraldicon.context :as c]
    [heraldicon.heraldry.cottising :as cottising]
    [heraldicon.heraldry.field.environment :as environment]
+   [heraldicon.heraldry.line.closed-path :as closed-path]
    [heraldicon.heraldry.line.core :as line]
    [heraldicon.heraldry.ordinary.auto-arrange :as auto-arrange]
    [heraldicon.heraldry.ordinary.interface :as ordinary.interface]
@@ -187,10 +188,10 @@
         parent-environment (interface/get-parent-field-environment context)
         squiggly? (interface/render-option :squiggly? context)
         outer-shape (cond-> outer-edge
-                      (not= (:type opposite-line) :straight) (line/modify-path opposite-line parent-environment
-                                                                               :outer-shape? true))
+                      (not= (:type opposite-line) :straight) (closed-path/modify-path opposite-line parent-environment
+                                                                                      :outer-shape? true))
         inner-shape (cond-> inner-edge
-                      (not= (:type line) :straight) (line/modify-path line parent-environment))
+                      (not= (:type line) :straight) (closed-path/modify-path line parent-environment))
         ;; both edges are derived from the (clean) parent shape, so squiggle
         ;; them for display while geometry keeps the clean :clean-shape.
         display-outer (cond-> outer-shape squiggly? squiggly/squiggly-path)
