@@ -313,7 +313,10 @@
                     :fill "#666666"
                     :pointer-events "none"
                     :user-select "none"}}
-     (str "x: " (js/Math.round x) ", y: " (js/Math.round y))]))
+     [:tspan (str "x: " (js/Math.round x))]
+     [:tspan {:x (- ribbon-max-x 10)
+              :dy "1.2em"}
+      (str "y: " (js/Math.round y))]]))
 
 (defn- preview [form-db-path]
   (let [[width height] [preview-width preview-height]
