@@ -24,6 +24,7 @@
    [heraldicon.heraldry.default :as default]
    [heraldicon.interface :as interface]
    [heraldicon.math.bounding-box :as bb]
+   [heraldicon.render.padlock :as padlock]
    [re-frame.core :as rf]))
 
 (defn- render-add-arms [x y size]
@@ -74,8 +75,9 @@
   (let [{arms-id :id
          version :version} @(rf/subscribe [:get (conj path :reference)])
         {:keys [status]
-         data-path :path} (when arms-id
-                            @(rf/subscribe [::entity-for-rendering/data arms-id version]))
+         data-path :path
+         :as arms-data} (when arms-id
+                          @(rf/subscribe [::entity-for-rendering/data arms-id version]))
         entity-path (when data-path
                       (conj data-path :entity))
         loaded? (= status :done)]
@@ -86,13 +88,14 @@
                   (c/<< :render-options-path (when loaded?
                                                (conj entity-path :data :achievement :render-options)))
                   (c/<< :override-render-options-path (conj form-db-path :data :render-options)))
-     :entity-path entity-path}))
+     :entity-path entity-path
+     :inaccessible? (padlock/inaccessible? arms-data)}))
 
 (defn- render-arms [form-db-path x y path & {:keys [font font-size]
                                              :or {font-size 12}}]
   (let [arms-name @(rf/subscribe [:get (conj path :name)])
         reference-deleted? @(rf/subscribe [:get (conj path :reference-deleted?)])
-        {:keys [context]} (arms-context form-db-path path)
+        {:keys [context inaccessible?]} (arms-context form-db-path path)
         bounding-box (interface/get-bounding-box context)
         [width height] (bb/size bounding-box)
         label (if reference-deleted?
@@ -103,6 +106,8 @@
      [arms-highlight path x y width height]
      [:g {:transform (str "translate(" (- x (/ width 2)) "," (- y (/ height 2)) ")")}
       [interface/render-component context]
+      (when inaccessible?
+        (padlock/badge width height))
       [:text.arms-title {:x (/ width 2)
                          :y (+ height 10 font-size)
                          :text-anchor "middle"

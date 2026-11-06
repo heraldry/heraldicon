@@ -25,9 +25,15 @@
      :override-render-options-path override-render-options-path
      :load-charge-data (fn [variant]
                          (let [charge-path (conj charge-data-path variant)]
-                           {:status :done
-                            :entity (interface/get-raw-data {:path charge-path})
-                            :path charge-path}))}))
+                           (if-let [entity (interface/get-raw-data {:path charge-path})]
+                             {:status :done
+                              :entity entity
+                              :path charge-path}
+                             ;; like the frontend's entity repository for a
+                             ;; charge the viewer may not load
+                             {:status :error
+                              :error (ex-info "Not found" {} :entity-not-found)
+                              :path charge-path})))}))
 
 (defn used-fonts
   "The fonts render-svg embeds. Call it inside export/with-render-state."

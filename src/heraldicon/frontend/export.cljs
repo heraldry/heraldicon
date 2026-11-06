@@ -28,10 +28,10 @@
     (when (every? (comp #{:done :error} :status) (vals charges))
       {:entity-data entity-data
        :charge-data-map (update-vals charges (fn [{:keys [status entity]}]
-                                               ;; what the server renders for a
-                                               ;; charge it can't fetch
-                                               (if (= status :error)
-                                                 {:data {:edn-data nil}}
+                                               ;; like the server, nil for a
+                                               ;; charge it can't fetch, which
+                                               ;; renders as a padlock
+                                               (when-not (= status :error)
                                                  entity)))})))
 
 (defn- collection-render-data [entity-data]
@@ -40,8 +40,10 @@
                            (let [{:keys [status entity]} @(rf/subscribe [::entity-for-rendering/data id version])]
                              (case status
                                :done (arms-render-data entity)
-                               ;; the server renders arms it can't fetch without data
-                               :error (arms-render-data nil)
+                               ;; like the server, an empty shield with a padlock
+                               ;; for arms it can't fetch
+                               :error (some-> (arms-render-data default/arms-entity)
+                                              (assoc :inaccessible? true))
                                nil))
                            (arms-render-data default/arms-entity)))
                        (-> entity-data :data :elements))]

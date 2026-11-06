@@ -14,6 +14,7 @@
    [heraldicon.math.vector :as v]
    [heraldicon.render.ir :as ir]
    [heraldicon.render.outline :as outline]
+   [heraldicon.render.padlock :as padlock]
    [heraldicon.svg.core :as svg]
    [heraldicon.svg.metadata :as svg.metadata]
    [heraldicon.svg.path :as path]
@@ -353,7 +354,11 @@
 (defmethod interface/properties :heraldry.charge.type/other [{:keys [load-charge-data] :as context}]
   (let [variant (interface/get-raw-data (c/++ context :variant))
         {charge-entity :entity
-         entity-path :path} (when variant (load-charge-data variant))
+         entity-path :path
+         :as charge-data} (when variant (load-charge-data variant))
+        charge-entity (if (padlock/inaccessible? charge-data)
+                        padlock/charge-entity
+                        charge-entity)
         {:keys [width
                 height
                 data

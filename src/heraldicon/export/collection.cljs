@@ -5,15 +5,19 @@
    [heraldicon.export.arms :as export.arms]
    [heraldicon.export.core :as export]
    [heraldicon.font :as font]
-   [heraldicon.interface :as interface]))
+   [heraldicon.interface :as interface]
+   [heraldicon.render.padlock :as padlock]))
 
 (defn- collection-element [name item x y font & {:keys [preview?
-                                                        font-size]
+                                                        font-size
+                                                        inaccessible?]
                                                  :or {font-size 12}}]
   (let [{:keys [width height]} (get item 1)]
     [:g {:transform (str "translate(" (- x (/ width 2)) "," (- y (/ height 2)) ")")}
      [:title name]
      item
+     (when inaccessible?
+       (padlock/badge width height))
      (when-not preview?
        [:text {:x (/ width 2)
                :y (+ height 10 font-size)
@@ -166,7 +170,8 @@
                          (not preview?) (+ 60))
                        font
                        :font-size font-size-arms
-                       :preview? preview?]])))
+                       :preview? preview?
+                       :inaccessible? (:inaccessible? (nth fetched-elements idx))]])))
             (range num-elements))
       (when add-url?
         [:text {:x margin
