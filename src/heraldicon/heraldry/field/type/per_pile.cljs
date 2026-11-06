@@ -171,7 +171,7 @@
         anchor (interface/get-sanitized-data (c/++ context :anchor))
         orientation (interface/get-sanitized-data (c/++ context :orientation))
         geometry (interface/get-sanitized-data (c/++ context :geometry))
-        orientation (assoc orientation :type :edge)
+        orientation (assoc orientation :extent :edge)
         geometry (assoc geometry :stretch 1)
         percentage-base (if (#{:left :right} (:point anchor))
                           height

@@ -155,11 +155,11 @@
                                                      :default 0
                                                      :ui/label :string.option/offset-y
                                                      :ui/step 0.1}
-                                          :type {:type :option.type/choice
-                                                 :choices pile/orientation-type-choices
-                                                 :default :edge
-                                                 :ui/label :string.render-options/mode
-                                                 :ui/element :ui.element/radio-select}))
+                                          :extent {:type :option.type/choice
+                                                   :choices pile/extent-choices
+                                                   :default :edge
+                                                   :ui/label :string.render-options/mode
+                                                   :ui/element :ui.element/radio-select}))
       :line line-style
       :opposite-line opposite-line-style
       :geometry {:size-mode size-mode-option

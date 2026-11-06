@@ -6,12 +6,12 @@
    [heraldicon.options :as options]
    [heraldicon.svg.intersection :as intersection]))
 
-(def orientation-type-choices
+(def extent-choices
   [[:string.option.orientation-type-choice/edge :edge]
    [:string.option.orientation-type-choice/orientation-point :point]])
 
-(def orientation-type-map
-  (options/choices->map orientation-type-choices))
+(def extent-map
+  (options/choices->map extent-choices))
 
 (defn diagonals [anchor-point point-point size]
   (let [direction (-> point-point
@@ -56,8 +56,7 @@
 (defn- calculate-properties-for-angle [environment shape anchor orientation
                                        {:keys [size stretch]}
                                        _thickness-base base-angle]
-  (let [orientation-type (or (:type orientation)
-                             :edge)
+  (let [extent (or (:extent orientation) :edge)
         alignment (-> anchor :alignment (or :middle))
         {real-anchor :real-anchor
          real-orientation :real-orientation} (position/calculate-anchor-and-orientation
@@ -66,7 +65,7 @@
                                               (assoc orientation :alignment :middle)
                                               0
                                               base-angle)
-        target-point (case orientation-type
+        target-point (case extent
                        :edge (intersection/last-with-shape real-anchor real-orientation shape :default? true)
                        real-orientation)
         direction-vector (v/sub target-point real-anchor)
@@ -105,8 +104,7 @@
                                            {:keys [size stretch]}
                                            thickness-base base-angle]
   (let [thickness (math/percent-of thickness-base size)
-        orientation-type (or (:type orientation)
-                             :edge)
+        extent (or (:extent orientation) :edge)
         {real-anchor :real-anchor
          real-orientation :real-orientation} (position/calculate-anchor-and-orientation
                                               environment
@@ -114,7 +112,7 @@
                                               orientation
                                               thickness
                                               base-angle)
-        target-point (case orientation-type
+        target-point (case extent
                        :edge (intersection/last-with-shape real-anchor real-orientation shape :default? true)
                        real-orientation)
         direction-vector (v/sub target-point real-anchor)

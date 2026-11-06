@@ -45,7 +45,7 @@
            :spacing-left
            :offset-x
            :offset-y
-           :type])
+           :extent])
 
          (when-not ordinary-group-position?
            [ordinary-group-options/elements ordinary-context])]]])))

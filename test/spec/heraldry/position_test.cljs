@@ -20,7 +20,7 @@
 
     {:alignment (tu/example :heraldry.position/alignment)}
 
-    {:type (tu/example :heraldry.position/type)}))
+    {:extent (tu/example :heraldry.position/extent)}))
 
 (deftest invalid-position
   (are [form] (tu/invalid? :heraldry/position form)
@@ -36,4 +36,4 @@
 
     {:alignment :wrong}
 
-    {:type :wrong}))
+    {:extent :wrong}))

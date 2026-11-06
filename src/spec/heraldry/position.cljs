@@ -11,7 +11,7 @@
 (s/def :heraldry.position/spacing-top number?)
 (s/def :heraldry.position/spacing-left number?)
 (s/def :heraldry.position/alignment (su/key-in? position/alignment-map))
-(s/def :heraldry.position/type (su/key-in? pile/orientation-type-map))
+(s/def :heraldry.position/extent (su/key-in? pile/extent-map))
 
 (s/def :heraldry/position (s/keys :opt-un [:heraldry.position/point
                                            :heraldry.position/offset-x
@@ -19,4 +19,4 @@
                                            :heraldry.position/spacing-top
                                            :heraldry.position/spacing-left
                                            :heraldry.position/alignment
-                                           :heraldry.position/type]))
+                                           :heraldry.position/extent]))

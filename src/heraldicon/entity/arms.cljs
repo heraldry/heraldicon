@@ -1,5 +1,6 @@
 (ns heraldicon.entity.arms
   (:require
+   [clojure.walk :as walk]
    [heraldicon.config :as config]
    [heraldicon.entity.id :as id]))
 
@@ -49,3 +50,23 @@
                          not)))
        (map :escutcheon)
        set))
+
+(defn- type->extent [orientation]
+  ;; a :type next to an :extent can only come from a cached old client, which
+  ;; makes it the more recent choice
+  (if (contains? orientation :type)
+    (-> orientation
+        (assoc :extent (:type orientation))
+        (dissoc :type))
+    orientation))
+
+(defn upgrade-data
+  "Upgrades arms data written by older versions of the editor: renames
+   :type to :extent in orientation maps."
+  [data]
+  (walk/postwalk (fn [node]
+                   (if (and (map? node)
+                            (map? (:orientation node)))
+                     (update node :orientation type->extent)
+                     node))
+                 data))
