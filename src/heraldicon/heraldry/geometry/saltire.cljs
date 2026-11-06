@@ -1,4 +1,4 @@
-(ns heraldicon.heraldry.shared.saltire
+(ns heraldicon.heraldry.geometry.saltire
   (:require
    [heraldicon.math.vector :as v]))
 

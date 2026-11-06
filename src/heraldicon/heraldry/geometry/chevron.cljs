@@ -1,4 +1,4 @@
-(ns heraldicon.heraldry.shared.chevron
+(ns heraldicon.heraldry.geometry.chevron
   (:require
    [heraldicon.math.vector :as v]))
 

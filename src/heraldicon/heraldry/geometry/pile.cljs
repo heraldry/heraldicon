@@ -1,4 +1,4 @@
-(ns heraldicon.heraldry.shared.pile
+(ns heraldicon.heraldry.geometry.pile
   (:require
    [heraldicon.heraldry.position :as position]
    [heraldicon.math.core :as math]
