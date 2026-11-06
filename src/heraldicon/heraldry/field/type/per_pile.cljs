@@ -27,13 +27,6 @@
 (def size-mode-map
   (options/choices->map size-mode-choices))
 
-(def ^:private orientation-type-choices
-  [[:string.option.orientation-type-choice/edge :edge]
-   [:string.option.orientation-type-choice/orientation-point :point]])
-
-(def orientation-type-map
-  (options/choices->map orientation-type-choices))
-
 (defmethod field.interface/options field-type [context]
   (let [line-style (-> (line/options (c/++ context :line))
                        (options/override-if-exists [:offset :min] 0)

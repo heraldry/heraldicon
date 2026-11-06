@@ -30,10 +30,6 @@
 (def size-mode-map
   (options/choices->map size-mode-choices))
 
-(def ^:private orientation-type-choices
-  [[:string.option.orientation-type-choice/edge :edge]
-   [:string.option.orientation-type-choice/orientation-point :point]])
-
 (defmethod ordinary.interface/options ordinary-type [context]
   (let [line-style (-> (line/options (c/++ context :line))
                        (options/override-if-exists [:offset :min] 0)
@@ -160,7 +156,7 @@
                                                      :ui/label :string.option/offset-y
                                                      :ui/step 0.1}
                                           :type {:type :option.type/choice
-                                                 :choices orientation-type-choices
+                                                 :choices pile/orientation-type-choices
                                                  :default :edge
                                                  :ui/label :string.render-options/mode
                                                  :ui/element :ui.element/radio-select}))

@@ -3,7 +3,15 @@
    [heraldicon.heraldry.position :as position]
    [heraldicon.math.core :as math]
    [heraldicon.math.vector :as v]
+   [heraldicon.options :as options]
    [heraldicon.svg.intersection :as intersection]))
+
+(def orientation-type-choices
+  [[:string.option.orientation-type-choice/edge :edge]
+   [:string.option.orientation-type-choice/orientation-point :point]])
+
+(def orientation-type-map
+  (options/choices->map orientation-type-choices))
 
 (defn diagonals [anchor-point point-point size]
   (let [direction (-> point-point
