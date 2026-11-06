@@ -26,12 +26,13 @@
                auto-value-key :ui/auto-value} option
               step (or step 1)
               auto-value (when (and (nil? value)
-                                    (nil? current-value)
                                     auto-value-key)
                            (some-> (interface/get-auto-value auto-value-key context)
                                    (cond->
                                      integer? Math/round
                                      (not integer?) (round-to-step step))))
+              on-auto? (and (some? auto-value)
+                            (nil? current-value))
               value (or value
                         current-value
                         auto-value
@@ -62,12 +63,12 @@
                                      (rf/dispatch [:set context value])))
                      :style {:width "10em"}}]
             [:input {:type "text"
-                     :class (when (and (some? auto-value)
+                     :class (when (and on-auto?
                                        (not @focused?))
                               "auto-value")
                      :value (cond
                               @focused? @tmp-value
-                              (some? auto-value) auto-value
+                              on-auto? auto-value
                               (and (nil? current-value)
                                    default-display-value) default-display-value
                               :else value)

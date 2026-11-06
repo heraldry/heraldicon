@@ -245,16 +245,47 @@
            :height real-height
            :vertical-mask-shape vertical-mask-shape)))
 
+(defn- anchor-and-orientation [context parent-environment]
+  (let [anchor (interface/get-sanitized-data (c/++ context :anchor))
+        orientation (interface/get-sanitized-data (c/++ context :orientation))
+        anchor-override (c/get-key context :anchor-override)
+        environment-for-anchor (if anchor-override
+                                 (assoc-in parent-environment [:points :special] anchor-override)
+                                 parent-environment)
+        anchor (if anchor-override
+                 {:point :special
+                  :offset-x 0
+                  :offset-y 0}
+                 anchor)]
+    (position/calculate-anchor-and-orientation
+     environment-for-anchor
+     anchor
+     orientation
+     0
+     -90)))
+
+(defn- auto-target-size
+  "The width and height a charge on auto size fits into, before stretching:
+  its slot in a charge group, otherwise the space around its anchor."
+  [{:keys [points]} anchor-point slot-spacing]
+  (let [{:keys [left right top bottom]} points
+        min-x-distance (or (some-> slot-spacing :width (/ 2) (/ 0.9))
+                           (min (- (:x anchor-point) (:x left))
+                                (- (:x right) (:x anchor-point))))
+        min-y-distance (or (some-> slot-spacing :height (/ 2) (/ 0.8))
+                           (min (- (:y anchor-point) (:y top))
+                                (- (:y bottom) (:y anchor-point))))]
+    [(* min-x-distance 2 0.8)
+     (* min-y-distance 2 0.7)]))
+
 (defn process-shape [{:keys [size-default
                              auto-resize?]
                       :or {auto-resize? true}
                       :as context}
                      {:keys [base-shape base-width base-height]
                       :as base-properties}]
-  (let [{:keys [width height points]
+  (let [{:keys [width height]
          :as parent-environment} (interface/get-parent-field-environment context)
-        {:keys [left right top bottom]} points
-        anchor (interface/get-sanitized-data (c/++ context :anchor))
         orientation (interface/get-sanitized-data (c/++ context :orientation))
         size (if (interface/get-raw-data (c/++ context :geometry :size))
                (interface/get-sanitized-data (c/++ context :geometry :size))
@@ -265,38 +296,19 @@
         mirrored? (interface/get-sanitized-data (c/++ context :geometry :mirrored?))
         reversed? (interface/get-sanitized-data (c/++ context :geometry :reversed?))
         squiggly? (interface/render-option :squiggly? context)
-        anchor-override (c/get-key context :anchor-override)
         {:keys [slot-spacing
                 slot-angle]} (c/get-key context :charge-group)
-        environment-for-anchor (if anchor-override
-                                 (assoc-in parent-environment [:points :special] anchor-override)
-                                 parent-environment)
-        anchor (if anchor-override
-                 {:point :special
-                  :offset-x 0
-                  :offset-y 0}
-                 anchor)
         {anchor-point :real-anchor
-         orientation-point :real-orientation} (position/calculate-anchor-and-orientation
-                                               environment-for-anchor
-                                               anchor
-                                               orientation
-                                               0
-                                               -90)
+         orientation-point :real-orientation} (anchor-and-orientation context parent-environment)
         angle (+ (v/angle-to-point anchor-point orientation-point)
                  90)
-        min-x-distance (or (some-> slot-spacing :width (/ 2) (/ 0.9))
-                           (min (- (:x anchor-point) (:x left))
-                                (- (:x right) (:x anchor-point))))
-        min-y-distance (or (some-> slot-spacing :height (/ 2) (/ 0.8))
-                           (min (- (:y anchor-point) (:y top))
-                                (- (:y bottom) (:y anchor-point))))
+        [auto-width auto-height] (auto-target-size parent-environment anchor-point slot-spacing)
         target-width (if size
                        (math/percent-of width size)
-                       (* min-x-distance 2 0.8))
+                       auto-width)
         target-height (/ (if size
                            (math/percent-of height size)
-                           (* min-y-distance 2 0.7))
+                           auto-height)
                          stretch)
         angle (if (and (-> orientation :point (= :angle))
                        slot-angle)
@@ -372,8 +384,9 @@
             :horizontal-mask-shape (some-> horizontal-mask-shape place)
             :vertical-mask-shape (some-> vertical-mask-shape place)})))
 
-;; The size that scales the charge as auto does: at an explicit size the scale
-;; is size/100 * min(width/base-width, height/(stretch * base-height)).
+;; The size that scales the charge as auto does, whatever its size is set to:
+;; at an explicit size the scale is
+;; size/100 * min(width/base-width, height/(stretch * base-height)).
 ;; Semy charges, helms and ornaments get their environment, and semy charges
 ;; their size, from context keys their renderers set, which the editor doesn't
 ;; have. Charges in a group get the group's slot spacing, the only one of those
@@ -387,13 +400,20 @@
                              (= (peek (pop path)) :charges)
                              (c/set-key :charge-group (-> (interface/get-properties (c/-- charge-context 2))
                                                           (select-keys [:slot-spacing]))))
-            {:keys [width height]} (interface/get-parent-field-environment charge-context)
-            {:keys [scale-x base-width base-height]} (interface/get-properties charge-context)
+            {:keys [width height]
+             :as parent-environment} (interface/get-parent-field-environment charge-context)
+            ;; the base size doesn't depend on the charge's size
+            {:keys [base-width base-height]} (interface/get-properties charge-context)
             stretch (interface/get-sanitized-data (c/++ charge-context :geometry :stretch))]
-        (when (and width height scale-x base-width base-height)
-          (/ (* 100 (Math/abs scale-x))
-             (min (/ width base-width)
-                  (/ height (* stretch base-height)))))))))
+        (when (and width height base-width base-height)
+          (let [{anchor-point :real-anchor} (anchor-and-orientation charge-context parent-environment)
+                [auto-width auto-height] (auto-target-size parent-environment
+                                                           anchor-point
+                                                           (:slot-spacing (c/get-key charge-context :charge-group)))]
+            (/ (* 100 (min (/ auto-width base-width)
+                           (/ auto-height (* stretch base-height))))
+               (min (/ width base-width)
+                    (/ height (* stretch base-height))))))))))
 
 (defmethod interface/environment :heraldry/charge [context]
   (let [{:keys [bounding-box anchor-point]} (interface/get-properties context)]
