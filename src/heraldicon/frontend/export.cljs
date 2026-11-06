@@ -8,6 +8,7 @@
    [heraldicon.export.arms :as export.arms]
    [heraldicon.export.collection :as export.collection]
    [heraldicon.export.core :as export]
+   [heraldicon.export.ribbon :as export.ribbon]
    [heraldicon.font :as font]
    [heraldicon.frontend.repository.entity-for-rendering :as entity-for-rendering]
    [heraldicon.heraldry.default :as default]
@@ -54,7 +55,8 @@
   [entity-type entity-data]
   (case entity-type
     :heraldicon.entity.type/arms (arms-render-data entity-data)
-    :heraldicon.entity.type/collection (collection-render-data entity-data)))
+    :heraldicon.entity.type/collection (collection-render-data entity-data)
+    :heraldicon.entity.type/ribbon {:entity-data entity-data}))
 
 (defn- fetch-base64 [url]
   (-> (js/fetch url)
@@ -109,6 +111,12 @@
      (with-render-state #(export.collection/render-svg entity-data elements
                                                        (assoc opts :font-data-uris font-data-uris))))))
 
+(defn- ribbon-svg [{:keys [entity-data]}]
+  (go-catch
+   (let [fonts (with-render-state #(export.ribbon/used-fonts entity-data))
+         font-data-uris (<? (fetch-font-data-uris fonts))]
+     (with-render-state #(export.ribbon/render-svg entity-data :font-data-uris font-data-uris)))))
+
 (defn next-paint
   "A promise that resolves once the browser has painted, e.g. a loading
   indicator, before work that blocks the page."
@@ -123,13 +131,15 @@
    (<!p (next-paint))
    (<? (case entity-type
          :heraldicon.entity.type/arms (arms-svg render-data opts)
-         :heraldicon.entity.type/collection (collection-svg render-data opts)))))
+         :heraldicon.entity.type/collection (collection-svg render-data opts)
+         :heraldicon.entity.type/ribbon (ribbon-svg render-data)))))
 
 (defn filename [entity-type entity-data suffix]
   (str (sanitize/filename (:name entity-data)
                           (case entity-type
                             :heraldicon.entity.type/arms "arms"
-                            :heraldicon.entity.type/collection "collection"))
+                            :heraldicon.entity.type/collection "collection"
+                            :heraldicon.entity.type/ribbon "ribbon"))
        suffix))
 
 (defn svg-dimensions

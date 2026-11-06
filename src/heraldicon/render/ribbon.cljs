@@ -182,6 +182,12 @@
                         idx])
                      (map-indexed vector curves))))))
 
+(defn used-fonts [context]
+  (into #{}
+        (keep (fn [j]
+                (interface/get-sanitized-data (c/++ context :segments j :font))))
+        (range (interface/get-list-size (c/++ context :segments)))))
+
 (defn render-standalone [context]
   (let [{:keys [svg-export?
                 target-width
@@ -207,11 +213,7 @@
                               scale])
                            [result-width
                             result-height
-                            1])
-        used-fonts (into #{}
-                         (keep (fn [j]
-                                 (interface/get-sanitized-data (c/++ context :segments j :font))))
-                         (range (interface/get-list-size (c/++ context :segments))))]
+                            1])]
     [:svg (merge
            {:viewBox (-> bounding-box
                          (bb/scale document-scale)
@@ -226,6 +228,6 @@
               :preserveAspectRatio "xMidYMin meet"}))
      (when (and svg-export?
                 embed-fonts)
-       [embed-fonts used-fonts])
+       [embed-fonts (used-fonts context)])
      [:g {:transform (str "scale(" document-scale "," document-scale ")")}
       [render context :argent :none :helmet-dark]]]))

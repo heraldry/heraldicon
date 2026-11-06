@@ -149,7 +149,8 @@
 
 (defn action [entity-type]
   (when (#{:heraldicon.entity.type/arms
-           :heraldicon.entity.type/collection} entity-type)
+           :heraldicon.entity.type/collection
+           :heraldicon.entity.type/ribbon} entity-type)
     (let [form-db-path (form/data-path entity-type)
           logged-in? @(rf/subscribe [::session/logged-in?])
           can-export? (and logged-in?

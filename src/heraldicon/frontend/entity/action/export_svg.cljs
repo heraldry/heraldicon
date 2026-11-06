@@ -22,9 +22,10 @@
                                               :add-url? (= entity-type :heraldicon.entity.type/collection)))]
           (export-download/trigger-blob (js/Blob. #js [svg-data] #js {:type "image/svg+xml"})
                                         (export/filename entity-type (:entity-data render-data)
-                                                         (if clip?
-                                                           " (clips).svg"
-                                                           " (masks).svg"))))
+                                                         (cond
+                                                           (= entity-type :heraldicon.entity.type/ribbon) ".svg"
+                                                           clip? " (clips).svg"
+                                                           :else " (masks).svg"))))
 
         (catch :default e
           (log/error e "generate svg error"))
@@ -37,8 +38,11 @@
     {::export-svg [entity-type render-data clip?]}))
 
 (defn action [entity-type & {:keys [clip?]}]
-  (when (#{:heraldicon.entity.type/arms
-           :heraldicon.entity.type/collection} entity-type)
+  (when (or (#{:heraldicon.entity.type/arms
+               :heraldicon.entity.type/collection} entity-type)
+            ;; ribbons have neither masks nor clips
+            (and (= entity-type :heraldicon.entity.type/ribbon)
+                 (not clip?)))
     (let [form-db-path (form/data-path entity-type)
           logged-in? @(rf/subscribe [::session/logged-in?])
           can-export? (and logged-in?
@@ -46,9 +50,10 @@
                            (not @(rf/subscribe [::form/unsaved-changes? entity-type])))
           render-data (when can-export?
                         (export/render-data entity-type @(rf/subscribe [:get form-db-path])))]
-      {:title (string/str-tr :string.button/export (if clip?
-                                                     " (SVG, clips)"
-                                                     " (SVG, masks)"))
+      {:title (string/str-tr :string.button/export (cond
+                                                     (= entity-type :heraldicon.entity.type/ribbon) " (SVG)"
+                                                     clip? " (SVG, clips)"
+                                                     :else " (SVG, masks)"))
        :icon "fas fa-file-export"
        :handler (when render-data
                   #(rf/dispatch [::invoke entity-type render-data clip?]))
