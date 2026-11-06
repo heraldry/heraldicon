@@ -407,6 +407,19 @@
 (defattribute get-auto-arrangement [ordinary-type context]
   (auto-arrangement ordinary-type context))
 
+;; The value an option left on auto actually takes, where the component
+;; computes it instead of using the option's default, e.g. a charge's size
+;; fitted to the space around it. Dispatches on the option's :ui/auto-value,
+;; context is the option's; nil where the value can't be computed.
+(defmulti auto-value (fn [auto-value-key _context]
+                       auto-value-key))
+
+(defmethod auto-value :default [_auto-value-key _context]
+  nil)
+
+(defattribute get-auto-value [auto-value-key context]
+  (auto-value auto-value-key context))
+
 (defmulti parent-field-environment effective-component-type)
 
 (defmethod parent-field-environment :default [context]

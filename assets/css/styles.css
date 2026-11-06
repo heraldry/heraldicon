@@ -1781,3 +1781,7 @@ ul.parser-warnings li {
 .charge-type-filter {
   background-color: #fff;
 }
+
+.ui-setting input.auto-value {
+  color: #999;
+}

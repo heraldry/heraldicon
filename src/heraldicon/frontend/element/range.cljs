@@ -1,5 +1,6 @@
 (ns heraldicon.frontend.element.range
   (:require
+   [clojure.string :as str]
    [heraldicon.frontend.element.core :as element]
    [heraldicon.frontend.element.value-mode-select :as value-mode-select]
    [heraldicon.frontend.language :refer [tr]]
@@ -9,6 +10,10 @@
    [re-frame.core :as rf]
    [reagent.core :as r]))
 
+(defn- round-to-step [value step]
+  (let [decimals (count (second (str/split (str step) #"\.")))]
+    (js/parseFloat (.toFixed value decimals))))
+
 (defn range-input [_]
   (let [tmp-value (r/atom nil)
         focused? (r/atom false)]
@@ -17,10 +22,19 @@
         (let [component-id (uid/generate "range")
               current-value (interface/get-raw-data context)
               {:keys [inherited default min max integer? default-display-value]
-               :ui/keys [label tooltip step]} option
+               :ui/keys [label tooltip step]
+               auto-value-key :ui/auto-value} option
               step (or step 1)
+              auto-value (when (and (nil? value)
+                                    (nil? current-value)
+                                    auto-value-key)
+                           (some-> (interface/get-auto-value auto-value-key context)
+                                   (cond->
+                                     integer? Math/round
+                                     (not integer?) (round-to-step step))))
               value (or value
                         current-value
+                        auto-value
                         inherited
                         default
                         min)]
@@ -48,12 +62,15 @@
                                      (rf/dispatch [:set context value])))
                      :style {:width "10em"}}]
             [:input {:type "text"
-                     :value (if @focused?
-                              @tmp-value
-                              (if (and (nil? current-value)
-                                       default-display-value)
-                                default-display-value
-                                value))
+                     :class (when (and (some? auto-value)
+                                       (not @focused?))
+                              "auto-value")
+                     :value (cond
+                              @focused? @tmp-value
+                              (some? auto-value) auto-value
+                              (and (nil? current-value)
+                                   default-display-value) default-display-value
+                              :else value)
                      :on-focus #(do
                                   (swap! tmp-value (fn [_] (str value)))
                                   (swap! focused? (fn [_] true)))
@@ -73,6 +90,7 @@
                              :width "2em"
                              :margin-left "0.5em"}}]
             [value-mode-select/value-mode-select context
+             :auto-value auto-value
              :disabled? disabled?
              :on-change on-change]]])))))
 

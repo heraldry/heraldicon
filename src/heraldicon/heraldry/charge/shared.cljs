@@ -121,6 +121,7 @@
                        :default 50
                        :default-display-value "auto"
                        :ui/label :string.option/size
+                       :ui/auto-value ::size
                        :ui/step 0.1}
                 :stretch {:type :option.type/range
                           :min 0.1
@@ -370,6 +371,29 @@
             :top-left base-top-left
             :horizontal-mask-shape (some-> horizontal-mask-shape place)
             :vertical-mask-shape (some-> vertical-mask-shape place)})))
+
+;; The size that scales the charge as auto does: at an explicit size the scale
+;; is size/100 * min(width/base-width, height/(stretch * base-height)).
+;; Semy charges, helms and ornaments get their environment, and semy charges
+;; their size, from context keys their renderers set, which the editor doesn't
+;; have. Charges in a group get the group's slot spacing, the only one of those
+;; keys that affects the scale.
+(defmethod interface/auto-value ::size [_ context]
+  (let [{:keys [path]
+         :as charge-context} (c/-- context 2)]
+    (when (and (int? (peek path))
+               (not-any? #{:charge :helms :ornaments} path))
+      (let [charge-context (cond-> charge-context
+                             (= (peek (pop path)) :charges)
+                             (c/set-key :charge-group (-> (interface/get-properties (c/-- charge-context 2))
+                                                          (select-keys [:slot-spacing]))))
+            {:keys [width height]} (interface/get-parent-field-environment charge-context)
+            {:keys [scale-x base-width base-height]} (interface/get-properties charge-context)
+            stretch (interface/get-sanitized-data (c/++ charge-context :geometry :stretch))]
+        (when (and width height scale-x base-width base-height)
+          (/ (* 100 (Math/abs scale-x))
+             (min (/ width base-width)
+                  (/ height (* stretch base-height)))))))))
 
 (defmethod interface/environment :heraldry/charge [context]
   (let [{:keys [bounding-box anchor-point]} (interface/get-properties context)]

@@ -301,3 +301,7 @@
 .dark .blazonry-editor-input {
   caret-color: #ccc;
 }
+
+.dark .ui-setting input.auto-value {
+  color: #777;
+}

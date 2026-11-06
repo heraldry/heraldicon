@@ -7,7 +7,7 @@
    [heraldicon.options :as options]
    [re-frame.core :as rf]))
 
-(defn value-mode-select [context & {:keys [display-fn disabled? on-change default-option]}]
+(defn value-mode-select [context & {:keys [display-fn disabled? on-change default-option auto-value]}]
   (let [current-value (interface/get-raw-data context)
         handler-for-value (fn [new-value]
                             (js-event/handled
@@ -26,6 +26,7 @@
                            ((options/choices->map choices) v)))
                        identity)
         effective-value (->> [current-value
+                              auto-value
                               inherited
                               default]
                              (keep (fn [v]
@@ -41,7 +42,9 @@
                    (some? default)) (conj {:title (string/str-tr (if (some? inherited)
                                                                    :string.miscellaneous/inherited
                                                                    :string.miscellaneous/auto)
-                                                                 " (" (display-fn (or inherited default)) ")")
+                                                                 " (" (display-fn (if (some? auto-value)
+                                                                                    auto-value
+                                                                                    (or inherited default))) ")")
                                            :icon (if (some? current-value)
                                                    "far fa-square"
                                                    "far fa-check-square")
