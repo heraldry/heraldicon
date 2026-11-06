@@ -521,7 +521,21 @@
                                              adjusted-charge-without-shading
                                              layer-separator-colours
                                              0)
-            picks (picked-replacements tincture context)
+            transform (str "translate(" (v/->str anchor-point) ")"
+                           "rotate(" angle ")"
+                           "scale(" scale-x "," scale-y ")"
+                           "translate(" (v/->str top-left) ")")
+            reverse-transform (str "translate(" (-> top-left (v/mul -1) v/->str) ")"
+                                   "scale(" (/ 1 scale-x) "," (/ 1 scale-y) ")"
+                                   "rotate(" (- angle) ")"
+                                   "translate(" (-> anchor-point (v/mul -1) v/->str) ")")
+            ;; patterns fill and stroke in the charge's own frame, like the
+            ;; field, which the reverse transform puts back in the frame of the
+            ;; field around the charge, so furs and hatchings align and keep
+            ;; their size
+            transformed-picks (update-vals (picked-replacements tincture context)
+                                           #(render/transformed-fill % reverse-transform))
+            picks (update-vals transformed-picks :fill)
             outline-colour (outline/color context)
             coloured-charge (when-not field-colour
                               (colour-charge adjusted-charge-without-shading
@@ -550,14 +564,6 @@
                                                adjusted-charge
                                                placeholder-colours
                                                layer-separator-colour-for-shadow-highlight))
-            transform (str "translate(" (v/->str anchor-point) ")"
-                           "rotate(" angle ")"
-                           "scale(" scale-x "," scale-y ")"
-                           "translate(" (v/->str top-left) ")")
-            reverse-transform (str "translate(" (-> top-left (v/mul -1) v/->str) ")"
-                                   "scale(" (/ 1 scale-x) "," (/ 1 scale-y) ")"
-                                   "rotate(" (- angle) ")"
-                                   "translate(" (-> anchor-point (v/mul -1) v/->str) ")")
             shading-layers [:<>
                             (when render-shadow?
                               [:g {:mask (str "url(#" (:id shadow-mask) ")")}
@@ -581,7 +587,7 @@
                                        (not (or svg-export?
                                                 preview-original?)))
                                (clip-path-def charge-shapes base-width base-height))]
-        (-> ir/blank
+        (-> (reduce ir/add-def ir/blank (keep :def (vals transformed-picks)))
             (cond->
               shadow-mask (->
                             (ir/add-def [:mask {:id (:id (:helper shadow-mask))}

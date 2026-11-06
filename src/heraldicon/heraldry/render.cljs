@@ -59,6 +59,18 @@
                   :xlinkHref href
                   :patternTransform pattern-transform}]))))
 
+(defn transformed-fill
+  "The fill, a colour or a pattern url, with a pattern replaced by one that
+  carries pattern-transform, and the pattern def it needs, if any."
+  [fill pattern-transform]
+  (let [pattern-id (second (re-matches #"url\(#(.+)\)" fill))]
+    (if (and pattern-id
+             (not (str/blank? pattern-transform)))
+      (let [pattern (transformed-pattern pattern-id pattern-transform)]
+        {:fill (str "url(#" (-> pattern second :id) ")")
+         :def pattern})
+      {:fill fill})))
+
 (defn direct-fill
   "The fill to paint a field's shape with directly, a colour or a pattern url,
   and the pattern def it needs, if any, or nil if the field needs the masked
@@ -67,14 +79,7 @@
   [field-context transform]
   (when (paint-directly? field-context)
     (when-let [fill (tincture/plain-fill field-context)]
-      (let [pattern-id (second (re-matches #"url\(#(.+)\)" fill))
-            pattern-transform (str transform (tincture/pattern-transform field-context))]
-        (if (and pattern-id
-                 (not (str/blank? pattern-transform)))
-          (let [pattern (transformed-pattern pattern-id pattern-transform)]
-            {:fill (str "url(#" (-> pattern second :id) ")")
-             :def pattern})
-          {:fill fill})))))
+      (transformed-fill fill (str transform (tincture/pattern-transform field-context))))))
 
 (defn shape-fill
   "The shape of a field filled directly with a colour or pattern, instead of a
