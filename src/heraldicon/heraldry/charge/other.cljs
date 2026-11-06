@@ -231,6 +231,26 @@
         :mask-inverted (mask-def "charge-mask-inverted" mask-inverted)
         :mask-base (mask-def "charge-mask-base" mask-base)}))))
 
+;; where the parts of the given kinds show, so a pattern can be drawn there in
+;; the field's frame; a pattern filling the parts directly would follow the
+;; charge's transform and any transforms inside the charge's SVG
+(def ^:private pattern-mask-def
+  (cache/memoize
+   ::pattern-mask-def
+   (fn pattern-mask-def [data placeholder-colours kinds hide-lower-layer?]
+     (mask-def "charge-pattern-mask"
+               (replace-colours
+                data
+                (fn [colour]
+                  (if (str/starts-with? colour "url")
+                    "none"
+                    (let [kind (placeholder-colour-modifier placeholder-colours (colour/normalize colour))]
+                      (cond
+                        (kinds kind) "#fff"
+                        (and (= kind :layer-separator)
+                             (not hide-lower-layer?)) "none"
+                        :else "#000")))))))))
+
 (defn- shading-mask-colour [placeholder-colours layer-separator-colour]
   (fn [colour]
     (if (str/starts-with? colour "url")
@@ -508,6 +528,28 @@
                                                 tincture
                                                 outline-mode
                                                 hide-lower-layer?))
+            outline-colour (outline/color context)
+            ;; furs and hatchings are drawn through masks in the field's frame;
+            ;; below them their parts get the outline colour, like parts without
+            ;; a replacement
+            {pattern-picks true
+             colour-picks false} (group-by (fn [[_kind fill]]
+                                             (str/starts-with? fill "url"))
+                                           (picked-replacements tincture context))
+            pattern-masks (when-not (or preview-original?
+                                        landscape?
+                                        highlight-colours?)
+                            (mapv (fn [[fill kind-picks]]
+                                    {:fill fill
+                                     :mask (pattern-mask-def adjusted-charge-without-shading
+                                                             placeholder-colours
+                                                             (into #{} (map first) kind-picks)
+                                                             hide-lower-layer?)})
+                                  (group-by second pattern-picks)))
+            picks (into (into {} colour-picks)
+                        (map (fn [[kind _fill]]
+                               [kind outline-colour]))
+                        pattern-picks)
             ;; this is the one drawn on top of the masked field version, for the tincture replacements
             ;; and outline; the primary colour has no replacement here, which might make it shine through
             ;; around the edges, to prevent that, it is specifically replaced with black
@@ -521,22 +563,6 @@
                                              adjusted-charge-without-shading
                                              layer-separator-colours
                                              0)
-            transform (str "translate(" (v/->str anchor-point) ")"
-                           "rotate(" angle ")"
-                           "scale(" scale-x "," scale-y ")"
-                           "translate(" (v/->str top-left) ")")
-            reverse-transform (str "translate(" (-> top-left (v/mul -1) v/->str) ")"
-                                   "scale(" (/ 1 scale-x) "," (/ 1 scale-y) ")"
-                                   "rotate(" (- angle) ")"
-                                   "translate(" (-> anchor-point (v/mul -1) v/->str) ")")
-            ;; patterns fill and stroke in the charge's own frame, like the
-            ;; field, which the reverse transform puts back in the frame of the
-            ;; field around the charge, so furs and hatchings align and keep
-            ;; their size
-            transformed-picks (update-vals (picked-replacements tincture context)
-                                           #(render/transformed-fill % reverse-transform))
-            picks (update-vals transformed-picks :fill)
-            outline-colour (outline/color context)
             coloured-charge (when-not field-colour
                               (colour-charge adjusted-charge-without-shading
                                              placeholder-colours
@@ -564,6 +590,24 @@
                                                adjusted-charge
                                                placeholder-colours
                                                layer-separator-colour-for-shadow-highlight))
+            transform (str "translate(" (v/->str anchor-point) ")"
+                           "rotate(" angle ")"
+                           "scale(" scale-x "," scale-y ")"
+                           "translate(" (v/->str top-left) ")")
+            reverse-transform (str "translate(" (-> top-left (v/mul -1) v/->str) ")"
+                                   "scale(" (/ 1 scale-x) "," (/ 1 scale-y) ")"
+                                   "rotate(" (- angle) ")"
+                                   "translate(" (-> anchor-point (v/mul -1) v/->str) ")")
+            pattern-layers (into [:<>]
+                                 (map (fn [{:keys [fill mask]}]
+                                        [:g {:mask (str "url(#" (:id mask) ")")}
+                                         [:rect {:transform reverse-transform
+                                                 :x -500
+                                                 :y -500
+                                                 :width 1100
+                                                 :height 1100
+                                                 :fill fill}]]))
+                                 pattern-masks)
             shading-layers [:<>
                             (when render-shadow?
                               [:g {:mask (str "url(#" (:id shadow-mask) ")")}
@@ -587,7 +631,11 @@
                                        (not (or svg-export?
                                                 preview-original?)))
                                (clip-path-def charge-shapes base-width base-height))]
-        (-> (reduce ir/add-def ir/blank (keep :def (vals transformed-picks)))
+        (-> (reduce (fn [ir {:keys [mask]}]
+                      (ir/add-def ir [:mask {:id (:id mask)}
+                                      (:content mask)]))
+                    ir/blank
+                    pattern-masks)
             (cond->
               shadow-mask (->
                             (ir/add-def [:mask {:id (:id (:helper shadow-mask))}
@@ -650,7 +698,7 @@
                    highlight-colours? adjusted-charge
                    directly-coloured-charge [:<>
                                              (svg/make-unique-ids directly-coloured-charge)
-
+                                             pattern-layers
                                              shading-layers]
                    :else [:<>
                           (when (= outline-mode :keep)
@@ -670,6 +718,7 @@
                           [:g {:mask (str "url(#" (:id mask) ")")}
                            (svg/make-unique-ids coloured-charge)]
 
+                          pattern-layers
                           shading-layers])]]]
 
               (when (and (not svg-export?)
