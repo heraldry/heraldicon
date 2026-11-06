@@ -8,6 +8,7 @@
    [heraldicon.interface :as interface]
    [heraldicon.math.bounding-box :as bb]
    [heraldicon.math.vector :as v]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.shape :as shape]))
 
 (def field-type :heraldry.field.type/paly)
@@ -66,7 +67,7 @@
         parent-shape (interface/get-exact-parent-shape context)
         edges (mapv (fn [i]
                       (let [edge-x (+ x0 (* i part-width))]
-                        (v/intersections-with-shape
+                        (intersection/with-shape
                          (v/Vector. edge-x (:y top)) (v/Vector. edge-x (:y bottom))
                          parent-shape :default? true)))
                     (range num-fields-x))

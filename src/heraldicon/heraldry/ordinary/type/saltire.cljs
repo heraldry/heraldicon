@@ -15,6 +15,7 @@
    [heraldicon.math.core :as math]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.shape :as shape]))
 
 (def ordinary-type :heraldry.ordinary.type/saltire)
@@ -145,22 +146,22 @@
         corner-bottom (v/add anchor-point (v/Vector. 0 dy))
         corner-left (v/add anchor-point (v/Vector. (- dx) 0))
         corner-right (v/add anchor-point (v/Vector. dx 0))
-        top-1 (v/last-intersection-with-shape corner-top relative-top-left
-                                              parent-shape :default? true :relative? true)
-        top-2 (v/last-intersection-with-shape corner-top relative-top-right
-                                              parent-shape :default? true :relative? true)
-        bottom-1 (v/last-intersection-with-shape corner-bottom relative-bottom-right
-                                                 parent-shape :default? true :relative? true)
-        bottom-2 (v/last-intersection-with-shape corner-bottom relative-bottom-left
-                                                 parent-shape :default? true :relative? true)
-        left-1 (v/last-intersection-with-shape corner-left relative-bottom-left
+        top-1 (intersection/last-with-shape corner-top relative-top-left
+                                            parent-shape :default? true :relative? true)
+        top-2 (intersection/last-with-shape corner-top relative-top-right
+                                            parent-shape :default? true :relative? true)
+        bottom-1 (intersection/last-with-shape corner-bottom relative-bottom-right
                                                parent-shape :default? true :relative? true)
-        left-2 (v/last-intersection-with-shape corner-left relative-top-left
+        bottom-2 (intersection/last-with-shape corner-bottom relative-bottom-left
                                                parent-shape :default? true :relative? true)
-        right-1 (v/last-intersection-with-shape corner-right relative-top-right
-                                                parent-shape :default? true :relative? true)
-        right-2 (v/last-intersection-with-shape corner-right relative-bottom-right
-                                                parent-shape :default? true :relative? true)
+        left-1 (intersection/last-with-shape corner-left relative-bottom-left
+                                             parent-shape :default? true :relative? true)
+        left-2 (intersection/last-with-shape corner-left relative-top-left
+                                             parent-shape :default? true :relative? true)
+        right-1 (intersection/last-with-shape corner-right relative-top-right
+                                              parent-shape :default? true :relative? true)
+        right-2 (intersection/last-with-shape corner-right relative-bottom-right
+                                              parent-shape :default? true :relative? true)
         line-length (->> (concat (map (fn [v]
                                         (v/sub v corner-top))
                                       [top-1 top-2])

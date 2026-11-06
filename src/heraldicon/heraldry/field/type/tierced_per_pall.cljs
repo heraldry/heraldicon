@@ -12,6 +12,7 @@
    [heraldicon.math.bounding-box :as bb]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.shape :as shape]))
 
 (def field-type :heraldry.field.type/tierced-per-pall)
@@ -258,12 +259,12 @@
         [relative-left relative-right] (chevron/arm-diagonals pall-angle anchor-point orientation-point)
         relative-bottom (v/mul (v/add relative-left relative-right) -1)
         parent-shape (interface/get-exact-parent-shape context)
-        edge-bottom-end (v/last-intersection-with-shape anchor-point relative-bottom
-                                                        parent-shape :default? true :relative? true)
-        edge-left-end (v/last-intersection-with-shape anchor-point relative-left
+        edge-bottom-end (intersection/last-with-shape anchor-point relative-bottom
                                                       parent-shape :default? true :relative? true)
-        edge-right-end (v/last-intersection-with-shape anchor-point relative-right
-                                                       parent-shape :default? true :relative? true)
+        edge-left-end (intersection/last-with-shape anchor-point relative-left
+                                                    parent-shape :default? true :relative? true)
+        edge-right-end (intersection/last-with-shape anchor-point relative-right
+                                                     parent-shape :default? true :relative? true)
         line-length (->> (map (fn [v]
                                 (v/abs (v/sub v anchor-point)))
                               [edge-bottom-end edge-left-end edge-right-end])

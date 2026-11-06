@@ -2,6 +2,7 @@
   (:require
    [heraldicon.heraldry.line.core :as line]
    [heraldicon.math.vector :as v]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.path :as path]
    [heraldicon.util.cache :as cache]))
 
@@ -108,7 +109,7 @@
                       (* pattern-width-without-spacing))
            fess (-> environment :points :fess)
            top (-> environment :points :top)
-           intersection (v/last-intersection-with-shape fess top guiding-path)
+           intersection (intersection/last-with-shape fess top guiding-path)
            start-offset (-> intersection
                             :t2
                             (* full-length))

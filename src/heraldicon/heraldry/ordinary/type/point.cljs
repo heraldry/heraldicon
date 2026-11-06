@@ -13,6 +13,7 @@
    [heraldicon.math.core :as math]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.path :as path]
    [heraldicon.svg.shape :as shape]))
 
@@ -75,7 +76,7 @@
                            v/add
                            v/sub) corner-point (v/Vector. real-point-width 0))
         parent-shape (interface/get-parent-field-shape context)
-        [lower-left lower-right] (v/intersections-with-shape
+        [lower-left lower-right] (intersection/with-shape
                                   ideal-point-top ideal-point-side parent-shape :default? true)
         [lower-left lower-right] (if dexter?
                                    [lower-left lower-right]
@@ -149,7 +150,7 @@
                                    (-> direction :y Math/abs))
                         v/normal
                         (cond->
-                          dexter? (v/dot (v/Vector. 1 -1))))
+                          dexter? (v/mul-components (v/Vector. 1 -1))))
           direction-orthogonal (v/orthogonal direction)
           direction-orthogonal (if (neg? (:y direction-orthogonal))
                                  (v/mul direction-orthogonal -1)

@@ -19,20 +19,20 @@
                                                                orientation1-height))
                        (-> (v/Vector. (- (* 1.5 orientation1-height)) 0)
                            (v/rotate (- (- 90 angle)))
-                           (v/dot (v/Vector. -1 1))
+                           (v/mul-components (v/Vector. -1 1))
                            (v/add (v/Vector. length middle-height))))
         end (v/Vector. length middle-height)
         vf (if flipped?
              (v/Vector. 1 -1)
              (v/Vector. 1 1))]
     ["c"
-     (v/rotate (v/dot orientation1 vf) angle)
-     (v/rotate (v/dot orientation2 vf) angle)
-     (v/rotate (v/dot middle vf) angle)
+     (v/rotate (v/mul-components orientation1 vf) angle)
+     (v/rotate (v/mul-components orientation2 vf) angle)
+     (v/rotate (v/mul-components middle vf) angle)
      "c"
-     (v/rotate (v/dot orientation3 vf) angle)
-     (v/rotate (v/dot orientation4 vf) angle)
-     (v/rotate (v/dot end vf) angle)]))
+     (v/rotate (v/mul-components orientation3 vf) angle)
+     (v/rotate (v/mul-components orientation4 vf) angle)
+     (v/rotate (v/mul-components end vf) angle)]))
 
 (def pattern
   {:display-name :string.line.type/rayonny-spiked

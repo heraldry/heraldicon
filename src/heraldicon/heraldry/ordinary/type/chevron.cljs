@@ -17,6 +17,7 @@
    [heraldicon.math.core :as math]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.shape :as shape]))
 
 (def ordinary-type :heraldry.ordinary.type/chevron)
@@ -326,7 +327,7 @@
                            (v/angle-to-point direction-anchor-point
                                              origin-point))
             parent-shape (interface/get-parent-field-shape first-ordinary-context)
-            [upper-intersection lower-intersection] (v/intersections-with-shape
+            [upper-intersection lower-intersection] (intersection/with-shape
                                                      direction-anchor-point origin-point
                                                      parent-shape :default? true)
             min-y (- (v/abs (v/sub upper-intersection direction-anchor-point)))
@@ -481,10 +482,10 @@
         upper-right (v/add diagonal-right offset-upper)
         lower-right (v/add diagonal-right offset-lower)
         parent-shape (interface/get-parent-field-shape context)
-        intersection-upper-left (v/last-intersection-with-shape upper-corner upper-left parent-shape :default? true)
-        intersection-upper-right (v/last-intersection-with-shape upper-corner upper-right parent-shape :default? true)
-        intersection-lower-left (v/last-intersection-with-shape lower-corner lower-left parent-shape :default? true)
-        intersection-lower-right (v/last-intersection-with-shape lower-corner lower-right parent-shape :default? true)
+        intersection-upper-left (intersection/last-with-shape upper-corner upper-left parent-shape :default? true)
+        intersection-upper-right (intersection/last-with-shape upper-corner upper-right parent-shape :default? true)
+        intersection-lower-left (intersection/last-with-shape lower-corner lower-left parent-shape :default? true)
+        intersection-lower-right (intersection/last-with-shape lower-corner lower-right parent-shape :default? true)
         line-length (->> (concat (map (fn [v]
                                         (v/sub v lower-corner))
                                       [intersection-lower-left

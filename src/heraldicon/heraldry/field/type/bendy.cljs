@@ -10,6 +10,7 @@
    [heraldicon.math.bounding-box :as bb]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.path :as path]))
 
 (def field-type :heraldry.field.type/bendy)
@@ -161,7 +162,7 @@
                                  (-> direction :y Math/abs))
                       v/normal
                       (cond->
-                        sinister? (v/dot (v/Vector. 1 -1))))
+                        sinister? (v/mul-components (v/Vector. 1 -1))))
         angle (v/angle-to-point v/zero direction)
         transform-fn (fn transform-fn [v]
                        (if (instance? v/Vector v)
@@ -190,7 +191,7 @@
                      part-height)))
         edges (map (fn [i]
                      (let [edge-y (+ y0 (* i part-height))]
-                       (v/intersections-with-shape
+                       (intersection/with-shape
                         (v/Vector. (:min-x bounding-box) edge-y) (v/Vector. (:max-x bounding-box) edge-y)
                         rotated-parent-shape :default? true)))
                    (range num-fields-y))

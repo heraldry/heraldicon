@@ -3,7 +3,7 @@
    [heraldicon.math.vector :as v]))
 
 (defn mirror [v]
-  (v/dot v (v/Vector. -1 1)))
+  (v/mul-components v (v/Vector. -1 1)))
 
 (defn scale-vectors [vs width height-factor]
   (let [stretch (v/Vector. 1 height-factor)]
@@ -11,7 +11,7 @@
           (map (fn [[k v]]
                  [k (-> v
                         (v/mul width)
-                        (v/dot stretch))]))
+                        (v/mul-components stretch))]))
           vs)))
 
 (defn morph [from to t]

@@ -15,6 +15,7 @@
    [heraldicon.math.core :as math]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.shape :as shape]))
 
 (def ordinary-type :heraldry.ordinary.type/pale)
@@ -200,11 +201,11 @@
                    (- (:x anchor-point) (/ band-size 2))))
         right (+ left band-size)
         parent-shape (interface/get-parent-field-shape context)
-        [left-upper left-lower] (v/intersections-with-shape
+        [left-upper left-lower] (intersection/with-shape
                                  (v/Vector. left (:y top)) (v/Vector. left (:y bottom))
                                  parent-shape
                                  :default? true)
-        [right-upper right-lower] (v/intersections-with-shape
+        [right-upper right-lower] (intersection/with-shape
                                    (v/Vector. right (:y top)) (v/Vector. right (:y bottom))
                                    parent-shape
                                    :default? true)

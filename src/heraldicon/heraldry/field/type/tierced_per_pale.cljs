@@ -10,6 +10,7 @@
    [heraldicon.math.bounding-box :as bb]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.shape :as shape]))
 
 (def field-type :heraldry.field.type/tierced-per-pale)
@@ -70,10 +71,10 @@
         edge-1-x (- (:x anchor-point) (/ middle-width 2))
         edge-2-x (+ edge-1-x middle-width)
         parent-shape (interface/get-subfields-shape context)
-        [edge-1-top edge-1-bottom] (v/intersections-with-shape
+        [edge-1-top edge-1-bottom] (intersection/with-shape
                                     (v/Vector. edge-1-x (:y top)) (v/Vector. edge-1-x (:y bottom))
                                     parent-shape :default? true)
-        [edge-2-top edge-2-bottom] (v/intersections-with-shape
+        [edge-2-top edge-2-bottom] (intersection/with-shape
                                     (v/Vector. edge-2-x (:y top)) (v/Vector. edge-2-x (:y bottom))
                                     parent-shape :default? true)
         start-y (min (:y edge-1-top) (:y edge-2-top))

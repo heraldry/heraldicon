@@ -15,6 +15,7 @@
    [heraldicon.math.core :as math]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.shape :as shape]))
 
 (def ordinary-type :heraldry.ordinary.type/gore)
@@ -111,8 +112,8 @@
                                                orientation
                                                0
                                                -90)
-        intersection-left (v/last-intersection-with-shape anchor-point orientation-point parent-shape :default? true)
-        intersection-right (v/last-intersection-with-shape anchor-point (v/add anchor-point (v/Vector. 0 50)) parent-shape :default? true)
+        intersection-left (intersection/last-with-shape anchor-point orientation-point parent-shape :default? true)
+        intersection-right (intersection/last-with-shape anchor-point (v/add anchor-point (v/Vector. 0 50)) parent-shape :default? true)
         sinister? (> (:x intersection-left)
                      (:x anchor-point))
         [intersection-left intersection-right] (if sinister?

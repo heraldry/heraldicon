@@ -4,7 +4,7 @@
    [heraldicon.math.vector :as v]))
 
 (defn- flip [v]
-  (v/dot v (v/Vector. 1 -1)))
+  (v/mul-components v (v/Vector. 1 -1)))
 
 (def pattern
   {:display-name :string.line.type/flory-counter-flory

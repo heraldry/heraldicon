@@ -15,6 +15,7 @@
    [heraldicon.math.core :as math]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.shape :as shape]))
 
 (def ordinary-type :heraldry.ordinary.type/fess)
@@ -204,10 +205,10 @@
                     (- (:y anchor-point) (/ band-size 2))))
         lower (+ upper band-size)
         parent-shape (interface/get-parent-field-shape context)
-        [upper-left upper-right] (v/intersections-with-shape
+        [upper-left upper-right] (intersection/with-shape
                                   (v/Vector. (:x left) upper) (v/Vector. (:x right) upper)
                                   parent-shape :default? true)
-        [lower-left lower-right] (v/intersections-with-shape
+        [lower-left lower-right] (intersection/with-shape
                                   (v/Vector. (:x left) lower) (v/Vector. (:x right) lower)
                                   parent-shape :default? true)
         start-x (or arranged-start-x

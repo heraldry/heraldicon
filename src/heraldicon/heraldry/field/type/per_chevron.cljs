@@ -12,6 +12,7 @@
    [heraldicon.math.bounding-box :as bb]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.shape :as shape]))
 
 (def field-type :heraldry.field.type/per-chevron)
@@ -248,10 +249,10 @@
         angle-right (angle/normalize (v/angle-to-point v/zero relative-right))
         joint-angle (angle/normalize (- angle-left angle-right))
         parent-shape (interface/get-subfields-shape context)
-        edge-left (v/last-intersection-with-shape anchor-point relative-left parent-shape
-                                                  :default? true :relative? true)
-        edge-right (v/last-intersection-with-shape anchor-point relative-right parent-shape
-                                                   :default? true :relative? true)
+        edge-left (intersection/last-with-shape anchor-point relative-left parent-shape
+                                                :default? true :relative? true)
+        edge-right (intersection/last-with-shape anchor-point relative-right parent-shape
+                                                 :default? true :relative? true)
         line-length (max (v/abs (v/sub anchor-point edge-left))
                          (v/abs (v/sub anchor-point edge-right)))]
     (post-process/properties

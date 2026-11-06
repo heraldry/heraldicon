@@ -11,6 +11,7 @@
    [heraldicon.math.bounding-box :as bb]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.shape :as shape]))
 
 (def field-type :heraldry.field.type/gyronny)
@@ -111,22 +112,22 @@
         [relative-top-left relative-top-right
          relative-bottom-left relative-bottom-right] (saltire/arm-diagonals anchor-point orientation-point)
         parent-shape (interface/get-subfields-shape context)
-        top-left-end (v/last-intersection-with-shape anchor-point relative-top-left
-                                                     parent-shape :default? true :relative? true)
-        top-right-end (v/last-intersection-with-shape anchor-point relative-top-right
-                                                      parent-shape :default? true :relative? true)
-        bottom-left-end (v/last-intersection-with-shape anchor-point relative-bottom-left
-                                                        parent-shape :default? true :relative? true)
-        bottom-right-end (v/last-intersection-with-shape anchor-point relative-bottom-right
-                                                         parent-shape :default? true :relative? true)
-        left-end (v/last-intersection-with-shape anchor-point (v/Vector. -50 0)
-                                                 parent-shape :default? true :relative? true)
-        right-end (v/last-intersection-with-shape anchor-point (v/Vector. 50 0)
-                                                  parent-shape :default? true :relative? true)
-        top-end (v/last-intersection-with-shape anchor-point (v/Vector. 0 -50)
-                                                parent-shape :default? true :relative? true)
-        bottom-end (v/last-intersection-with-shape anchor-point (v/Vector. 0 50)
+        top-left-end (intersection/last-with-shape anchor-point relative-top-left
                                                    parent-shape :default? true :relative? true)
+        top-right-end (intersection/last-with-shape anchor-point relative-top-right
+                                                    parent-shape :default? true :relative? true)
+        bottom-left-end (intersection/last-with-shape anchor-point relative-bottom-left
+                                                      parent-shape :default? true :relative? true)
+        bottom-right-end (intersection/last-with-shape anchor-point relative-bottom-right
+                                                       parent-shape :default? true :relative? true)
+        left-end (intersection/last-with-shape anchor-point (v/Vector. -50 0)
+                                               parent-shape :default? true :relative? true)
+        right-end (intersection/last-with-shape anchor-point (v/Vector. 50 0)
+                                                parent-shape :default? true :relative? true)
+        top-end (intersection/last-with-shape anchor-point (v/Vector. 0 -50)
+                                              parent-shape :default? true :relative? true)
+        bottom-end (intersection/last-with-shape anchor-point (v/Vector. 0 50)
+                                                 parent-shape :default? true :relative? true)
         line-length (->> [top-end bottom-end
                           left-end right-end
                           top-left-end top-right-end

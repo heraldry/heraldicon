@@ -1,9 +1,7 @@
 (ns heraldicon.math.vector
   (:refer-clojure :exclude [abs])
   (:require
-   ["paper" :as paper]
-   [heraldicon.math.angle :as angle]
-   [heraldicon.util.cache :as cache]))
+   [heraldicon.math.angle :as angle]))
 
 (defrecord ^:export Vector [^js/Number x ^js/Number y])
 
@@ -32,7 +30,7 @@
   (^Vector [^Vector {x :x y :y} ^js/Number f]
    (Vector. (/ x f) (/ y f))))
 
-(defn dot ^Vector [^Vector {x1 :x y1 :y} ^Vector {x2 :x y2 :y}]
+(defn mul-components ^Vector [^Vector {x1 :x y1 :y} ^Vector {x2 :x y2 :y}]
   (Vector. (* x1 x2) (* y1 y2)))
 
 (defn cross ^js/Number [^Vector {x1 :x y1 :y} ^Vector {x2 :x y2 :y}]
@@ -41,10 +39,10 @@
 (defn abs ^js/Number [^Vector {:keys [x y]}]
   (Math/sqrt (+ (* x x) (* y y))))
 
-(defn dot-product ^js/Number [^Vector v1 ^Vector v2]
+(defn cos-angle ^js/Number [^Vector v1 ^Vector v2]
   (let [v1-length (abs v1)
         v2-length (abs v2)
-        {:keys [x y]} (dot v1 v2)]
+        {:keys [x y]} (mul-components v1 v2)]
     (if (or (zero? v1-length)
             (zero? v2-length))
       0
@@ -178,29 +176,6 @@
 (defn ->str ^js/String [^Vector {:keys [x y]}]
   (str x "," y))
 
-(def ^:private path-intersection
-  (cache/memoize
-   ::path-intersection
-   (fn path-intersection [path1 path2]
-     (try
-       (let [p1 (paper/Path. path1)
-             p2 (paper/Path. path2)]
-         (into []
-               (map (fn [^js/Object location]
-                      (assoc (Vector. (.. location -point -x)
-                                      (.. location -point -y))
-                             :t1 (/ (.. location -offset) (.-length p1))
-                             :t2 (/ (.. location -intersection -offset) (.-length p2)))))
-               (.getIntersections p1 p2)))
-       (catch :default _
-         ; TODO: This is a hack, sometimes moving ordinaries around will result in
-         ; a temporary situation where the moved ordinary is still rendered in the wrong
-         ; place, with certain properties becoming nil or otherwise unreliable.
-         ; In that case these paths might contain "Infinity", which would crash the program,
-         ; but a frame afterwards everything is updated properly and all is well.
-         ; So for now catch this error and assume there's no intersection.
-         [])))))
-
 (defn angle-to-point ^js/Number [^Vector v1 ^Vector v2]
   (let [d (sub v2 v1)
         angle-rad (Math/atan2 (:y d) (:x d))]
@@ -218,34 +193,3 @@
     (if (> angle 180)
       (- angle 180)
       angle)))
-
-(defn intersections-with-shape [from to shape & {:keys [default?]}]
-  (let [direction (normal (sub to from))
-        inf (mul direction 1000)
-        line-path (str "M" (->str (sub from inf))
-                       "L" (->str (add to inf)))
-        intersections (sort-by :t1 (path-intersection line-path shape))
-        first-intersection (first intersections)
-        last-intersection (last intersections)]
-    (if (and default?
-             (not last-intersection))
-      [from to]
-      [first-intersection last-intersection])))
-
-(defn last-intersection-with-shape [from to shape & {:keys [default?
-                                                            relative?]}]
-  (let [direction (if relative?
-                    to
-                    (sub to from))
-        direction (normal direction)
-        inf (mul direction 1000)
-        line-path (str "M" (->str from)
-                       "L" (->str (add from inf)))
-        intersections (sort-by :t1 (filter (comp pos? :t1) (path-intersection line-path shape)))
-        last-intersection (last intersections)]
-    (if (and default?
-             (not last-intersection))
-      (if relative?
-        (add to from)
-        to)
-      last-intersection)))

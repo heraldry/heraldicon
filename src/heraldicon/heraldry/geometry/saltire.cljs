@@ -9,7 +9,7 @@
         direction (v/Vector. (-> direction :x Math/abs -)
                              (-> direction :y Math/abs -))]
 
-    [(v/dot direction (v/Vector. 1 1))
-     (v/dot direction (v/Vector. -1 1))
-     (v/dot direction (v/Vector. 1 -1))
-     (v/dot direction (v/Vector. -1 -1))]))
+    [(v/mul-components direction (v/Vector. 1 1))
+     (v/mul-components direction (v/Vector. -1 1))
+     (v/mul-components direction (v/Vector. 1 -1))
+     (v/mul-components direction (v/Vector. -1 -1))]))

@@ -2,7 +2,8 @@
   (:require
    [heraldicon.heraldry.position :as position]
    [heraldicon.math.core :as math]
-   [heraldicon.math.vector :as v]))
+   [heraldicon.math.vector :as v]
+   [heraldicon.svg.intersection :as intersection]))
 
 (defn diagonals [anchor-point point-point size]
   (let [direction (-> point-point
@@ -58,7 +59,7 @@
                                               0
                                               base-angle)
         target-point (case orientation-type
-                       :edge (v/last-intersection-with-shape real-anchor real-orientation shape :default? true)
+                       :edge (intersection/last-with-shape real-anchor real-orientation shape :default? true)
                        real-orientation)
         direction-vector (v/sub target-point real-anchor)
         direction-length (v/abs direction-vector)
@@ -106,7 +107,7 @@
                                               thickness
                                               base-angle)
         target-point (case orientation-type
-                       :edge (v/last-intersection-with-shape real-anchor real-orientation shape :default? true)
+                       :edge (intersection/last-with-shape real-anchor real-orientation shape :default? true)
                        real-orientation)
         direction-vector (v/sub target-point real-anchor)
         direction-length (v/abs direction-vector)

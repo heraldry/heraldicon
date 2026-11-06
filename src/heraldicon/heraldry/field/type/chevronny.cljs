@@ -11,6 +11,7 @@
    [heraldicon.math.bounding-box :as bb]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.shape :as shape]))
 
 (def field-type :heraldry.field.type/chevronny)
@@ -142,10 +143,10 @@
         edges (mapv (fn [i]
                       (let [corner-y (+ y0 (* (dec i) part-height))
                             corner-point (v/Vector. corner-x corner-y)
-                            edge-start (v/last-intersection-with-shape corner-point relative-left parent-shape
-                                                                       :default? true :relative? true)
-                            edge-end (v/last-intersection-with-shape corner-point relative-right parent-shape
-                                                                     :default? true :relative? true)]
+                            edge-start (intersection/last-with-shape corner-point relative-left parent-shape
+                                                                     :default? true :relative? true)
+                            edge-end (intersection/last-with-shape corner-point relative-right parent-shape
+                                                                   :default? true :relative? true)]
                         [edge-start corner-point edge-end]))
                     (range num-fields-y))
         line-length (apply max (mapcat (fn [[edge-start corner-point edge-end]]

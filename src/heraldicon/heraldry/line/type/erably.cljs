@@ -48,8 +48,8 @@
                      transformed-points (mapv
                                          (fn [[x y]]
                                            (-> (v/Vector. x y)
-                                               (v/dot (v/Vector. (/ width base-width 2)
-                                                                 (- (/ (* width height) base-height 2))))))
+                                               (v/mul-components (v/Vector. (/ width base-width 2)
+                                                                            (- (/ (* width height) base-height 2))))))
                                          (partition 2 base-points))
                      relative-points (into []
                                            (map (fn [[p1 p2]]
@@ -58,7 +58,7 @@
                  {:pattern ["l"
                             relative-points
                             (mapv (fn [p]
-                                    (v/dot p (v/Vector. 1 -1)))
+                                    (v/mul-components p (v/Vector. 1 -1)))
                                   relative-points)]
                   :min (- (apply min (map :y transformed-points)))
                   :max (apply min (map :y transformed-points))}))})

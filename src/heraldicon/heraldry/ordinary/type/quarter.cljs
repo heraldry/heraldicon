@@ -14,6 +14,7 @@
    [heraldicon.math.core :as math]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.shape :as shape]))
 
 (def ordinary-type :heraldry.ordinary.type/quarter)
@@ -125,11 +126,11 @@
                          (v/mul (/ size 100))
                          (v/add corner-point))
         parent-shape (interface/get-parent-field-shape context)
-        first-point (v/last-intersection-with-shape
+        first-point (intersection/last-with-shape
                      anchor-point
                      (v/add anchor-point (v/mul first-dir 50))
                      parent-shape :default? true)
-        second-point (v/last-intersection-with-shape
+        second-point (intersection/last-with-shape
                       anchor-point
                       (v/add anchor-point (v/mul second-dir 50))
                       parent-shape :default? true)

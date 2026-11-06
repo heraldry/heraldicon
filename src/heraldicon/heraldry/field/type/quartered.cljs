@@ -10,6 +10,7 @@
    [heraldicon.math.bounding-box :as bb]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.shape :as shape]))
 
 (def field-type :heraldry.field.type/quartered)
@@ -69,10 +70,10 @@
         {edge-x :x
          edge-y :y} anchor-point
         parent-shape (interface/get-subfields-shape context)
-        [left-end right-end] (v/intersections-with-shape
+        [left-end right-end] (intersection/with-shape
                               (v/Vector. (:x left) edge-y) (v/Vector. (:x right) edge-y)
                               parent-shape :default? true)
-        [top-end bottom-end] (v/intersections-with-shape
+        [top-end bottom-end] (intersection/with-shape
                               (v/Vector. edge-x (:y top)) (v/Vector. edge-x (:y bottom))
                               parent-shape :default? true)
         line-length (->> [top-end bottom-end

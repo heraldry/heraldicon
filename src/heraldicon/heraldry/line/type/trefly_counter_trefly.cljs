@@ -5,7 +5,7 @@
    [heraldicon.svg.path :as path]))
 
 (defn- flip [v]
-  (v/dot v (v/Vector. 1 -1)))
+  (v/mul-components v (v/Vector. 1 -1)))
 
 (def pattern
   {:display-name :string.line.type/trefly-counter-trefly

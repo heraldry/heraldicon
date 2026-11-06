@@ -13,6 +13,7 @@
    [heraldicon.math.core :as math]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.path :as path]))
 
 (def ordinary-type :heraldry.ordinary.type/label)
@@ -130,7 +131,7 @@
 (defn- start-and-end [truncated? y label-start label-width parent-shape left-x right-x]
   (if truncated?
     [(v/Vector. label-start y) (v/Vector. (+ label-start label-width) y)]
-    (v/intersections-with-shape
+    (intersection/with-shape
      (v/Vector. left-x y) (v/Vector. right-x y)
      parent-shape :default? true)))
 

@@ -101,7 +101,7 @@
         part-size (v/Vector. part-width part-height)
         parts (vec (for [j (range num-fields-y)
                          i (range num-fields-x)]
-                     (let [part-top-left (v/add start (v/dot (v/Vector. i j) part-size))
+                     (let [part-top-left (v/add start (v/mul-components (v/Vector. i j) part-size))
                            part-bottom-right (v/add part-top-left part-size)]
                        [part-top-left part-bottom-right])))]
     {:type field-type

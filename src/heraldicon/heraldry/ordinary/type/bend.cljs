@@ -16,6 +16,7 @@
    [heraldicon.math.core :as math]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.path :as path]
    [heraldicon.svg.shape :as shape]))
 
@@ -325,14 +326,14 @@
                                  (-> direction :y Math/abs))
                       v/normal
                       (cond->
-                        sinister? (v/dot (v/Vector. 1 -1))))
+                        sinister? (v/mul-components (v/Vector. 1 -1))))
         direction-orthogonal (v/orthogonal direction)
         direction-orthogonal (if (neg? (:y direction-orthogonal))
                                (v/mul direction-orthogonal -1)
                                direction-orthogonal)
         parent-shape (interface/get-parent-field-shape context)
-        [middle-start middle-end] (v/intersections-with-shape anchor-point (v/add anchor-point direction)
-                                                              parent-shape :default? true)
+        [middle-start middle-end] (intersection/with-shape anchor-point (v/add anchor-point direction)
+                                                           parent-shape :default? true)
         angle (v/angle-to-point middle-start middle-end)
         width-offset (-> direction-orthogonal
                          (v/mul band-size)
@@ -341,8 +342,8 @@
         upper-end (v/sub middle-end width-offset)
         lower-start (v/add middle-start width-offset)
         lower-end (v/add middle-end width-offset)
-        [upper-left upper-right] (v/intersections-with-shape upper-start upper-end parent-shape :default? true)
-        [lower-left lower-right] (v/intersections-with-shape lower-start lower-end parent-shape :default? true)
+        [upper-left upper-right] (intersection/with-shape upper-start upper-end parent-shape :default? true)
+        [lower-left lower-right] (intersection/with-shape lower-start lower-end parent-shape :default? true)
         rotated-upper-left (v/rotate upper-left (- angle))
         rotated-upper-right (v/rotate upper-right (- angle))
         rotated-middle-start (v/rotate middle-start (- angle))
@@ -412,7 +413,7 @@
                                      (-> direction :y Math/abs))
                           v/normal
                           (cond->
-                            sinister? (v/dot (v/Vector. 1 -1))))
+                            sinister? (v/mul-components (v/Vector. 1 -1))))
             angle (v/angle-to-point v/zero direction)
             direction-orthogonal (v/orthogonal direction)
             direction-orthogonal (if (neg? (:y direction-orthogonal))

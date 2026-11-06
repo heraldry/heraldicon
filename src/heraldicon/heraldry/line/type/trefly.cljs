@@ -9,7 +9,7 @@
           (map (fn [[k v]]
                  [k (-> v
                         (v/mul width)
-                        (v/dot stretch))]))
+                        (v/mul-components stretch))]))
           vs)))
 
 (def padding
@@ -28,7 +28,7 @@
                         (v/mul t)
                         (v/add from-v)
                         ; flip y
-                        (v/dot (v/Vector. 1 -1))
+                        (v/mul-components (v/Vector. 1 -1))
                         ; map to 1x1 (the original vectors are for 100x100)
                         (v/mul 0.01)
                         ; add padding on both sides

@@ -223,11 +223,11 @@
   (let [d (/ detection-radius precision)
         sample-total (count points)
         cutoff-angle 45
-        cutoff-dot-product (-> cutoff-angle
-                               (* Math/PI)
-                               (/ 180)
-                               Math/cos
-                               Math/abs)
+        cutoff-cos-angle (-> cutoff-angle
+                             (* Math/PI)
+                             (/ 180)
+                             Math/cos
+                             Math/abs)
         deduping-index-radius d
         raw-corners (->> (range sample-total)
                          (map (fn [index]
@@ -236,24 +236,24 @@
                                       p2 (get points (mod (+ index d) sample-total))
                                       arm1 (v/sub p1 p)
                                       arm2 (v/sub p2 p)
-                                      dot-product (v/dot-product arm1 arm2)]
-                                  [index dot-product])))
-                         (reduce (fn [aggregator [index dot-product]]
-                                   (if (< (Math/abs dot-product) cutoff-dot-product)
+                                      cos-angle (v/cos-angle arm1 arm2)]
+                                  [index cos-angle])))
+                         (reduce (fn [aggregator [index cos-angle]]
+                                   (if (< (Math/abs cos-angle) cutoff-cos-angle)
                                      (if-let [{last-index :index
-                                               last-dot-product :dot-product} (last aggregator)]
+                                               last-cos-angle :cos-angle} (last aggregator)]
                                        (if (<= (- index last-index)
                                                deduping-index-radius)
-                                         (if (< (Math/abs dot-product) (Math/abs last-dot-product))
+                                         (if (< (Math/abs cos-angle) (Math/abs last-cos-angle))
                                            (-> aggregator
                                                pop
                                                (conj {:index index
-                                                      :dot-product dot-product}))
+                                                      :cos-angle cos-angle}))
                                            aggregator)
                                          (conj aggregator {:index index
-                                                           :dot-product dot-product}))
+                                                           :cos-angle cos-angle}))
                                        [{:index index
-                                         :dot-product dot-product}])
+                                         :cos-angle cos-angle}])
                                      aggregator))
                                  []))
         first-corner (first raw-corners)
@@ -264,8 +264,8 @@
                  (- (:index last-corner))
                  Math/abs
                  (<= deduping-index-radius)))
-      (if (< (:dot-product first-corner)
-             (:dot-product last-corner))
+      (if (< (:cos-angle first-corner)
+             (:cos-angle last-corner))
         (-> raw-corners
             drop-last
             vec)

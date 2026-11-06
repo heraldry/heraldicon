@@ -11,6 +11,7 @@
    [heraldicon.math.bounding-box :as bb]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.shape :as shape]))
 
 (def field-type :heraldry.field.type/per-pile)
@@ -208,10 +209,10 @@
                                   0))
         {left-point :left
          right-point :right} (pile/diagonals anchor-point edge-start thickness)
-        edge-left-end (v/last-intersection-with-shape edge-start left-point
-                                                      parent-shape :default? true)
-        edge-right-end (v/last-intersection-with-shape edge-start right-point
-                                                       parent-shape :default? true)
+        edge-left-end (intersection/last-with-shape edge-start left-point
+                                                    parent-shape :default? true)
+        edge-right-end (intersection/last-with-shape edge-start right-point
+                                                     parent-shape :default? true)
         line-length (max (v/abs (v/sub edge-start edge-left-end))
                          (v/abs (v/sub edge-start edge-right-end)))]
     (post-process/properties

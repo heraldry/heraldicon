@@ -9,6 +9,7 @@
    [heraldicon.interface :as interface]
    [heraldicon.math.bounding-box :as bb]
    [heraldicon.math.vector :as v]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.shape :as shape]))
 
 (def field-type :heraldry.field.type/per-pale)
@@ -47,7 +48,7 @@
         anchor-point (position/calculate anchor parent-environment :fess)
         edge-x (:x anchor-point)
         parent-shape (interface/get-subfields-shape context)
-        [edge-top edge-bottom] (v/intersections-with-shape
+        [edge-top edge-bottom] (intersection/with-shape
                                 (v/Vector. edge-x (:y top)) (v/Vector. edge-x (:y bottom))
                                 parent-shape :default? true)
         line-length (- (:y edge-bottom) (:y edge-top))]

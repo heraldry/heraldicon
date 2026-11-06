@@ -10,6 +10,7 @@
    [heraldicon.math.bounding-box :as bb]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.shape :as shape]))
 
 (def field-type :heraldry.field.type/gyronny-n)
@@ -89,7 +90,7 @@
                          (range num-fields))
         parent-shape (interface/get-subfields-shape context)
         edge-ends (mapv (fn [angle]
-                          (v/last-intersection-with-shape
+                          (intersection/last-with-shape
                            anchor-point (v/rotate (v/Vector. 0 -1) angle)
                            parent-shape
                            :default? true
@@ -101,7 +102,7 @@
                                    v/abs))
                          (apply max))
         fess-points (mapv (fn [angle]
-                            (-> (v/last-intersection-with-shape
+                            (-> (intersection/last-with-shape
                                  anchor-point (v/rotate (v/Vector. 0 (- line-length))
                                                         (+ angle
                                                            (/ angle-step 2)))

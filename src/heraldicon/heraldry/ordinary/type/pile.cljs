@@ -16,6 +16,7 @@
    [heraldicon.math.core :as math]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.shape :as shape]))
 
 (def ordinary-type :heraldry.ordinary.type/pile)
@@ -221,8 +222,8 @@
         pile-angle (angle/normalize (v/angle-to-point point anchor-point))
         {left-point :left
          right-point :right} (pile/diagonals anchor-point point thickness)
-        intersection-left (v/last-intersection-with-shape point left-point parent-shape :default? true)
-        intersection-right (v/last-intersection-with-shape point right-point parent-shape :default? true)
+        intersection-left (intersection/last-with-shape point left-point parent-shape :default? true)
+        intersection-right (intersection/last-with-shape point right-point parent-shape :default? true)
         joint-angle (angle/normalize (v/angle-between-vectors (v/sub intersection-left point)
                                                               (v/sub intersection-right point)))
         line-length (max (v/abs (v/sub intersection-left point))

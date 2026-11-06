@@ -13,6 +13,7 @@
    [heraldicon.math.core :as math]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.shape :as shape]))
 
 (def ordinary-type :heraldry.ordinary.type/base)
@@ -43,7 +44,7 @@
         band-size (math/percent-of percentage-base size)
         upper (- (:y bottom) band-size)
         parent-shape (interface/get-parent-field-shape context)
-        [upper-left upper-right] (v/intersections-with-shape
+        [upper-left upper-right] (intersection/with-shape
                                   (v/Vector. (:x left) upper) (v/Vector. (:x right) upper)
                                   parent-shape :default? true)
         line-length (- (:x upper-right) (:x upper-left))]

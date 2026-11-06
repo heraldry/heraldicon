@@ -19,7 +19,7 @@
         radius-2 (* 0.75 radius-1)
         horn-angle -45
         horn-point-1 (v/rotate (v/Vector. radius-1 0) horn-angle)
-        horn-point-2 (v/dot horn-point-1 (v/Vector. -1 1))]
+        horn-point-2 (v/mul-components horn-point-1 (v/Vector. -1 1))]
     {:base-shape [["M" horn-point-1
                    "a" radius-1 radius-1 0 1 1 (v/sub horn-point-2 horn-point-1)
                    "a" radius-2 radius-2 0 1 0 (v/sub horn-point-1 horn-point-2)

@@ -9,6 +9,7 @@
    [heraldicon.math.core :as math]
    [heraldicon.math.vector :as v]
    [heraldicon.render.ir :as ir]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.path :as path]))
 
 (defn- calculate-strip-slot-positions [context spacing]
@@ -120,7 +121,7 @@
                                                               (- 90))]
                                            {:point (-> (v/Vector. radius 0)
                                                        (v/rotate slot-angle)
-                                                       (v/dot stretch-vector))
+                                                       (v/mul-components stretch-vector))
                                             :slot-path (-> context :path (conj :slots slot-index))
                                             :charge-index (if (and (int? charge-index)
                                                                    (< -1 charge-index num-charges))
@@ -151,7 +152,7 @@
         offset-t (* offset step-t)
         fess (:fess points)
         top (:top points)
-        intersection (v/last-intersection-with-shape fess top bordure-shape :default? true)
+        intersection (intersection/last-with-shape fess top bordure-shape :default? true)
         start-t (-> intersection
                     :t2
                     (* path-length)

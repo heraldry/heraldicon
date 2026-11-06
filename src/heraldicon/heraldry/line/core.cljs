@@ -353,14 +353,14 @@
                         path/to-svg)
                     line-path)
         [line-start line-end] (if reversed?
-                                [(v/dot line-end (v/Vector. -1 1))
-                                 (v/dot line-start (v/Vector. -1 1))]
+                                [(v/mul-components line-end (v/Vector. -1 1))
+                                 (v/mul-components line-start (v/Vector. -1 1))]
                                 [line-start line-end])
         line-flipped? (:flipped? line)
         effective-flipped? (util/xor flipped? line-flipped?)
         [line-start line-end] (if effective-flipped?
-                                [(v/dot line-start (v/Vector. 1 -1))
-                                 (v/dot line-end (v/Vector. 1 -1))]
+                                [(v/mul-components line-start (v/Vector. 1 -1))
+                                 (v/mul-components line-end (v/Vector. 1 -1))]
                                 [line-start line-end])
         squiggly? (interface/render-option :squiggly? context)
         ;; finish applies the flip/rotate/serialise that turns a raw line-path

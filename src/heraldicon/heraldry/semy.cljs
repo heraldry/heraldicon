@@ -97,8 +97,8 @@
     {:type :heraldry/semy
      :rectangular? rectangular?
      :top-left (-> top-left
-                   (v/add (v/dot (v/Vector. offset-x offset-y)
-                                 (v/Vector. part-width part-height)))
+                   (v/add (v/mul-components (v/Vector. offset-x offset-y)
+                                            (v/Vector. part-width part-height)))
                    (v/add (v/Vector. shift-x shift-y)))
      :part-width part-width
      :part-height part-height

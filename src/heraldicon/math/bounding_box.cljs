@@ -74,21 +74,21 @@
         scale (or scale
                   (v/Vector. 1 1))
         points [(v/add middle
-                       (v/rotate (v/dot (v/sub (v/Vector. x1 y1)
-                                               middle)
-                                        scale) rotation))
+                       (v/rotate (v/mul-components (v/sub (v/Vector. x1 y1)
+                                                          middle)
+                                                   scale) rotation))
                 (v/add middle
-                       (v/rotate (v/dot (v/sub (v/Vector. x2 y1)
-                                               middle)
-                                        scale) rotation))
+                       (v/rotate (v/mul-components (v/sub (v/Vector. x2 y1)
+                                                          middle)
+                                                   scale) rotation))
                 (v/add middle
-                       (v/rotate (v/dot (v/sub (v/Vector. x1 y2)
-                                               middle)
-                                        scale) rotation))
+                       (v/rotate (v/mul-components (v/sub (v/Vector. x1 y2)
+                                                          middle)
+                                                   scale) rotation))
                 (v/add middle
-                       (v/rotate (v/dot (v/sub (v/Vector. x2 y2)
-                                               middle)
-                                        scale) rotation))]]
+                       (v/rotate (v/mul-components (v/sub (v/Vector. x2 y2)
+                                                          middle)
+                                                   scale) rotation))]]
     (from-points points)))
 
 (defn scale ^BoundingBox [^BoundingBox bb

@@ -10,6 +10,7 @@
    [heraldicon.math.bounding-box :as bb]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]
+   [heraldicon.svg.intersection :as intersection]
    [heraldicon.svg.shape :as shape]))
 
 (def field-type :heraldry.field.type/per-bend)
@@ -131,10 +132,10 @@
                                  (-> direction :y Math/abs))
                       v/normal
                       (cond->
-                        sinister? (v/dot (v/Vector. 1 -1))))
+                        sinister? (v/mul-components (v/Vector. 1 -1))))
         parent-shape (interface/get-subfields-shape context)
-        [edge-start edge-end] (v/intersections-with-shape anchor-point (v/add anchor-point direction)
-                                                          parent-shape :default? true)
+        [edge-start edge-end] (intersection/with-shape anchor-point (v/add anchor-point direction)
+                                                       parent-shape :default? true)
         line-length (v/abs (v/sub edge-start edge-end))]
     (post-process/properties
      {:type field-type
