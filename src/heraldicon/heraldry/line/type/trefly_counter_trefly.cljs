@@ -9,6 +9,7 @@
 
 (def pattern
   {:display-name :string.line.type/trefly-counter-trefly
+   :options [:eccentricity :height :size-reference :width :spacing :offset :flipped? :base-line]
    :function (fn [{:keys [eccentricity
                           height
                           width

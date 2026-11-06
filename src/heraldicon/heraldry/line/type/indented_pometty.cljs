@@ -2,6 +2,7 @@
 
 (def pattern
   {:display-name :string.line.type/indented-pometty
+   :options [:height :size-reference :width :offset :flipped? :base-line]
    :function (fn [{:keys [height width]}
                   _line-options]
                (let [quarter-width (/ width 4)

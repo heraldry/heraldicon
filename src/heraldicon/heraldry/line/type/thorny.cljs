@@ -4,6 +4,7 @@
 
 (def pattern
   {:display-name :string.line.type/thorny
+   :options [:eccentricity :height :size-reference :width :spacing :offset :mirrored? :flipped? :base-line]
    :function (fn [{:keys [eccentricity
                           height
                           width]}

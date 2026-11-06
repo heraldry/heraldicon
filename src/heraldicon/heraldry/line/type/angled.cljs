@@ -2,6 +2,7 @@
 
 (def pattern
   {:display-name :string.line.type/angled
+   :options [:eccentricity :size-reference :width :flipped? :base-line]
    :full? true
    :function (fn [{:keys [width eccentricity] :as _line-data}
                   length

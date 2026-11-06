@@ -4,6 +4,7 @@
 
 (def pattern
   {:display-name :string.line.type/fir-tree-topped
+   :options [:eccentricity :height :size-reference :width :offset :flipped? :base-line]
    :function (fn [{:keys [eccentricity height width]}
                   _line-options]
                (let [dx (/ width 16)

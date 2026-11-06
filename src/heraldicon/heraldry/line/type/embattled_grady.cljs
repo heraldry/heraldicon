@@ -2,6 +2,7 @@
 
 (def pattern
   {:display-name :string.line.type/embattled-grady
+   :options [:height :size-reference :width :spacing :offset :flipped? :base-line]
    :function (fn [{:keys [height
                           width]}
                   _line-options]

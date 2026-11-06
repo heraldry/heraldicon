@@ -90,6 +90,7 @@
 
 (def pattern
   {:display-name :string.line.type/spaded
+   :options [:height :size-reference :width :offset :flipped? :base-line]
    :function (fn [{line-mirrored? :mirrored?
                    :keys [height width]}
                   {:keys [reversed? mirrored?]}]

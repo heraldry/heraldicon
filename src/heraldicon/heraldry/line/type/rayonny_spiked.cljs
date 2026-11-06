@@ -36,6 +36,7 @@
 
 (def pattern
   {:display-name :string.line.type/rayonny-spiked
+   :options [:eccentricity :height :size-reference :width :offset :mirrored? :flipped? :base-line]
    :function (fn [{:keys [eccentricity
                           height
                           width]}

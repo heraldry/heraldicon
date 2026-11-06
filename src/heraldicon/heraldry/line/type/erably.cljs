@@ -4,6 +4,7 @@
 
 (def pattern
   {:display-name :string.line.type/erably
+   :options [:height :size-reference :width :offset :flipped? :base-line]
    :function (fn [{:keys [height width]}
                   _line-options]
                ;; based on: https://en.wikipedia.org/wiki/Flag_of_Canada#/media/File:Flag_of_Canada_(construction_sheet_-_leaf_geometry).svg

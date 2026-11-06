@@ -71,6 +71,7 @@
 
 (def pattern
   {:display-name :string.line.type/flory
+   :options [:eccentricity :height :size-reference :width :spacing :offset :flipped? :base-line]
    :function (fn [{:keys [eccentricity
                           height
                           width]}

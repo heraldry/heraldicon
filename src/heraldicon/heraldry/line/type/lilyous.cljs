@@ -123,6 +123,7 @@
 
 (def pattern
   {:display-name :string.line.type/lilyous
+   :options [:height :size-reference :width :offset :flipped? :base-line]
    :function (fn [{:keys [height width]}
                   {:keys [reversed?]}]
                (let [sx (/ width period-width)

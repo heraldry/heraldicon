@@ -2,6 +2,7 @@
 
 (def pattern
   {:display-name :string.line.type/fir-twigged
+   :options [:height :size-reference :width :offset :flipped? :base-line]
    :function (fn [{:keys [height width]}
                   _line-options]
                (let [sqrt2 (Math/sqrt 2)

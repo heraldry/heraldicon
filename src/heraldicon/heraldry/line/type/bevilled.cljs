@@ -2,6 +2,8 @@
 
 (def pattern
   {:display-name :string.line.type/bevilled
+   :options [:eccentricity :height :size-reference :width :flipped? :base-line]
+   :option-overrides {[:width :default] 15}
    :full? true
    :function (fn [{:keys [height width
                           eccentricity] :as _line-data}

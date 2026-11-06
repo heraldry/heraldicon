@@ -4,6 +4,7 @@
 
 (def pattern
   {:display-name :string.line.type/embattled-alise
+   :options [:eccentricity :height :size-reference :width :spacing :offset :flipped? :base-line]
    :function (fn [{:keys [height
                           width
                           eccentricity]}

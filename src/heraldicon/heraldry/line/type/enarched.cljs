@@ -4,6 +4,13 @@
 
 (def pattern
   {:display-name :string.line.type/enarched
+   :options [:eccentricity :height :size-reference :width :flipped? :base-line]
+   :option-overrides {[:width :min] 1
+                      [:width :max] 100
+                      [:width :default] 50
+                      [:height :min] 0
+                      [:height :max] 1
+                      [:height :default] 0.5}
    :full? true
    :function (fn [{:keys [height width eccentricity] :as _line-data}
                   length

@@ -2,6 +2,7 @@
 
 (def pattern
   {:display-name :string.line.type/palissado
+   :options [:height :size-reference :width :offset :flipped? :base-line]
    :function (fn [{:keys [height width]}
                   _line-options]
                (let [h (* width height)

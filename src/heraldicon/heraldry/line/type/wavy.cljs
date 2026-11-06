@@ -2,6 +2,8 @@
 
 (def pattern
   {:display-name :string.line.type/wavy
+   :options [:eccentricity :height :size-reference :width :offset :mirrored? :flipped? :base-line]
+   :option-overrides {[:width :default] 20}
    :function (fn [{:keys [eccentricity
                           height
                           width]}

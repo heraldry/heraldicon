@@ -2,6 +2,7 @@
 
 (def pattern
   {:display-name :string.line.type/engrailed
+   :options [:eccentricity :height :size-reference :width :offset :flipped? :base-line]
    :function (fn [{:keys [eccentricity
                           height
                           width]}

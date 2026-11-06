@@ -2,6 +2,7 @@
 
 (def pattern
   {:display-name :string.line.type/nebuly
+   :options [:eccentricity :height :size-reference :width :offset :mirrored? :flipped? :base-line]
    :function (fn [{:keys [eccentricity
                           height
                           width]}

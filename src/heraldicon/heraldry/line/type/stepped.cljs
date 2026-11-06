@@ -4,6 +4,7 @@
 
 (def pattern
   {:display-name :string.line.type/stepped
+   :options [:size-reference :width :offset :flipped? :base-line]
    :function (fn [{:keys [width flipped?]} {:keys [angle reversed?] :as _line-options}]
                (let [angle (or angle 0)
                      rad (angle/to-rad angle)

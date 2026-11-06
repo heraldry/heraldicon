@@ -2,6 +2,7 @@
 
 (def pattern
   {:display-name :string.line.type/bastionne
+   :options [:height :size-reference :width :offset :mirrored? :flipped? :base-line]
    :function (fn [{:keys [height width]}
                   _line-options]
                ;; At height=1: tip angle = 90°, valley angle = 90°,
