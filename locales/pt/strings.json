@@ -30,7 +30,10 @@
       "delete-charge-description-in-use": "Esta figura é usada em brasões. Será desvinculada da tua conta e mantida de forma anónima para que os brasões que a usam continuem a funcionar. Esta ação não pode ser desfeita.",
       "delete-ribbon-description-in-use": "Esta fita é usada em brasões. Será desvinculada da tua conta e mantida de forma anónima para que os brasões que a usam continuem a funcionar. Esta ação não pode ser desfeita.",
       "charge-detached": "Figura desvinculada da tua conta. Os brasões que a usam continuam a funcionar.",
-      "ribbon-detached": "Fita desvinculada da tua conta. Os brasões que a usam continuam a funcionar."
+      "ribbon-detached": "Fita desvinculada da tua conta. Os brasões que a usam continuam a funcionar.",
+      "private-asset-version": "versão %s",
+      "private-assets-in-public-entity": "Brasões e coleções públicos não podem usar recursos privados. Torna estes recursos públicos e seleciona-os novamente para usar a nova versão, ou guarda como privado:",
+      "private-assets-of-other-users": "Também são usados %s recursos privados de outros utilizadores. Substitui-os ou guarda como privado."
     },
     "button": {},
     "hide-password": "Ocultar palavra-passe",

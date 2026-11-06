@@ -8,6 +8,7 @@
    [heraldicon.frontend.attribution :as attribution]
    [heraldicon.frontend.component.dependents :as dependents]
    [heraldicon.frontend.component.form :as form]
+   [heraldicon.frontend.component.private-assets :as private-assets]
    [heraldicon.frontend.component.tree :as tree]
    [heraldicon.frontend.context :as context]
    [heraldicon.frontend.entity.buttons :as buttons]
@@ -101,7 +102,7 @@
    [:<>
     [:div {:data-tour "arms-form"}
      [form/active (c/<< base-context ::tree/identifier ::identifier)]]
-    [message/display entity-type]
+    [message/display entity-type :render-data-fn (partial private-assets/error-details form-db-path ::identifier)]
     [buttons/buttons entity-type]
     [blazonry form-db-path]
     [attribution form-db-path]

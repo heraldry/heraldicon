@@ -130,14 +130,18 @@
                                                             entity-type
                                                             (string/str-tr message " " (:version form-data))])))
                          :on-error (fn [error]
-                                     (let [message (:message (ex-data error))
+                                     (let [{:keys [message type data]} (ex-data error)
                                            message (if (str/blank? message)
                                                      (.-message error)
                                                      message)
                                            message (if (= message "API error: 413")
                                                      "Too large."
                                                      message)]
-                                       (rf/dispatch [::message/set-error entity-type message])))}]]]})))
+                                       (if (= type :client-private-assets-in-public-entity)
+                                         (rf/dispatch [::message/set-error entity-type
+                                                       :string.user.message/private-assets-in-public-entity
+                                                       data])
+                                         (rf/dispatch [::message/set-error entity-type message]))))}]]]})))
 
 (defn latest-version-banner [entity-id version on-select]
   (when entity-id
