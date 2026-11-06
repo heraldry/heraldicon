@@ -35,11 +35,11 @@
                              first)
         menu (cond-> []
                (and (some? inherited)
-                    (some? default)) (conj {:title (string/str-tr :string.submenu-summary/default " (" (display-fn default) ")")
+                    (some? default)) (conj {:title (string/concat :string.submenu-summary/default " (" (display-fn default) ")")
                                             :icon "fas fa-redo"
                                             :handler (handler-for-value default)})
                (or (some? inherited)
-                   (some? default)) (conj {:title (string/str-tr (if (some? inherited)
+                   (some? default)) (conj {:title (string/concat (if (some? inherited)
                                                                    :string.miscellaneous/inherited
                                                                    :string.miscellaneous/auto)
                                                                  " (" (display-fn (if (some? auto-value)
@@ -51,7 +51,7 @@
                                            :handler (handler-for-value nil)})
                (seq additional-values) (->
                                          (concat (map (fn [[display-value value]]
-                                                        {:title (string/str-tr display-value " (" (display-fn value) ")")
+                                                        {:title (string/concat display-value " (" (display-fn value) ")")
                                                          :icon (if (= current-value value)
                                                                  "far fa-check-square"
                                                                  "far fa-square")

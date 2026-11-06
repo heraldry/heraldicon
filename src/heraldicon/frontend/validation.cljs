@@ -36,8 +36,8 @@
 (defn- list-tinctures [tinctures]
   (->> tinctures
        sort
-       (map tincture/translate-tincture)
-       (string/combine
+       (map tincture/term)
+       (string/join
         ", ")))
 
 (defn- verify-rule-of-tincture [parent-tinctures own-tinctures fimbriated?]
@@ -51,21 +51,21 @@
       (= #{:metal}
          parent-kinds
          own-kinds) {:level :warning
-                     :message (string/format-tr (tr
-                                                 (if fimbriated?
-                                                   :string.validation.rule-of-tincture/metal-fimbriation-on-metal-field
-                                                   :string.validation.rule-of-tincture/metal-field-on-metal-field))
-                                                (list-tinctures own-tinctures)
-                                                (list-tinctures parent-tinctures))}
+                     :message (string/format (tr
+                                              (if fimbriated?
+                                                :string.validation.rule-of-tincture/metal-fimbriation-on-metal-field
+                                                :string.validation.rule-of-tincture/metal-field-on-metal-field))
+                                             (list-tinctures own-tinctures)
+                                             (list-tinctures parent-tinctures))}
       (= #{:colour}
          parent-kinds
          own-kinds) {:level :warning
-                     :message (string/format-tr (tr
-                                                 (if fimbriated?
-                                                   :string.validation.rule-of-tincture/colour-fimbriation-on-colour-field
-                                                   :string.validation.rule-of-tincture/colour-field-on-colour-field))
-                                                (list-tinctures own-tinctures)
-                                                (list-tinctures parent-tinctures))})))
+                     :message (string/format (tr
+                                              (if fimbriated?
+                                                :string.validation.rule-of-tincture/colour-fimbriation-on-colour-field
+                                                :string.validation.rule-of-tincture/colour-field-on-colour-field))
+                                             (list-tinctures own-tinctures)
+                                             (list-tinctures parent-tinctures))})))
 
 (defn- validate-tinctures [field-context parent-field-context fimbriation-context]
   (let [field-tinctures (field-tinctures-for-validation field-context)
@@ -100,45 +100,45 @@
          (cond-> []
            main-check (conj (update main-check
                                     :message (fn [message]
-                                               (string/str-tr
+                                               (string/concat
                                                 (case which
-                                                  :line (string/str-tr :string.entity/main-line ": ")
-                                                  :opposite-line (string/str-tr :string.entity/opposite-line ": ")
-                                                  :extra-line (string/str-tr :string.entity/extra-line ": ")
+                                                  :line (string/concat :string.entity/main-line ": ")
+                                                  :opposite-line (string/concat :string.entity/opposite-line ": ")
+                                                  :extra-line (string/concat :string.entity/extra-line ": ")
                                                   nil)
                                                 message))))
 
            (= fimbriation-tincture-1-kind
               fimbriation-tincture-2-kind
               :metal) (conj {:level :note
-                             :message (string/format-tr (tr
-                                                         :string.validation.rule-of-tincture/fimbriation-tinctures-both-metal)
-                                                        (tincture/translate-tincture fimbriation-tincture-1)
-                                                        (tincture/translate-tincture fimbriation-tincture-2))})
+                             :message (string/format (tr
+                                                      :string.validation.rule-of-tincture/fimbriation-tinctures-both-metal)
+                                                     (tincture/term fimbriation-tincture-1)
+                                                     (tincture/term fimbriation-tincture-2))})
 
            (= fimbriation-tincture-1-kind
               fimbriation-tincture-2-kind
               :colour) (conj {:level :note
-                              :message (string/format-tr (tr
-                                                          :string.validation.rule-of-tincture/fimbriation-tinctures-both-colour)
-                                                         (tincture/translate-tincture fimbriation-tincture-1)
-                                                         (tincture/translate-tincture fimbriation-tincture-2))})
+                              :message (string/format (tr
+                                                       :string.validation.rule-of-tincture/fimbriation-tinctures-both-colour)
+                                                      (tincture/term fimbriation-tincture-1)
+                                                      (tincture/term fimbriation-tincture-2))})
 
            (= (set [fimbriation-tincture-1-kind])
               field-tincture-kinds
               #{:metal}) (conj {:level :note
-                                :message (string/format-tr (tr
-                                                            :string.validation.rule-of-tincture/metal-fimbriation-touches-metal-field)
-                                                           (tincture/translate-tincture fimbriation-tincture-1)
-                                                           (list-tinctures field-tinctures))})
+                                :message (string/format (tr
+                                                         :string.validation.rule-of-tincture/metal-fimbriation-touches-metal-field)
+                                                        (tincture/term fimbriation-tincture-1)
+                                                        (list-tinctures field-tinctures))})
 
            (= (set [fimbriation-tincture-1-kind])
               field-tincture-kinds
               #{:colour}) (conj {:level :note
-                                 :message (string/format-tr (tr
-                                                             :string.validation.rule-of-tincture/colour-fimbriation-touches-colour-field)
-                                                            (tincture/translate-tincture fimbriation-tincture-1)
-                                                            (list-tinctures field-tinctures))}))]))))
+                                 :message (string/format (tr
+                                                          :string.validation.rule-of-tincture/colour-fimbriation-touches-colour-field)
+                                                         (tincture/term fimbriation-tincture-1)
+                                                         (list-tinctures field-tinctures))}))]))))
 
 (def ^:private level-order
   {:error 0

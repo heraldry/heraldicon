@@ -91,9 +91,9 @@
         facing (or (interface/get-raw-data (c/++ context :facing))
                    :none)
         charge-name (or (charge-map charge-type)
-                        (blazonry/translate-cap-first charge-type))]
-    (string/combine " " [charge-name
-                         (when-not (= attitude :none)
-                           (blazonry/translate attitude))
-                         (when-not (#{:none :to-dexter} facing)
-                           (blazonry/translate facing))])))
+                        (blazonry/term-cap-first charge-type))]
+    (string/join " " [charge-name
+                      (when-not (= attitude :none)
+                        (blazonry/term attitude))
+                      (when-not (#{:none :to-dexter} facing)
+                        (blazonry/term facing))])))

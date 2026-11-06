@@ -1,4 +1,5 @@
 (ns heraldicon.localization.string
+  (:refer-clojure :exclude [concat resolve])
   (:require
    [clojure.string :as str]
    [heraldicon.localization.locale :as locale]))
@@ -15,7 +16,7 @@
   (let [s (or s "")]
     (str (str/upper-case (subs s 0 1)) (subs s 1))))
 
-(defn tr-raw [data language]
+(defn resolve [data language]
   (cond
     (keyword? data) (let [translated (locale/string language data)]
                       (if (some-> translated count pos?)
@@ -24,9 +25,9 @@
     (instance? Joined data) (let [{:keys [separator parts upper-case-first?]} data]
                               (cond-> (->> parts
                                            (map (fn [s]
-                                                  (tr-raw s language)))
+                                                  (resolve s language)))
                                            (filter (comp pos? count))
-                                           (str/join (tr-raw separator language)))
+                                           (str/join (resolve separator language)))
                                 upper-case-first? upper-case-first-str))
     (map? data) (let [translated (get data language)]
                   (if (some-> translated count pos?)
@@ -38,16 +39,13 @@
   (or (keyword? data)
       (map? data)))
 
-(defn- join [separator parts]
+(defn join [separator parts]
   (let [joined (->Joined separator (vec parts) false)]
     (if (some translatable? (cons separator parts))
       joined
-      (tr-raw joined :en))))
+      (resolve joined :en))))
 
-(defn combine [separator words]
-  (join separator words))
-
-(defn str-tr [& strs]
+(defn concat [& strs]
   (join "" strs))
 
 (defn- interleave-all
@@ -61,9 +59,9 @@
          (first s2) (cons (first s2))
          (first s1) (cons (first s1)))))))
 
-(defn format-tr [s & args]
+(defn format [s & args]
   (let [chunks (str/split s "%s")]
-    (apply str-tr (interleave-all chunks args))))
+    (apply concat (interleave-all chunks args))))
 
 (defn upper-case-first [s]
   (if (translatable? s)

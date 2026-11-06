@@ -158,7 +158,7 @@
                            (not @(rf/subscribe [::form/unsaved-changes? entity-type])))
           render-data (when can-export?
                         (export/render-data entity-type @(rf/subscribe [:get form-db-path])))]
-      {:title (string/str-tr :string.button/export " (PNG)")
+      {:title (string/concat :string.button/export " (PNG)")
        :icon "fas fa-file-export"
        :handler (when render-data
                   #(rf/dispatch [::invoke entity-type render-data]))

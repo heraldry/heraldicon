@@ -163,7 +163,7 @@
   [interface/render-ir-root context])
 
 (defmethod interface/blazon-component :heraldry/semy [context]
-  (string/str-tr "semy of " (interface/blazon
+  (string/concat "semy of " (interface/blazon
                              (-> context
                                  (c/++ :charge)
                                  (assoc-in [:blazonry :drop-article?] true)))))

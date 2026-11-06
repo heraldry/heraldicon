@@ -18,7 +18,7 @@
                                   [:thickness]))
                    [:string.submenu-summary/resized]))]
     (if (seq changes)
-      (string/upper-case-first (string/combine ", " changes))
+      (string/upper-case-first (string/join ", " changes))
       :string.submenu-summary/no)))
 
 (defmethod element/element :ui.element/voided [context]

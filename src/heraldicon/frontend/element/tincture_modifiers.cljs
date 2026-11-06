@@ -81,7 +81,7 @@
                                    (keep (some-fn {:shadow :string.option/shadow
                                                    :highlight :string.option/highlight}
                                                   tincture-modifier/for-charge-map))
-                                   (string/combine ", ")
+                                   (string/join ", ")
                                    tr
                                    str/lower-case
                                    string/upper-case-first)

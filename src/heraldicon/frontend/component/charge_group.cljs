@@ -125,9 +125,9 @@
   (let [num-slots (interface/get-list-size (c/++ context :slots))
         stretch (interface/get-sanitized-data (c/++ context :stretch))
         offset (interface/get-sanitized-data (c/++ context :offset))
-        title (string/combine
+        title (string/join
                ", "
-               [(string/str-tr num-slots
+               [(string/concat num-slots
                                " " (if (= num-slots 1)
                                      :string.submenu-summary/slot
                                      :string.submenu-summary/slots))
@@ -236,7 +236,7 @@
 (defmethod component/node :heraldry/charge-group [context]
   (let [charges-context (c/++ context :charges)
         num-charges (interface/get-list-size charges-context)]
-    {:title (string/str-tr :string.charge-group/charge-group-of " " (if (= num-charges 1)
+    {:title (string/concat :string.charge-group/charge-group-of " " (if (= num-charges 1)
                                                                       (charge.options/title (c/++ context :charges 0))
                                                                       :string.charge-group/various))
      :icon {:default "/svg/charge-group-preset-three.svg"

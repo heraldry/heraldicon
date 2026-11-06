@@ -1825,7 +1825,7 @@
 
 (def flag-options
   {:flag-aspect-ratio-preset {:type :option.type/choice
-                              :choices [[(string/str-tr "--- " :string.escutcheon.type/select-ratio " ---") :none]
+                              :choices [[(string/concat "--- " :string.escutcheon.type/select-ratio " ---") :none]
                                         ["2:3 (most common)" :preset-2-3]
                                         ["1:2 (common)" :preset-1-2]
                                         ["3:5 (common)" :preset-3-5]

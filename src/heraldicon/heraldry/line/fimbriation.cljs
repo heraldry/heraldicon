@@ -75,12 +75,12 @@
                                                 :min 0.5
                                                 :max 15
                                                 :default 1.5
-                                                :ui/label (string/str-tr :string.option/thickness " 2")
+                                                :ui/label (string/concat :string.option/thickness " 2")
                                                 :ui/step 0.01}
                                   :tincture-2 {:type :option.type/choice
                                                :choices tincture/choices
                                                :default :none
-                                               :ui/label (string/str-tr :string.option/tincture " 2")
+                                               :ui/label (string/concat :string.option/tincture " 2")
                                                :ui/element :ui.element/tincture-select}))
         (options/populate-inheritance inherited))))
 
@@ -197,10 +197,10 @@
 
 (defn blazon-fimbriation [{:keys [tincture-1 tincture-2]}]
   (if tincture-2
-    (string/str-tr :string.submenu-summary/fimbriated " " (tincture/translate-tincture tincture-2)
-                   " " :string.miscellaneous/and " " (tincture/translate-tincture tincture-1))
+    (string/concat :string.submenu-summary/fimbriated " " (tincture/term tincture-2)
+                   " " :string.miscellaneous/and " " (tincture/term tincture-1))
     (when tincture-1
-      (string/str-tr :string.submenu-summary/fimbriated " " (tincture/translate-tincture tincture-1)))))
+      (string/concat :string.submenu-summary/fimbriated " " (tincture/term tincture-1)))))
 
 (defn blazon [context & {:keys [include-lines?]}]
   (->> (concat
@@ -210,4 +210,4 @@
            (blazon-fimbriation (interface/get-sanitized-data (c/++ context :opposite-line :fimbriation)))
            (blazon-fimbriation (interface/get-sanitized-data (c/++ context :extra-line :fimbriation)))]))
        distinct
-       (string/combine ", ")))
+       (string/join ", ")))

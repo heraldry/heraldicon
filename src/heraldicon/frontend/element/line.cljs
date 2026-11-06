@@ -25,7 +25,7 @@
                  (when (and (-> line :fimbriation :mode)
                             (-> line :fimbriation :mode (not= :none)))
                    :string.submenu-summary/fimbriated)]]
-    (string/upper-case-first (string/combine ", " changes))))
+    (string/upper-case-first (string/join ", " changes))))
 
 (defmethod element/element :ui.element/line [context]
   (when-let [options (interface/get-options context)]

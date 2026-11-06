@@ -77,8 +77,8 @@
     [:span {:style {:font-size "0.75em"}}
      " " [tr :string.miscellaneous/beta-blazon]]]
    [:div.blazon
-    (string/tr-raw (interface/blazon (assoc context/default
-                                            :path (conj form-db-path :data :achievement :coat-of-arms))) :en)]])
+    (string/resolve (interface/blazon (assoc context/default
+                                             :path (conj form-db-path :data :achievement :coat-of-arms))) :en)]])
 
 (defn- arms-form [form-db-path]
   (rf/dispatch [::title/set-from-path-or-default

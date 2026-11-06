@@ -16,7 +16,7 @@
                  (if (= license :none)
                    :string.attribution/no-license
                    (attribution/license-display-name license license-version))]]
-    (string/upper-case-first (string/combine ", " changes))))
+    (string/upper-case-first (string/join ", " changes))))
 
 (macros/reg-event-db ::set-preset
   (fn [db [_ path data]]

@@ -20,7 +20,7 @@
                    :string.submenu-summary/adjusted)
                  (when (options/changed? :alignment position options)
                    :string.submenu-summary/aligned)]]
-    (string/upper-case-first (string/combine ", " changes))))
+    (string/upper-case-first (string/join ", " changes))))
 
 (defmethod element/element :ui.element/position [context]
   (when-let [options (interface/get-options context)]

@@ -65,7 +65,7 @@
                               [:option {:value (util/keyword->str key)}
                                (tr display-name)]))
                        group-choices))))
-             (concat [[(string/str-tr "--- " :string.charge.attribute.ui/add " ---") :none]]
+             (concat [[(string/concat "--- " :string.charge.attribute.ui/add " ---") :none]]
                      attributes/attribute-choices))
        [:div {:style {:padding-top "10px"}}
         [attributes-view (keys attributes)

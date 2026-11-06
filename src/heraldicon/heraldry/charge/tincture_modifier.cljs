@@ -149,7 +149,7 @@
   (let [qualifier-name (str percentage "%")
         colour (colour/percent-grey percentage)]
     {:key (make-qualifier-keyword kind percentage)
-     :name (string/str-tr qualifier-name " " (if (= kind :shadow)
+     :name (string/concat qualifier-name " " (if (= kind :shadow)
                                                :string.option/shadow
                                                :string.option/highlight))
      :colour colour}))

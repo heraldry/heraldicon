@@ -246,10 +246,10 @@
                                     (and k (pos? v))))
                           (sort-by second))
         context (assoc-in context [:blazonry :part-of-charge-group?] true)]
-    (string/str-tr (string/combine
+    (string/concat (string/join
                     " and "
                     (map (fn [[charge-index number]]
-                           (string/str-tr number " "
+                           (string/concat number " "
                                           (interface/blazon (-> context
                                                                 (c/++ :charges charge-index)
                                                                 (cond->

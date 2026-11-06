@@ -21,4 +21,4 @@
         db))))
 
 (defn title []
-  [tr (string/str-tr @(rf/subscribe [:get title-path]) " - Heraldicon")])
+  [tr (string/concat @(rf/subscribe [:get title-path]) " - Heraldicon")])

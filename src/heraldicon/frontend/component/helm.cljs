@@ -43,7 +43,7 @@
                    true (conj {:title :string.entity/crest-charge-group
                                :handler #(rf/dispatch [::component.element/add components-context template/crest-charge-group])}))]
 
-    {:title (string/str-tr (when (> num-helms 1)
+    {:title (string/concat (when (> num-helms 1)
                              (str (inc (last path)) ". ")) :string.entity/helm)
      :selectable? false
      :buttons (cond-> [{:icon "far fa-clone"

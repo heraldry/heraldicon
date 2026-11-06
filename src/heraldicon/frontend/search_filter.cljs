@@ -171,7 +171,7 @@
       [(if item
          :a.filter-result-card-preview
          :div.filter-result-card-preview) (merge {:title (when item
-                                                           (tr (string/str-tr
+                                                           (tr (string/concat
                                                                 title " " :string.miscellaneous/by " " username)))}
                                                  (when on-select
                                                    (on-select item)))

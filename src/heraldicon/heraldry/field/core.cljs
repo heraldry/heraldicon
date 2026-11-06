@@ -138,7 +138,7 @@
 (defn title [context]
   (let [field-type (interface/get-sanitized-data (c/++ context :type))]
     (if (= field-type :heraldry.field.type/plain)
-      (tincture/translate-tincture
+      (tincture/term
        (interface/get-sanitized-data (c/++ context :tincture)))
       (get field.options/field-map field-type))))
 
@@ -150,43 +150,43 @@
 
         field-description
         (case field-type
-          :heraldry.field.type/plain (tincture/translate-tincture
+          :heraldry.field.type/plain (tincture/term
                                       (interface/get-sanitized-data (c/++ context :tincture)))
           (let [line (interface/get-sanitized-data (c/++ context :line))
                 mandatory-part-count (mandatory-part-count context)
                 num-fields (interface/get-list-size (c/++ context :fields))]
-            (string/combine
+            (string/join
              " "
-             [(blazonry/translate (if (= field-type :heraldry.field.type/gyronny-n)
-                                    :heraldry.field.type/gyronny
-                                    field-type))
-              (blazonry/translate-line line)
-              (string/combine " and "
-                              (->> (range num-fields)
-                                   (map
-                                    (fn [index]
-                                      (let [subfield-context (c/++ context :fields index)]
-                                        (cond
-                                          (< index mandatory-part-count) (interface/blazon subfield-context)
-                                          (not= (interface/get-raw-data (c/++ subfield-context :type))
-                                                :heraldry.subfield.type/reference) (string/combine
-                                                                                    " "
-                                                                                    [(when (> num-fields 3)
-                                                                                       (string/str-tr (part-name field-type index) ":"))
-                                                                                     (interface/blazon subfield-context)])))))))])))
-        components-description (string/combine
+             [(blazonry/term (if (= field-type :heraldry.field.type/gyronny-n)
+                               :heraldry.field.type/gyronny
+                               field-type))
+              (blazonry/line-term line)
+              (string/join " and "
+                           (->> (range num-fields)
+                                (map
+                                 (fn [index]
+                                   (let [subfield-context (c/++ context :fields index)]
+                                     (cond
+                                       (< index mandatory-part-count) (interface/blazon subfield-context)
+                                       (not= (interface/get-raw-data (c/++ subfield-context :type))
+                                             :heraldry.subfield.type/reference) (string/join
+                                                                                 " "
+                                                                                 [(when (> num-fields 3)
+                                                                                    (string/concat (part-name field-type index) ":"))
+                                                                                  (interface/blazon subfield-context)])))))))])))
+        components-description (string/join
                                 ", "
                                 (map (fn [index]
                                        (interface/blazon (c/++ context :components index)))
                                      (range num-components)))
 
-        blazon (string/upper-case-first (string/combine ", " [field-description
-                                                              components-description]))]
+        blazon (string/upper-case-first (string/join ", " [field-description
+                                                           components-description]))]
     (if (or root?
             (and (= field-type :heraldry.field.type/plain)
                  (zero? num-components)))
       blazon
-      (string/str-tr "(" blazon ")"))))
+      (string/concat "(" blazon ")"))))
 
 (defn- component-attribute [context get-attribute-fn get-parent-attribute-fn attribute-override-key]
   (let [inherit-environment? (interface/get-sanitized-data (c/++ context :inherit-environment?))

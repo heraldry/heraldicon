@@ -20,15 +20,15 @@
         y-auto? (and (nil? (get raw-layout :num-fields-y))
                      (:default-display-value y-option))
         main-name (when (or x-option y-option)
-                    (string/str-tr (string/combine "x"
-                                                   [(if x-auto? "[auto]" (:num-fields-x layout))
-                                                    (if y-auto? "[auto]" (:num-fields-y layout))])
+                    (string/concat (string/join "x"
+                                                [(if x-auto? "[auto]" (:num-fields-x layout))
+                                                 (if y-auto? "[auto]" (:num-fields-y layout))])
                                    " "
                                    :string.miscellaneous/fields))
         changes (filter identity
                         [main-name
                          (when (options/changed? :num-base-fields layout options)
-                           (string/str-tr (:num-base-fields layout) " " :string.submenu-summary/base-fields))
+                           (string/concat (:num-base-fields layout) " " :string.submenu-summary/base-fields))
                          (when (some #(options/changed? % layout options)
                                      [:offset-x :offset-y])
                            :string.submenu-summary/shifted)
@@ -40,7 +40,7 @@
         changes (if (seq changes)
                   changes
                   [:string.submenu-summary/default])]
-    (string/upper-case-first (string/combine ", " changes))))
+    (string/upper-case-first (string/join ", " changes))))
 
 (macros/reg-event-db ::set-num-fields-x
   (fn [db [_ path value]]

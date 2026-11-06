@@ -15,24 +15,24 @@
         ordinary-name (case ordinary-type
                         :heraldry.ordinary.type/quarter
                         (let [size (interface/get-sanitized-data (c/++ context :geometry :size))]
-                          (string/str-tr (if (< size 100)
+                          (string/concat (if (< size 100)
                                            "Canton "
                                            "Quarter ")
-                                         (blazonry/translate (interface/get-sanitized-data (c/++ context :variant)))))
+                                         (blazonry/term (interface/get-sanitized-data (c/++ context :variant)))))
                         :heraldry.ordinary.type/point
-                        (string/str-tr "Point " (blazonry/translate (interface/get-sanitized-data (c/++ context :variant))))
-                        (blazonry/translate ordinary-type))
-        rest (string/combine " " [ordinary-name
-                                  (blazonry/translate-line line)
-                                  (when voided? "voided")
-                                  (when humetty? "humetty")
-                                  (interface/blazon (c/++ context :field))
-                                  (fimbriation/blazon context
-                                                      :include-lines? true)])
-        article (if (re-matches #"(?i)^[aeiouh].*" (string/tr-raw rest :en))
+                        (string/concat "Point " (blazonry/term (interface/get-sanitized-data (c/++ context :variant))))
+                        (blazonry/term ordinary-type))
+        rest (string/join " " [ordinary-name
+                               (blazonry/line-term line)
+                               (when voided? "voided")
+                               (when humetty? "humetty")
+                               (interface/blazon (c/++ context :field))
+                               (fimbriation/blazon context
+                                                   :include-lines? true)])
+        article (if (re-matches #"(?i)^[aeiouh].*" (string/resolve rest :en))
                   "an"
                   "a")]
-    (string/combine " " [article rest])))
+    (string/join " " [article rest])))
 
 (defn title [context]
   (let [ordinary-type (interface/get-raw-data (c/++ context :type))]

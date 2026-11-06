@@ -34,7 +34,7 @@
                                       (util/keyword->str key)
                                       key)}
                     (tr (if value-prefix
-                          (string/str-tr value-prefix " " group-name)
+                          (string/concat value-prefix " " group-name)
                           group-name))])
                  (into
                   ^{:key group-name}
@@ -45,7 +45,7 @@
                                             (util/keyword->str key)
                                             key)}
                           (tr (if value-prefix
-                                (string/str-tr value-prefix " " display-name)
+                                (string/concat value-prefix " " display-name)
                                 display-name))]))
                   group-choices))))
         choices))

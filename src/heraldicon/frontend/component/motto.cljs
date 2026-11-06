@@ -28,7 +28,7 @@
           relevant-elements (if (some (set [idx]) mottos)
                               mottos
                               slogans)]
-      (string/str-tr
+      (string/concat
        (when (-> relevant-elements count (> 1))
          (str (inc (util/index-of idx relevant-elements)) ". "))
        (if (= relevant-elements mottos)

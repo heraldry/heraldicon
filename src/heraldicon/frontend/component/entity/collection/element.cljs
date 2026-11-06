@@ -17,7 +17,7 @@
 (defmethod component/node :heraldicon.entity.collection/element [{:keys [path] :as context}]
   (let [name (interface/get-raw-data (c/++ context :name))
         index (last path)]
-    {:title (string/str-tr (inc index) ": "
+    {:title (string/concat (inc index) ": "
                            (if (str/blank? name)
                              :string.miscellaneous/no-name
                              name))

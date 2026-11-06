@@ -24,25 +24,25 @@
                                                   (c/++ :type)))
         names (cond
                 (#{:heraldry.ordinary.type/pale}
-                 ordinary-type) {:cottise-1 (string/str-tr "1 " :string.miscellaneous/left)
-                                 :cottise-2 (string/str-tr "2 " :string.miscellaneous/left)
-                                 :cottise-opposite-1 (string/str-tr "1 " :string.miscellaneous/right)
-                                 :cottise-opposite-2 (string/str-tr "2 " :string.miscellaneous/right)}
+                 ordinary-type) {:cottise-1 (string/concat "1 " :string.miscellaneous/left)
+                                 :cottise-2 (string/concat "2 " :string.miscellaneous/left)
+                                 :cottise-opposite-1 (string/concat "1 " :string.miscellaneous/right)
+                                 :cottise-opposite-2 (string/concat "2 " :string.miscellaneous/right)}
                 (#{:heraldry.ordinary.type/fess
                    :heraldry.ordinary.type/bend
                    :heraldry.ordinary.type/bend-sinister
                    :heraldry.ordinary.type/chevron}
-                 ordinary-type) {:cottise-1 (string/str-tr "1 " :string.miscellaneous/top)
-                                 :cottise-2 (string/str-tr "2 " :string.miscellaneous/top)
-                                 :cottise-opposite-1 (string/str-tr "1 " :string.miscellaneous/bottom)
-                                 :cottise-opposite-2 (string/str-tr "2 " :string.miscellaneous/bottom)}
+                 ordinary-type) {:cottise-1 (string/concat "1 " :string.miscellaneous/top)
+                                 :cottise-2 (string/concat "2 " :string.miscellaneous/top)
+                                 :cottise-opposite-1 (string/concat "1 " :string.miscellaneous/bottom)
+                                 :cottise-opposite-2 (string/concat "2 " :string.miscellaneous/bottom)}
                 :else {:cottise-1 "1"
                        :cottise-2 "2"
-                       :cottise-opposite-1 (string/str-tr "1 " :string.miscellaneous/opposite)
-                       :cottise-opposite-2 (string/str-tr "2 " :string.miscellaneous/opposite)
-                       :cottise-extra-1 (string/str-tr "1 " :string.miscellaneous/extra)
-                       :cottise-extra-2 (string/str-tr "2 " :string.miscellaneous/extra)})]
-    (string/str-tr
+                       :cottise-opposite-1 (string/concat "1 " :string.miscellaneous/opposite)
+                       :cottise-opposite-2 (string/concat "2 " :string.miscellaneous/opposite)
+                       :cottise-extra-1 (string/concat "1 " :string.miscellaneous/extra)
+                       :cottise-extra-2 (string/concat "2 " :string.miscellaneous/extra)})]
+    (string/concat
      :string.entity/cottise
      " "
      (get names cottise-key))))

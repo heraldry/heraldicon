@@ -30,32 +30,32 @@
                            :fixed-tincture
                            (or :none)
                            (#(when (not= :none %) %)))
-        charge-name (blazonry/translate charge-type)
+        charge-name (blazonry/term charge-type)
         pluralize? (and pluralize?
                         (not (#{"fleur-de-lis"} charge-name)))]
-    (string/combine " " [(when (and (not part-of-charge-group?)
-                                    (not drop-article?))
-                           "a")
-                         (string/str-tr charge-name
-                                        (when pluralize?
-                                          (if (str/ends-with? charge-name "s")
-                                            "es"
-                                            "s")))
-                         (when-not (= attitude :none)
-                           (blazonry/translate attitude))
-                         (when-not (#{:none :to-dexter} facing)
-                           (blazonry/translate facing))
-                         (if fixed-tincture
-                           (blazonry/translate fixed-tincture)
-                           (interface/blazon (c/++ context :field)))
-                         (string/combine
-                          " and "
-                          (map (fn [colour-key]
-                                 (when-let [t (get tincture colour-key)]
-                                   (when (not= t :none)
-                                     (string/combine " " [(blazonry/translate colour-key)
-                                                          (blazonry/translate t)]))))
-                               (-> tincture-modifier/modifier-map
-                                   keys
-                                   sort)))
-                         (fimbriation/blazon context)])))
+    (string/join " " [(when (and (not part-of-charge-group?)
+                                 (not drop-article?))
+                        "a")
+                      (string/concat charge-name
+                                     (when pluralize?
+                                       (if (str/ends-with? charge-name "s")
+                                         "es"
+                                         "s")))
+                      (when-not (= attitude :none)
+                        (blazonry/term attitude))
+                      (when-not (#{:none :to-dexter} facing)
+                        (blazonry/term facing))
+                      (if fixed-tincture
+                        (blazonry/term fixed-tincture)
+                        (interface/blazon (c/++ context :field)))
+                      (string/join
+                       " and "
+                       (map (fn [colour-key]
+                              (when-let [t (get tincture colour-key)]
+                                (when (not= t :none)
+                                  (string/join " " [(blazonry/term colour-key)
+                                                    (blazonry/term t)]))))
+                            (-> tincture-modifier/modifier-map
+                                keys
+                                sort)))
+                      (fimbriation/blazon context)])))

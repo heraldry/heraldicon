@@ -57,7 +57,7 @@
             :rel "noopener"}
         name])
      (when (pos? version)
-       (str " (" (string/format-tr (tr :string.user.message/private-asset-version) version) ")"))
+       (str " (" (string/format (tr :string.user.message/private-asset-version) version) ")"))
      (into [:<>]
            (map-indexed (fn [idx path]
                           ^{:key idx}
@@ -71,5 +71,5 @@
            (map (partial entry form-db-path identifier))
            private-assets))
    (when (pos? (or other-private-count 0))
-     [:p (string/format-tr (tr :string.user.message/private-assets-of-other-users)
-                           other-private-count)])])
+     [:p (string/format (tr :string.user.message/private-assets-of-other-users)
+                        other-private-count)])])

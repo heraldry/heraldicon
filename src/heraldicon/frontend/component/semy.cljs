@@ -20,7 +20,7 @@
 
 (defmethod component/node :heraldry/semy [context]
   (let [charge-context (c/++ context :charge)]
-    {:title (string/str-tr :string.miscellaneous/semy-of
+    {:title (string/concat :string.miscellaneous/semy-of
                            " "
                            (charge.options/title charge-context))
      :draggable? true

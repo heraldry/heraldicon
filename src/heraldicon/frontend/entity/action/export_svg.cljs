@@ -50,7 +50,7 @@
                            (not @(rf/subscribe [::form/unsaved-changes? entity-type])))
           render-data (when can-export?
                         (export/render-data entity-type @(rf/subscribe [:get form-db-path])))]
-      {:title (string/str-tr :string.button/export (cond
+      {:title (string/concat :string.button/export (cond
                                                      (= entity-type :heraldicon.entity.type/ribbon) " (SVG)"
                                                      clip? " (SVG, clips)"
                                                      :else " (SVG, masks)"))

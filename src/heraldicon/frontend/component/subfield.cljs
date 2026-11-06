@@ -54,7 +54,7 @@
   (let [subfield-type (interface/get-raw-data (c/++ context :type))
         node-data (if (= subfield-type :heraldry.subfield.type/reference)
                     (let [reference-index (interface/get-raw-data (c/++ context :index))]
-                      {:title (string/str-tr :string.miscellaneous/field-reference
+                      {:title (string/concat :string.miscellaneous/field-reference
                                              " "
                                              (name-prefix-for-part
                                               (-> context c/-- (c/++ reference-index))))
@@ -69,7 +69,7 @@
                                              :title "Reset"
                                              :handler #(rf/dispatch [::reset-part-reference context])})))]
     (update node-data :title (fn [title]
-                               (string/str-tr (name-prefix-for-part context) ": " title)))))
+                               (string/concat (name-prefix-for-part context) ": " title)))))
 
 (defn- reference-form [context]
   [:div {:style {:position "relative"

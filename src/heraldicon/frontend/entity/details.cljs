@@ -128,7 +128,7 @@
                                                        :heraldicon.entity.type/collection :string.user.message/collection-saved)]
                                          (rf/dispatch-sync [::message/set-success
                                                             entity-type
-                                                            (string/str-tr message " " (:version form-data))])))
+                                                            (string/concat message " " (:version form-data))])))
                          :on-error (fn [error]
                                      (let [{:keys [message type data]} (ex-data error)
                                            message (if (str/blank? message)

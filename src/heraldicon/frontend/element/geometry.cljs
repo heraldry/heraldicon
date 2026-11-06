@@ -26,7 +26,7 @@
                  (when (:reversed? geometry)
                    [:string.submenu-summary/reversed]))]
     (if (seq changes)
-      (string/upper-case-first (string/combine ", " changes))
+      (string/upper-case-first (string/join ", " changes))
       "Default")))
 
 (defmethod element/element :ui.element/geometry [context]

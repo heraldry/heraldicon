@@ -80,37 +80,37 @@
                                      (and (pos? end-split)
                                           (zero? idx)
                                           (= idx (dec num-curves))) (str top-edge
-                                                                         (string/combine " "
-                                                                                         (ribbon/split-end
-                                                                                          :end
-                                                                                          partial-curve
-                                                                                          (/ end-split 2)
-                                                                                          second-edge-vector))
+                                                                         (string/join " "
+                                                                                      (ribbon/split-end
+                                                                                       :end
+                                                                                       partial-curve
+                                                                                       (/ end-split 2)
+                                                                                       second-edge-vector))
                                                                          (ribbon/project-bottom-edge partial-curve first-edge-vector second-edge-vector)
-                                                                         (string/combine " "
-                                                                                         (ribbon/split-end
-                                                                                          :start
-                                                                                          partial-curve
-                                                                                          (/ end-split 2)
-                                                                                          first-edge-vector)))
+                                                                         (string/join " "
+                                                                                      (ribbon/split-end
+                                                                                       :start
+                                                                                       partial-curve
+                                                                                       (/ end-split 2)
+                                                                                       first-edge-vector)))
                                      (and (pos? end-split)
                                           (zero? idx)) (str top-edge
                                                             (path/line-to second-edge-vector)
                                                             (ribbon/project-bottom-edge partial-curve first-edge-vector second-edge-vector)
-                                                            (string/combine " "
-                                                                            (ribbon/split-end
-                                                                             :start
-                                                                             partial-curve
-                                                                             end-split
-                                                                             first-edge-vector)))
+                                                            (string/join " "
+                                                                         (ribbon/split-end
+                                                                          :start
+                                                                          partial-curve
+                                                                          end-split
+                                                                          first-edge-vector)))
                                      (and (pos? end-split)
                                           (= idx (dec num-curves))) (str top-edge
-                                                                         (string/combine " "
-                                                                                         (ribbon/split-end
-                                                                                          :end
-                                                                                          partial-curve
-                                                                                          end-split
-                                                                                          second-edge-vector))
+                                                                         (string/join " "
+                                                                                      (ribbon/split-end
+                                                                                       :end
+                                                                                       partial-curve
+                                                                                       end-split
+                                                                                       second-edge-vector))
                                                                          (ribbon/project-bottom-edge partial-curve first-edge-vector second-edge-vector)
                                                                          (path/line-to (v/mul first-edge-vector -1))))
                          segment-context (c/++ context :segments idx)

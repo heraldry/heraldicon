@@ -53,8 +53,8 @@
 (def tincture-map
   (options/choices->map choices))
 
-(defn translate-tincture [keyword]
-  (tincture-map keyword (blazonry/translate keyword)))
+(defn term [keyword]
+  (tincture-map keyword (blazonry/term keyword)))
 
 (def fixed-tincture-choices
   (concat [[:string.tincture.special/none :none]

@@ -38,4 +38,4 @@
        (when (pos? (or other-private-count 0))
          (when-let [key (and-in-private-key dependent-type)]
            [:p.dependents-private-count
-            (string/format-tr (tr key) other-private-count)]))])))
+            (string/format (tr key) other-private-count)]))])))

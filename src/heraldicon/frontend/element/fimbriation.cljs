@@ -12,23 +12,23 @@
 (defn- submenu-link-name [options fimbriation]
   (let [main-name (case (:mode fimbriation)
                     :none :string.option.type-fimbriation-choice/none
-                    :single (string/str-tr (-> fimbriation
+                    :single (string/concat (-> fimbriation
                                                :tincture-1
-                                               tincture/translate-tincture))
-                    :double (string/str-tr (-> fimbriation
+                                               tincture/term))
+                    :double (string/concat (-> fimbriation
                                                :tincture-1
-                                               tincture/translate-tincture)
+                                               tincture/term)
                                            " "
                                            :string.miscellaneous/and
                                            " "
                                            (-> fimbriation
                                                :tincture-2
-                                               tincture/translate-tincture)))
+                                               tincture/term)))
         changes [main-name
                  (when (some #(options/changed? % fimbriation options)
                              [:alignment :thickness-1 :thickness-2])
                    :string.submenu-summary/adjusted)]]
-    (string/upper-case-first (string/combine ", " changes))))
+    (string/upper-case-first (string/join ", " changes))))
 
 (defmethod element/element :ui.element/fimbriation [context]
   (when-let [options (interface/get-options context)]

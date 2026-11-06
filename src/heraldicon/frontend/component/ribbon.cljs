@@ -22,7 +22,7 @@
   (let [segment-type (interface/get-raw-data (c/++ context :type))
         idx (-> context :path last)
         z-index (interface/get-sanitized-data (c/++ context :z-index))
-        title (string/str-tr (inc idx) ". "
+        title (string/concat (inc idx) ". "
                              (ribbon/segment-type-map segment-type)
                              ", " :string.ribbon/layer " " z-index)]
 

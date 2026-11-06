@@ -81,7 +81,7 @@
       (select-language db loaded-language))))
 
 (defn tr [data]
-  (string/tr-raw data @(rf/subscribe [::selected-language])))
+  (string/resolve data @(rf/subscribe [::selected-language])))
 
 (defn- selected-language-option []
   (let [selected-language-code @(rf/subscribe [::selected-language])
