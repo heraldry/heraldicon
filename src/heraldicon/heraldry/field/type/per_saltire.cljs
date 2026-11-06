@@ -122,7 +122,7 @@
         bottom-right-end (v/last-intersection-with-shape anchor-point relative-bottom-right
                                                          parent-shape :default? true :relative? true)
         line-length (->> [top-left-end top-right-end
-                          bottom-left-end bottom-left-end]
+                          bottom-left-end bottom-right-end]
                          (map (fn [v]
                                 (v/sub v anchor-point)))
                          (map v/abs)
