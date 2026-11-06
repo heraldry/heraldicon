@@ -32,6 +32,9 @@
 (def ^:private preview-height
   600)
 
+(def ^:private preview-margin
+  10)
+
 (def ^:private ribbon-min-x
   (- (/ preview-width 2)))
 
@@ -102,13 +105,6 @@
   (fn [db [_ key-modifiers]]
     (assoc-in db [:ui :ribbon-edit :key-modifiers] key-modifiers)))
 
-(rf/reg-sub ::edit-selected-point
-  (fn [_ _]
-    (rf/subscribe [:get [:ui :ribbon-edit :selected-point :path]]))
-
-  (fn [selected-point-path _]
-    selected-point-path))
-
 (rf/reg-sub ::edit-point-selected?
   (fn [[_ _path] _]
     (rf/subscribe [:get [:ui :ribbon-edit :selected-point :path]]))
@@ -146,27 +142,47 @@
                                                          :dy dy}))
       (assoc-in db [:ui :ribbon-edit :selected-point] nil))))
 
-(macros/reg-event-db ::edit-point-move-selected
+(macros/reg-event-db ::edit-mouse-move
   (fn [db [_ pos]]
     (let [{:keys [dx dy
                   path]} (get-in db [:ui :ribbon-edit :selected-point])]
-      (if path
-        (assoc-in db path (clamp-point
-                           (v/sub pos (v/Vector. dx dy))))
-        db))))
+      (cond-> (assoc-in db [:ui :ribbon-edit :mouse-position] pos)
+        path (assoc-in path (clamp-point
+                             (v/sub pos (v/Vector. dx dy))))))))
+
+(macros/reg-event-db ::edit-mouse-leave
+  (fn [db _]
+    (update-in db [:ui :ribbon-edit] dissoc :mouse-position)))
+
+(defn- inside-preview? [{:keys [x y]}]
+  (and (<= ribbon-min-x x ribbon-max-x)
+       (<= ribbon-min-y y ribbon-max-y)))
+
+(rf/reg-sub ::edit-coordinates
+  (fn [db _]
+    (let [{:keys [selected-point
+                  mouse-position]} (get-in db [:ui :ribbon-edit])]
+      (if-let [path (:path selected-point)]
+        (get-in db path)
+        (when (some-> mouse-position inside-preview?)
+          mouse-position)))))
 
 (def ^:private preview-svg-id
   "ribbon-preview")
 
-(defn- map-to-svg-space [x y]
+(defn- mouse-position
+  "The position of the mouse event in the ribbon's coordinates."
+  [event]
   (let [svg (js/document.getElementById preview-svg-id)
         ctm (.getScreenCTM svg)]
-    [(-> x
-         (- (.-e ctm))
-         (/ (.-a ctm)))
-     (-> y
-         (- (.-f ctm))
-         (/ (.-d ctm)))]))
+    (v/Vector. (-> (.-clientX event)
+                   (- (.-e ctm))
+                   (/ (.-a ctm))
+                   (- preview-margin (/ preview-width 2)))
+               (-> (.-clientY event)
+                   (- (.-f ctm))
+                   (/ (.-d ctm))
+                   (- preview-margin (/ preview-height 2))))))
 
 (def ^:private path-point-size
   5)
@@ -190,11 +206,7 @@
         [:g
          {:transform (str "translate(" x "," y ")")
           :on-mouse-down (when route-path-point-mouse-down-fn
-                           (fn [event]
-                             (let [mx (.-clientX event)
-                                   my (.-clientY event)
-                                   [sx sy] (map-to-svg-space mx my)]
-                               (route-path-point-mouse-down-fn (v/Vector. sx sy)))))
+                           #(route-path-point-mouse-down-fn (mouse-position %)))
           :on-click (when route-path-point-click-fn
                       #(route-path-point-click-fn path))
           :style {:cursor "pointer"}}
@@ -261,18 +273,47 @@
                        :stroke-linecap "round"
                        :fill "none"}}])]))
 
-(defn- grid-lines [width height dx dy]
-  (-> [:g {:style {:stroke "#bbbbbb"
-                   :stroke-width 0.2
-                   :fill "none"}}]
+(defn- grid-steps
+  "The multiples of step from min-value to max-value, so 0 is always one."
+  [min-value max-value step]
+  (range (* step (js/Math.ceil (/ min-value step)))
+         (inc max-value)
+         step))
+
+(defn- grid-lines [step style]
+  (-> [:g {:style (assoc style :fill "none")}]
       (into (map (fn [x]
                    ^{:key [:vertical x]}
-                   [:path {:d (str "M " x ",0 v" height)}]))
-            (range 0 (inc width) dx))
+                   [:path {:d (str "M " x "," ribbon-min-y " V " ribbon-max-y)}]))
+            (grid-steps ribbon-min-x ribbon-max-x step))
       (into (map (fn [y]
                    ^{:key [:horizontal y]}
-                   [:path {:d (str "M 0," y " h" width)}]))
-            (range 0 (inc height) dy))))
+                   [:path {:d (str "M " ribbon-min-x "," y " H " ribbon-max-x)}]))
+            (grid-steps ribbon-min-y ribbon-max-y step))))
+
+(defn- grid []
+  [:g {:style {:pointer-events "none"}}
+   [grid-lines 10 {:stroke "#dddddd"
+                   :stroke-width 0.25}]
+   [grid-lines 50 {:stroke "#bbbbbb"
+                   :stroke-width 0.5}]
+   [:path {:d (str "M 0," ribbon-min-y " V " ribbon-max-y
+                   " M " ribbon-min-x ",0 H " ribbon-max-x)
+           :style {:stroke "#888888"
+                   :stroke-width 1
+                   :fill "none"}}]])
+
+(defn- coordinates []
+  (when-let [{:keys [x y]} @(rf/subscribe [::edit-coordinates])]
+    [:text {:x (- ribbon-max-x 10)
+            :y (+ ribbon-min-y 22)
+            :text-anchor "end"
+            :style {:font-size 14
+                    :font-variant-numeric "tabular-nums"
+                    :fill "#666666"
+                    :pointer-events "none"
+                    :user-select "none"}}
+     (str "x: " (js/Math.round x) ", y: " (js/Math.round y))]))
 
 (defn- preview [form-db-path]
   (let [[width height] [preview-width preview-height]
@@ -281,35 +322,26 @@
         num-points (interface/get-list-size {:path points-path})
         edit-mode @(rf/subscribe [::edit-mode])
         route-path-point-mouse-up-fn (when (= edit-mode :edit)
-                                       #(rf/dispatch [::edit-select-point nil]))
-        route-path-point-move-fn (when (and (= edit-mode :edit)
-                                            @(rf/subscribe [::edit-selected-point]))
-                                   (fn [pos]
-                                     (rf/dispatch [::edit-point-move-selected pos])))]
+                                       #(rf/dispatch [::edit-select-point nil]))]
     [:svg {:id preview-svg-id
-           :viewBox (str "0 0 " (-> width (+ 20)) " " (-> height (+ 20)))
+           :viewBox (str "0 0 " (+ width (* 2 preview-margin)) " " (+ height (* 2 preview-margin)))
            :preserveAspectRatio "xMidYMid meet"
            :style {:width "100%"}
            :on-mouse-up route-path-point-mouse-up-fn
-           :on-mouse-move (when route-path-point-move-fn
-                            (fn [event]
-                              (let [mx (.-clientX event)
-                                    my (.-clientY event)
-                                    [sx sy] (map-to-svg-space mx my)]
-                                (route-path-point-move-fn (v/Vector. sx sy)))))}
+           :on-mouse-move #(rf/dispatch [::edit-mouse-move (mouse-position %)])
+           :on-mouse-leave #(rf/dispatch [::edit-mouse-leave])}
      [:defs
       filter/shadow]
-     [:g {:transform "translate(10,10)"}
+     [:g {:transform (str "translate(" preview-margin "," preview-margin ")")}
       [:rect {:x 0
               :y 0
               :width width
               :height height
               :fill "#f6f6f6"
               :filter "url(#shadow)"}]
-      (when-not (= edit-mode :none)
-        [grid-lines width height 20 20])
-
       [:g {:transform (str "translate(" (/ width 2) "," (/ height 2) ")")}
+       (when-not (= edit-mode :none)
+         [grid])
        [render.ribbon/render {:path ribbon-path} :argent :none :helmet-dark]
        [render-edit-overlay ribbon-path]
 
@@ -324,7 +356,9 @@
                (map (fn [[idx point]]
                       ^{:key [:add-or-remove idx]}
                       [add-point points-path idx point]))
-               @(rf/subscribe [::edit-addable-points points-path])))]]]))
+               @(rf/subscribe [::edit-addable-points points-path])))
+
+       [coordinates]]]]))
 
 (defn- edit-controls []
   (let [edit-mode @(rf/subscribe [::edit-mode])]
