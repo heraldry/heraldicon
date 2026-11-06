@@ -5,7 +5,7 @@
    [heraldicon.frontend.element.ordinary-group-options :as ordinary-group-options]
    [heraldicon.frontend.element.submenu :as submenu]
    [heraldicon.frontend.language :refer [tr]]
-   [heraldicon.heraldry.option.position :as position]
+   [heraldicon.heraldry.position :as position]
    [heraldicon.interface :as interface]
    [heraldicon.localization.string :as string]
    [heraldicon.options :as options]))

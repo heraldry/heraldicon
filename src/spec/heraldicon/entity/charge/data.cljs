@@ -2,7 +2,8 @@
   (:require
    [cljs.spec.alpha :as s]
    [clojure.spec.gen.alpha :as g]
-   [heraldicon.heraldry.option.attributes :as attributes]
+   [heraldicon.heraldry.charge.attributes :as attributes]
+   [heraldicon.heraldry.charge.tincture-modifier :as tincture-modifier]
    [heraldicon.heraldry.tincture :as tincture]
    [spec.heraldicon.spec-util :as su]))
 
@@ -28,8 +29,8 @@
                                                    (s/and string?
                                                           #(re-matches #"^#[a-fA-F0-9]{6}$" %))
                                                    #(g/return "#123456")))
-(s/def :heraldicon.entity.charge.data.colour.value/modifier (su/key-in? attributes/tincture-modifier-for-charge-map))
-(s/def :heraldicon.entity.charge.data.colour.value/qualifier (su/key-in? attributes/tincture-modifier-qualifier-for-charge-map))
+(s/def :heraldicon.entity.charge.data.colour.value/modifier (su/key-in? tincture-modifier/for-charge-map))
+(s/def :heraldicon.entity.charge.data.colour.value/qualifier (su/key-in? tincture-modifier/qualifier-for-charge-map))
 (s/def :heraldicon.entity.charge.data.colour/value (s/or :modifier :heraldicon.entity.charge.data.colour.value/modifier
                                                          :vector (s/tuple :heraldicon.entity.charge.data.colour.value/modifier
                                                                           :heraldicon.entity.charge.data.colour.value/qualifier)))

@@ -1,7 +1,7 @@
 (ns heraldicon.entity.charge.data
   (:require
    [heraldicon.context :as c]
-   [heraldicon.heraldry.option.attributes :as attributes]
+   [heraldicon.heraldry.charge.attributes :as attributes]
    [heraldicon.heraldry.tincture :as tincture]
    [heraldicon.interface :as interface]))
 

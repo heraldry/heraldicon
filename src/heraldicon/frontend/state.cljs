@@ -1,7 +1,7 @@
 (ns heraldicon.frontend.state
   (:require
    [heraldicon.frontend.macros :as macros]
-   [heraldicon.heraldry.option.attributes :as attributes]
+   [heraldicon.heraldry.charge.tincture-modifier :as tincture-modifier]
    [heraldicon.heraldry.template :as template]
    [re-frame.core :as rf]))
 
@@ -41,7 +41,7 @@
                                                               :tincture (merge (into {}
                                                                                      (map (fn [[k _]]
                                                                                             [k :or]))
-                                                                                     attributes/tincture-modifier-map)
+                                                                                     tincture-modifier/modifier-map)
                                                                                {:orbed :argent
                                                                                 :eyed :argent
                                                                                 :toothed :argent

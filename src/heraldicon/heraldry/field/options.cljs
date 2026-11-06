@@ -33,7 +33,7 @@
    [heraldicon.heraldry.field.type.tierced-per-pale :as tierced-per-pale]
    [heraldicon.heraldry.field.type.tierced-per-pall :as tierced-per-pall]
    [heraldicon.heraldry.field.type.vairy :as vairy]
-   [heraldicon.heraldry.option.position :as position]
+   [heraldicon.heraldry.position :as position]
    [heraldicon.interface :as interface]
    [heraldicon.options :as options]))
 

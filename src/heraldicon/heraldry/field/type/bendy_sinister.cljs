@@ -3,7 +3,7 @@
    [heraldicon.context :as c]
    [heraldicon.heraldry.field.interface :as field.interface]
    [heraldicon.heraldry.line.core :as line]
-   [heraldicon.heraldry.option.position :as position]
+   [heraldicon.heraldry.position :as position]
    [heraldicon.interface :as interface]
    [heraldicon.options :as options]))
 

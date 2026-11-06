@@ -2,7 +2,7 @@
   (:require
    [cljs.spec.alpha :as s]
    [heraldicon.heraldry.field.type.per-pile :as per-pile]
-   [heraldicon.heraldry.option.position :as position]
+   [heraldicon.heraldry.position :as position]
    [spec.heraldicon.spec-util :as su]))
 
 (s/def :heraldry.position/point (su/key-in? position/orientation-point-map))

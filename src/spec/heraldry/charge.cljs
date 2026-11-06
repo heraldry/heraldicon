@@ -2,9 +2,9 @@
   (:require
    [cljs.spec.alpha :as s]
    [clojure.spec.gen.alpha :as g]
+   [heraldicon.heraldry.charge.attributes :as attributes]
    [heraldicon.heraldry.charge.shared :as charge.shared]
    [heraldicon.heraldry.escutcheon :as escutcheon]
-   [heraldicon.heraldry.option.attributes :as attributes]
    [spec.heraldicon.spec-util :as su]
    [spec.heraldry.charge.geometry]
    [spec.heraldry.charge.tincture]

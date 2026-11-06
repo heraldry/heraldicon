@@ -3,8 +3,8 @@
    [clojure.string :as str]
    [heraldicon.blazonry :as blazonry]
    [heraldicon.context :as c]
+   [heraldicon.heraldry.charge.tincture-modifier :as tincture-modifier]
    [heraldicon.heraldry.line.fimbriation :as fimbriation]
-   [heraldicon.heraldry.option.attributes :as attributes]
    [heraldicon.interface :as interface]
    [heraldicon.localization.string :as string]))
 
@@ -55,7 +55,7 @@
                                    (when (not= t :none)
                                      (string/combine " " [(blazonry/translate colour-key)
                                                           (blazonry/translate t)]))))
-                               (-> attributes/tincture-modifier-map
+                               (-> tincture-modifier/modifier-map
                                    keys
                                    sort)))
                          (fimbriation/blazon context)])))

@@ -1,6 +1,6 @@
 (ns heraldicon.heraldry.charge-group.options
   (:require
-   [heraldicon.heraldry.option.position :as position]
+   [heraldicon.heraldry.position :as position]
    [heraldicon.interface :as interface]
    [heraldicon.options :as options]))
 

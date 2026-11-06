@@ -3,7 +3,7 @@
    [heraldicon.context :as c]
    [heraldicon.heraldry.field.environment :as environment]
    [heraldicon.heraldry.line.fimbriation :as fimbriation]
-   [heraldicon.heraldry.option.position :as position]
+   [heraldicon.heraldry.position :as position]
    [heraldicon.interface :as interface]
    [heraldicon.math.bounding-box :as bb]
    [heraldicon.math.core :as math]

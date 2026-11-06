@@ -1,57 +1,47 @@
-(ns heraldicon.heraldry.option.position
+(ns heraldicon.heraldry.position
   (:require
    [clojure.set :as set]
    [heraldicon.math.vector :as v]
    [heraldicon.options :as options]))
 
+(def ^:private heraldic-group
+  [:string.option.point-choice-group/heraldic
+   [:string.option.point-choice/fess :fess]
+   [:string.option.point-choice/chief :chief]
+   [:string.option.point-choice/base :base]
+   [:string.option.point-choice/dexter :dexter]
+   [:string.option.point-choice/sinister :sinister]
+   [:string.option.point-choice/honour :honour]
+   [:string.option.point-choice/nombril :nombril]])
+
+(def ^:private vexillological-group
+  [:string.option.point-choice-group/vexillological
+   [:string.option.point-choice/hoist :hoist]
+   [:string.option.point-choice/fly :fly]])
+
+(def ^:private technical-group
+  [:string.option.point-choice-group/technical
+   [:string.option.point-choice/auto :auto]
+   [:string.option.point-choice/top-left :top-left]
+   [:string.option.point-choice/top :top]
+   [:string.option.point-choice/top-right :top-right]
+   [:string.option.point-choice/left :left]
+   [:string.option.point-choice/center :center]
+   [:string.option.point-choice/right :right]
+   [:string.option.point-choice/bottom-left :bottom-left]
+   [:string.option.point-choice/bottom :bottom]
+   [:string.option.point-choice/bottom-right :bottom-right]])
+
 (def ^:private all-anchor-choices
-  [[:string.option.point-choice-group/heraldic
-    [:string.option.point-choice/fess :fess]
-    [:string.option.point-choice/chief :chief]
-    [:string.option.point-choice/base :base]
-    [:string.option.point-choice/dexter :dexter]
-    [:string.option.point-choice/sinister :sinister]
-    [:string.option.point-choice/honour :honour]
-    [:string.option.point-choice/nombril :nombril]]
-   [:string.option.point-choice-group/vexillological
-    [:string.option.point-choice/hoist :hoist]
-    [:string.option.point-choice/fly :fly]]
-   [:string.option.point-choice-group/technical
-    [:string.option.point-choice/auto :auto]
-    [:string.option.point-choice/top-left :top-left]
-    [:string.option.point-choice/top :top]
-    [:string.option.point-choice/top-right :top-right]
-    [:string.option.point-choice/left :left]
-    [:string.option.point-choice/center :center]
-    [:string.option.point-choice/right :right]
-    [:string.option.point-choice/bottom-left :bottom-left]
-    [:string.option.point-choice/bottom :bottom]
-    [:string.option.point-choice/bottom-right :bottom-right]]])
+  [heraldic-group
+   vexillological-group
+   technical-group])
 
 (def ^:private all-orientation-choices
   [[:string.option.orientation-point-choice/angle :angle]
-   [:string.option.point-choice-group/technical
-    [:string.option.point-choice/auto :auto]
-    [:string.option.point-choice/top-left :top-left]
-    [:string.option.point-choice/top :top]
-    [:string.option.point-choice/top-right :top-right]
-    [:string.option.point-choice/left :left]
-    [:string.option.point-choice/center :center]
-    [:string.option.point-choice/right :right]
-    [:string.option.point-choice/bottom-left :bottom-left]
-    [:string.option.point-choice/bottom :bottom]
-    [:string.option.point-choice/bottom-right :bottom-right]]
-   [:string.option.point-choice-group/heraldic
-    [:string.option.point-choice/fess :fess]
-    [:string.option.point-choice/chief :chief]
-    [:string.option.point-choice/base :base]
-    [:string.option.point-choice/dexter :dexter]
-    [:string.option.point-choice/sinister :sinister]
-    [:string.option.point-choice/honour :honour]
-    [:string.option.point-choice/nombril :nombril]]
-   [:string.option.point-choice-group/vexillological
-    [:string.option.point-choice/hoist :hoist]
-    [:string.option.point-choice/fly :fly]]])
+   technical-group
+   heraldic-group
+   vexillological-group])
 
 (defn anchor-choices [choices]
   (options/select-choices all-anchor-choices choices))

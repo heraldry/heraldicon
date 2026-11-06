@@ -1,11 +1,11 @@
 (ns heraldicon.reader.blazonry.transform.tincture-modifier
   (:require
    [clojure.string :as str]
-   [heraldicon.heraldry.option.attributes :as attributes]
+   [heraldicon.heraldry.charge.tincture-modifier :as tincture-modifier]
    [heraldicon.reader.blazonry.transform.shared :refer [ast->hdn get-child transform-first transform-all]]))
 
 (def ^:private tincture-modifier-type-map
-  (->> attributes/tincture-modifier-map
+  (->> tincture-modifier/modifier-map
        (map (fn [[key _]]
               [(->> key
                     name

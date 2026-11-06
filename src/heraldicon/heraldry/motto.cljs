@@ -1,7 +1,7 @@
 (ns heraldicon.heraldry.motto
   (:require
    [heraldicon.context :as c]
-   [heraldicon.heraldry.option.position :as position]
+   [heraldicon.heraldry.position :as position]
    [heraldicon.heraldry.ribbon :as ribbon]
    [heraldicon.heraldry.tincture :as tincture]
    [heraldicon.interface :as interface]

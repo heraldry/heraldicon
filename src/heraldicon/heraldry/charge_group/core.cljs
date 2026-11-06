@@ -2,7 +2,7 @@
   (:require
    [heraldicon.context :as c]
    [heraldicon.heraldry.field.environment :as environment]
-   [heraldicon.heraldry.option.position :as position]
+   [heraldicon.heraldry.position :as position]
    [heraldicon.interface :as interface]
    [heraldicon.localization.string :as string]
    [heraldicon.math.bounding-box :as bb]

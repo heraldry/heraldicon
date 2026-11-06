@@ -9,7 +9,7 @@
    [heraldicon.frontend.element.submenu :as submenu]
    [heraldicon.frontend.element.tincture-select :as tincture-select]
    [heraldicon.frontend.language :refer [tr]]
-   [heraldicon.heraldry.option.attributes :as attributes]
+   [heraldicon.heraldry.charge.tincture-modifier :as tincture-modifier]
    [heraldicon.heraldry.tincture :as tincture]
    [heraldicon.interface :as interface]
    [heraldicon.localization.string :as string]
@@ -31,15 +31,15 @@
             qualifiers (->> charge-data
                             :colours
                             (map second)
-                            (map attributes/tincture-modifier-qualifier)
+                            (map tincture-modifier/qualifier)
                             set)
             shadow-qualifiers? (->> qualifiers
-                                    (keep attributes/shadow-qualifiers)
+                                    (keep tincture-modifier/shadow-qualifiers)
                                     first)
             highlight-qualifiers? (->> qualifiers
-                                       (keep attributes/highlight-qualifiers)
+                                       (keep tincture-modifier/highlight-qualifiers)
                                        first)
-            supported-tinctures (-> attributes/applicable-tincture-modifier-map
+            supported-tinctures (-> tincture-modifier/applicable-map
                                     keys
                                     set
                                     (cond->
@@ -47,7 +47,7 @@
                                                       (->> charge-data
                                                            :colours
                                                            (map second)
-                                                           (map attributes/tincture-modifier)
+                                                           (map tincture-modifier/modifier)
                                                            set))
                                       shadow-qualifiers? (conj :shadow)
                                       highlight-qualifiers? (conj :highlight)))
@@ -80,7 +80,7 @@
                               (->> tinctures-set
                                    (keep (some-fn {:shadow :string.option/shadow
                                                    :highlight :string.option/highlight}
-                                                  attributes/tincture-modifier-for-charge-map))
+                                                  tincture-modifier/for-charge-map))
                                    (string/combine ", ")
                                    tr
                                    str/lower-case
@@ -115,5 +115,5 @@
                               :default-option {:type :option.type/choice
                                                :choices tincture/choices
                                                :default :none
-                                               :ui/label (attributes/tincture-modifier-for-charge-map t)}]))
+                                               :ui/label (tincture-modifier/for-charge-map t)}]))
                       sorted-supported-tinctures)]])]])))))

@@ -1,8 +1,8 @@
 (ns heraldicon.reader.blazonry.transform.charge
   (:require
    [clojure.string :as str]
+   [heraldicon.heraldry.charge.attributes :as attributes]
    [heraldicon.heraldry.charge.options :as charge.options]
-   [heraldicon.heraldry.option.attributes :as attributes]
    [heraldicon.reader.blazonry.transform.fimbriation :refer [add-fimbriation]]
    [heraldicon.reader.blazonry.transform.shared :refer [ast->hdn get-child transform-first filter-nodes]]))
 

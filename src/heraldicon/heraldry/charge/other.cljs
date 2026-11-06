@@ -9,7 +9,7 @@
    [heraldicon.heraldry.charge.other.colour :as other.colour]
    [heraldicon.heraldry.charge.other.defs :as other.defs]
    [heraldicon.heraldry.charge.shared :as charge.shared]
-   [heraldicon.heraldry.option.attributes :as attributes]
+   [heraldicon.heraldry.charge.tincture-modifier :as tincture-modifier]
    [heraldicon.heraldry.render :as render]
    [heraldicon.heraldry.tincture :as tincture]
    [heraldicon.interface :as interface]
@@ -113,8 +113,8 @@
 
 (defn- shading? [kind placeholder-colours tincture]
   (let [qualifiers (case kind
-                     :shadow attributes/shadow-qualifiers
-                     :highlight attributes/highlight-qualifiers)]
+                     :shadow tincture-modifier/shadow-qualifiers
+                     :highlight tincture-modifier/highlight-qualifiers)]
     (and (some (fn [placeholder]
                  (or (= placeholder kind)
                      (and (vector? placeholder)

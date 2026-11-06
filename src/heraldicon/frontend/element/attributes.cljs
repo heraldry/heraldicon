@@ -3,7 +3,7 @@
    [heraldicon.frontend.element.core :as element]
    [heraldicon.frontend.language :refer [tr]]
    [heraldicon.frontend.macros :as macros]
-   [heraldicon.heraldry.option.attributes :as attributes]
+   [heraldicon.heraldry.charge.attributes :as attributes]
    [heraldicon.interface :as interface]
    [heraldicon.localization.string :as string]
    [heraldicon.util.core :as util]

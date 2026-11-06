@@ -1,7 +1,7 @@
 (ns heraldicon.heraldry.charge.other.colour
   (:require
    [clojure.string :as str]
-   [heraldicon.heraldry.option.attributes :as attributes]
+   [heraldicon.heraldry.charge.tincture-modifier :as tincture-modifier]
    [heraldicon.svg.core :as svg]
    [heraldicon.util.cache :as cache]
    [heraldicon.util.colour :as colour]
@@ -11,10 +11,10 @@
   (str/starts-with? colour "url"))
 
 (defn modifier [placeholder-colours colour]
-  (attributes/tincture-modifier (get placeholder-colours colour)))
+  (tincture-modifier/modifier (get placeholder-colours colour)))
 
 (defn qualifier [placeholder-colours colour]
-  (attributes/tincture-modifier-qualifier (get placeholder-colours colour)))
+  (tincture-modifier/qualifier (get placeholder-colours colour)))
 
 (defn- colour-attribute? [v]
   (and (vector? v)

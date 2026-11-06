@@ -2,7 +2,7 @@
   (:require
    [clojure.string :as str]
    [heraldicon.heraldry.charge.other.colour :as other.colour]
-   [heraldicon.heraldry.option.attributes :as attributes]
+   [heraldicon.heraldry.charge.tincture-modifier :as tincture-modifier]
    [heraldicon.svg.core :as svg]
    [heraldicon.util.cache :as cache]
    [heraldicon.util.colour :as colour]))
@@ -120,8 +120,8 @@
 
 (defn- shading-colour [kind placeholder-colours layer-separator-colour]
   (let [[own-kind other-kind qualifiers] (case kind
-                                           :shadow [:shadow :highlight attributes/shadow-qualifiers]
-                                           :highlight [:highlight :shadow attributes/highlight-qualifiers])]
+                                           :shadow [:shadow :highlight tincture-modifier/shadow-qualifiers]
+                                           :highlight [:highlight :shadow tincture-modifier/highlight-qualifiers])]
     (fn [colour]
       (if (other.colour/url? colour)
         colour

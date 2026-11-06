@@ -1,6 +1,6 @@
 (ns heraldicon.heraldry.shared.pile
   (:require
-   [heraldicon.heraldry.option.position :as position]
+   [heraldicon.heraldry.position :as position]
    [heraldicon.math.core :as math]
    [heraldicon.math.vector :as v]))
 

@@ -8,7 +8,7 @@
    [heraldicon.frontend.library.charge.details :as charge.details]
    [heraldicon.frontend.macros :as macros]
    [heraldicon.frontend.tooltip :as tooltip]
-   [heraldicon.heraldry.option.attributes :as attributes]
+   [heraldicon.heraldry.charge.tincture-modifier :as tincture-modifier]
    [heraldicon.interface :as interface]
    [heraldicon.util.colour :as colour]
    [heraldicon.util.core :as util]
@@ -70,7 +70,7 @@
       (recur (update-in db
                         (:path (c/++ context colour))
                         (fn [current]
-                          (let [[value qualifier] (attributes/parse-colour-value-and-qualifier current)
+                          (let [[value qualifier] (tincture-modifier/parse-colour-value-and-qualifier current)
                                 qualifier (cond
                                             (= colour reference-colour) :reference
                                             (= qualifier :reference) nil
@@ -91,13 +91,13 @@
   (let [multiple-of-5 (-> (int (* (Math/ceil (/ (Math/abs value) 5)) 5))
                           (max 0)
                           (min 95))]
-    (attributes/make-qualifier-keyword :shadow multiple-of-5)))
+    (tincture-modifier/make-qualifier-keyword :shadow multiple-of-5)))
 
 (defn- closest-highlight-qualifier [value]
   (let [multiple-of-5 (-> (int (* (Math/ceil (/ (Math/abs value) 5)) 5))
                           (max 0)
                           (min 95))]
-    (attributes/make-qualifier-keyword :highlight multiple-of-5)))
+    (tincture-modifier/make-qualifier-keyword :highlight multiple-of-5)))
 
 (defn- determine-qualifier [colour reference-brightness]
   (let [brightness (colour/brightness colour)
@@ -118,7 +118,7 @@
                        (get selected-colours colour)
                        (update-in (:path (c/++ context colour))
                                   (fn [current]
-                                    (let [[value qualifier] (attributes/parse-colour-value-and-qualifier current)]
+                                    (let [[value qualifier] (tincture-modifier/parse-colour-value-and-qualifier current)]
                                       (if (= qualifier :reference)
                                         current
                                         (let [new-qualifier (when (supports-qualifier? value)
@@ -132,7 +132,7 @@
 (macros/reg-event-db ::detect-shading
   (fn [db [_ context selected-colours]]
     (let [reference-colour (first (keep (fn [[k v]]
-                                          (let [[_ qualifier] (attributes/parse-colour-value-and-qualifier v)]
+                                          (let [[_ qualifier] (tincture-modifier/parse-colour-value-and-qualifier v)]
                                             (when (= qualifier :reference)
                                               k)))
                                         (get-in db (:path context))))]
@@ -173,23 +173,23 @@
         sort-fn (case sort-column
                   :modifier (fn [[colour value]]
                               [(-> value
-                                   attributes/tincture-modifier
+                                   tincture-modifier/modifier
                                    (util/index-of
-                                    (choice-keywords attributes/tincture-modifier-for-charge-choices)))
+                                    (choice-keywords tincture-modifier/for-charge-choices)))
                                (-> value
-                                   attributes/tincture-modifier-qualifier
+                                   tincture-modifier/qualifier
                                    (util/index-of
-                                    (choice-keywords attributes/tincture-modifier-qualifier-choices)))
+                                    (choice-keywords tincture-modifier/qualifier-choices)))
                                colour])
                   :qualifier (fn [[colour value]]
                                [(-> value
-                                    attributes/tincture-modifier-qualifier
+                                    tincture-modifier/qualifier
                                     (util/index-of
-                                     (choice-keywords attributes/tincture-modifier-qualifier-choices)))
+                                     (choice-keywords tincture-modifier/qualifier-choices)))
                                 (-> value
-                                    attributes/tincture-modifier
+                                    tincture-modifier/modifier
                                     (util/index-of
-                                     (choice-keywords attributes/tincture-modifier-for-charge-choices)))
+                                     (choice-keywords tincture-modifier/for-charge-choices)))
                                 colour])
                   ;; default to the colour itself
                   first)
@@ -243,7 +243,7 @@
             [:td]]]
           (into [:tbody]
                 (map (fn [[colour value]]
-                       (let [[value qualifier] (attributes/parse-colour-value-and-qualifier value)
+                       (let [[value qualifier] (tincture-modifier/parse-colour-value-and-qualifier value)
                              qualifier (or qualifier :none)
                              selected? (get selected-colours colour)]
                          ^{:key colour}
@@ -287,7 +287,7 @@
                                                   [:option {:value (util/keyword->str key)}
                                                    (tr display-name)]))
                                            group-choices))))
-                                 attributes/tincture-modifier-for-charge-choices)]
+                                 tincture-modifier/for-charge-choices)]
 
                           [:td {:style {:padding-left "0.5em"
                                         :padding-right "0.5em"}}
@@ -314,6 +314,6 @@
                                                     [:option {:value (util/keyword->str key)}
                                                      (tr display-name)]))
                                              group-choices))))
-                                   attributes/tincture-modifier-qualifier-choices))]])))
+                                   tincture-modifier/qualifier-choices))]])))
                 (sort-by sort-fn colours))]
          [tr :string.miscellaneous/none])]]]))
