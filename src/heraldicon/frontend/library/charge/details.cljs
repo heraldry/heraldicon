@@ -29,7 +29,7 @@
    [heraldicon.frontend.repository.charge-types :as repository.charge-types]
    [heraldicon.frontend.title :as title]
    [heraldicon.frontend.user.session :as session]
-   [heraldicon.heraldry.charge.other :as other]
+   [heraldicon.heraldry.charge.other.colour :as other.colour]
    [heraldicon.heraldry.default :as default]
    [heraldicon.interface :as interface]
    [heraldicon.math.bounding-box :as bb]
@@ -122,8 +122,8 @@
   (if (empty? placeholder-colours)
     svg-data
     (-> svg-data
-        (other/remove-layer-separator placeholder-colours)
-        (other/remove-shading placeholder-colours))))
+        (other.colour/remove-layer-separator placeholder-colours)
+        (other.colour/remove-shading placeholder-colours))))
 
 (defn- determine-charge-boundaries [svg-data colours]
   (go-catch
