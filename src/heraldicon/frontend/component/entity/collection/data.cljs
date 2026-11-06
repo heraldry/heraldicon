@@ -4,7 +4,7 @@
    [heraldicon.frontend.component.core :as component]
    [heraldicon.frontend.component.element :as component.element]
    [heraldicon.frontend.element.core :as element]
-   [heraldicon.heraldry.default :as default]
+   [heraldicon.heraldry.template :as template]
    [heraldicon.interface :as interface]
    [re-frame.core :as rf]))
 
@@ -23,7 +23,7 @@
     {:title :string.entity/arms
      :selectable? false
      :buttons [{:icon "fas fa-plus"
-                :handler #(rf/dispatch [::component.element/add elements-context default/collection-element])}]
+                :handler #(rf/dispatch [::component.element/add elements-context template/collection-element])}]
      :nodes (->> (range num-elements)
                  (map (fn [idx]
                         (let [element-context (c/++ elements-context idx)]

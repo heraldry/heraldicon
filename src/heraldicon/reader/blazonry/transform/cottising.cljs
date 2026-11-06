@@ -1,14 +1,14 @@
 (ns heraldicon.reader.blazonry.transform.cottising
   (:require
    [clojure.set :as set]
-   [heraldicon.heraldry.default :as default]
+   [heraldicon.heraldry.template :as template]
    [heraldicon.reader.blazonry.transform.fimbriation :refer [add-fimbriation]]
    [heraldicon.reader.blazonry.transform.line :refer [add-lines]]
    [heraldicon.reader.blazonry.transform.shared :refer [ast->hdn get-child transform-first transform-all]]))
 
 (defmethod ast->hdn :cottise [[_ & nodes]]
   (let [field (transform-first #{:field} nodes)]
-    (-> default/cottise
+    (-> template/cottise
         (assoc :field field)
         (add-lines nodes)
         (add-fimbriation nodes :line-fimbriation? true))))

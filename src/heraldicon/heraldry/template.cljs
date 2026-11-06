@@ -1,4 +1,4 @@
-(ns heraldicon.heraldry.default
+(ns heraldicon.heraldry.template
   (:require
    [heraldicon.config :as config]
    [heraldicon.math.vector :as v]))
@@ -95,15 +95,7 @@
               :highlight 1}})
 
 (def crest-charge-group
-  {:type :heraldry.charge-group.type/rows
-   :strip-angle 0
-   :spacing 40
-   :stretch 0.866
-   :charges [crest-charge]
-   :strips [{:type :heraldry.charge-group.element.type/strip
-             :slots [0 0]}
-            {:type :heraldry.charge-group.element.type/strip
-             :slots [0]}]})
+  (assoc charge-group :charges [crest-charge]))
 
 (def shield-separator
   {:type :heraldry/shield-separator})
@@ -192,16 +184,9 @@
               :highlight 1}})
 
 (def ornament-charge-group
-  {:type :heraldry.charge-group.type/rows
-   :anchor {:point :bottom}
-   :strip-angle 0
-   :spacing 40
-   :stretch 0.866
-   :charges [ornament-charge]
-   :strips [{:type :heraldry.charge-group.element.type/strip
-             :slots [0 0]}
-            {:type :heraldry.charge-group.element.type/strip
-             :slots [0]}]})
+  (assoc charge-group
+         :anchor {:point :bottom}
+         :charges [ornament-charge]))
 
 (def achievement
   {:type :heraldry/achievement

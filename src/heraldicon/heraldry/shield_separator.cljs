@@ -1,7 +1,7 @@
 (ns heraldicon.heraldry.shield-separator
   (:require
    [heraldicon.context :as c]
-   [heraldicon.heraldry.default :as default]
+   [heraldicon.heraldry.template :as template]
    [heraldicon.interface :as interface]
    [heraldicon.render.ir :as ir]))
 
@@ -17,7 +17,7 @@
                                                         (drop-last elements))]
                                      (if (-> elements count (= 1))
                                        (into elements
-                                             [default/shield-separator])
+                                             [template/shield-separator])
                                        elements)))))
    :selected-element-path-fn (fn [selected-path _element _elements]
                                (-> selected-path
@@ -38,7 +38,7 @@
                                           []
                                           elements)]
                            (if (-> elements count (= 1))
-                             (into [default/shield-separator]
+                             (into [template/shield-separator]
                                    elements)
                              elements))))))
 

@@ -23,7 +23,7 @@
    [heraldicon.frontend.message :as message]
    [heraldicon.frontend.title :as title]
    [heraldicon.frontend.user.session :as session]
-   [heraldicon.heraldry.default :as default]
+   [heraldicon.heraldry.template :as template]
    [heraldicon.interface :as interface]
    [heraldicon.localization.string :as string]
    [re-frame.core :as rf]))
@@ -140,8 +140,8 @@
               data (<? (http/fetch hdn-url))]
           data)
         (catch :default _
-          default/arms-entity))
-      default/arms-entity)))
+          template/arms-entity))
+      template/arms-entity)))
 
 (defn create-view [{:keys [query-params]}]
   [details/create-view entity-type arms-form #(load-hdn (:base query-params))])

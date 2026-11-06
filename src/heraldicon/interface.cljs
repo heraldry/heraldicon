@@ -4,8 +4,8 @@
    [heraldicon.context :as c]
    [heraldicon.heraldry.component :as component]
    [heraldicon.heraldry.counterchange :as counterchange]
-   [heraldicon.heraldry.default :as default]
    [heraldicon.heraldry.field.environment :as environment]
+   [heraldicon.heraldry.template :as template]
    [heraldicon.math.bounding-box :as bb]
    [heraldicon.options :as options]
    [heraldicon.render.ir :as ir]
@@ -102,7 +102,7 @@
       override-value
       (if render-options-path
         (get-sanitized-data (c/<< context :path (conj render-options-path key)))
-        (get (options/sanitize-value-or-data default/render-options (render.options/build nil)) key)))))
+        (get (options/sanitize-value-or-data template/render-options (render.options/build nil)) key)))))
 
 (defn- warn-not-implemented
   "Logs a missing method with what identifies the component; the whole

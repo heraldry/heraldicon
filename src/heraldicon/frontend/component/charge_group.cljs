@@ -13,7 +13,7 @@
    [heraldicon.frontend.tooltip :as tooltip]
    [heraldicon.heraldry.charge-group.core :as charge-group]
    [heraldicon.heraldry.charge.options :as charge.options]
-   [heraldicon.heraldry.default :as default]
+   [heraldicon.heraldry.template :as template]
    [heraldicon.heraldry.tincture :as tincture]
    [heraldicon.interface :as interface]
    [heraldicon.localization.string :as string]
@@ -190,7 +190,7 @@
            " "
            [:button {:on-click (js-event/handled
                                 #(rf/dispatch [::add-strip
-                                               strips-context default/charge-group-strip]))}
+                                               strips-context template/charge-group-strip]))}
             [:i.fas.fa-plus] " " [tr :string.button/add]]]
 
           [:div.option.charge-group-strips
@@ -247,7 +247,7 @@
      :buttons [{:icon "fas fa-plus"
                 :title :string.button/add
                 :menu [{:title :string.entity/charge
-                        :handler #(rf/dispatch [::component.element/add charges-context default/charge])}]}
+                        :handler #(rf/dispatch [::component.element/add charges-context template/charge])}]}
                {:icon "far fa-clone"
                 :title :string.button/duplicate
                 :handler #(rf/dispatch [::component.element/duplicate context])}]

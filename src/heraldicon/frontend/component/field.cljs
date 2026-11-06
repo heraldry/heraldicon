@@ -11,9 +11,9 @@
    [heraldicon.frontend.macros :as macros]
    [heraldicon.frontend.repository.entity :as entity]
    [heraldicon.frontend.validation :as validation]
-   [heraldicon.heraldry.default :as default]
    [heraldicon.heraldry.field.core :as field]
    [heraldicon.heraldry.field.interface :as field.interface]
+   [heraldicon.heraldry.template :as template]
    [heraldicon.heraldry.tincture :as tincture]
    [heraldicon.interface :as interface]
    [re-frame.core :as rf]))
@@ -113,13 +113,13 @@
                 [{:icon "fas fa-plus"
                   :title :string.button/add
                   :menu [{:title :string.entity/ordinary
-                          :handler #(rf/dispatch [::component.element/add components-context default/ordinary])}
+                          :handler #(rf/dispatch [::component.element/add components-context template/ordinary])}
                          {:title :string.entity/charge
-                          :handler #(rf/dispatch [::component.element/add components-context default/charge])}
+                          :handler #(rf/dispatch [::component.element/add components-context template/charge])}
                          {:title :string.entity/charge-group
-                          :handler #(rf/dispatch [::component.element/add components-context default/charge-group])}
+                          :handler #(rf/dispatch [::component.element/add components-context template/charge-group])}
                          {:title :string.entity/semy
-                          :handler #(rf/dispatch [::component.element/add components-context default/semy])}]}
+                          :handler #(rf/dispatch [::component.element/add components-context template/semy])}]}
                  {:icon "fas fa-pen-nib"
                   :title :string.button/from-blazon
                   :handler #(blazonry-editor/open context)}])

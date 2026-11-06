@@ -15,8 +15,8 @@
    [heraldicon.frontend.macros :as macros]
    [heraldicon.frontend.message :as message]
    [heraldicon.frontend.title :as title]
-   [heraldicon.heraldry.default :as default]
    [heraldicon.heraldry.ribbon :as ribbon]
+   [heraldicon.heraldry.template :as template]
    [heraldicon.interface :as interface]
    [heraldicon.math.curve.bezier :as bezier]
    [heraldicon.math.curve.catmullrom :as catmullrom]
@@ -436,7 +436,7 @@
               (library.ribbon.list/on-select {:id entity-id})])))
 
 (defn create-view []
-  [details/create-view entity-type ribbon-form #(go default/ribbon-entity)])
+  [details/create-view entity-type ribbon-form #(go template/ribbon-entity)])
 
 (defn details-view [{{{:keys [id version]} :path} :parameters}]
   [details/by-id-view (str "ribbon:" id) version ribbon-form])

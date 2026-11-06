@@ -4,7 +4,7 @@
    [heraldicon.frontend.component.core :as component]
    [heraldicon.frontend.component.drag :as drag]
    [heraldicon.frontend.component.element :as component.element]
-   [heraldicon.heraldry.default :as default]
+   [heraldicon.heraldry.template :as template]
    [heraldicon.interface :as interface]
    [heraldicon.localization.string :as string]
    [re-frame.core :as rf]))
@@ -35,13 +35,13 @@
         num-components (interface/get-list-size components-context)
         add-menu (cond-> []
                    (not helmet?) (conj {:title :string.entity/helmet
-                                        :handler #(rf/dispatch [::component.element/add components-context default/helmet])})
+                                        :handler #(rf/dispatch [::component.element/add components-context template/helmet])})
                    (not torse?) (conj {:title :string.entity/torse
-                                       :handler #(rf/dispatch [::component.element/add components-context default/torse])})
+                                       :handler #(rf/dispatch [::component.element/add components-context template/torse])})
                    true (conj {:title :string.entity/crest-charge
-                               :handler #(rf/dispatch [::component.element/add components-context default/crest-charge])})
+                               :handler #(rf/dispatch [::component.element/add components-context template/crest-charge])})
                    true (conj {:title :string.entity/crest-charge-group
-                               :handler #(rf/dispatch [::component.element/add components-context default/crest-charge-group])}))]
+                               :handler #(rf/dispatch [::component.element/add components-context template/crest-charge-group])}))]
 
     {:title (string/str-tr (when (> num-helms 1)
                              (str (inc (last path)) ". ")) :string.entity/helm)

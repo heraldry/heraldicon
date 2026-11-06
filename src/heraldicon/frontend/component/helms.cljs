@@ -3,7 +3,7 @@
    [heraldicon.context :as c]
    [heraldicon.frontend.component.core :as component]
    [heraldicon.frontend.component.element :as component.element]
-   [heraldicon.heraldry.default :as default]
+   [heraldicon.heraldry.template :as template]
    [heraldicon.interface :as interface]
    [re-frame.core :as rf]))
 
@@ -13,7 +13,7 @@
     {:title :string.entity/helms-and-crests
      :selectable? false
      :buttons [{:icon "fas fa-plus"
-                :handler #(rf/dispatch [::component.element/add elements-context default/helm])}]
+                :handler #(rf/dispatch [::component.element/add elements-context template/helm])}]
      :nodes (->> (range num-helms)
                  (map (fn [idx]
                         (let [helm-context (c/++ elements-context idx)]

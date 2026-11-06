@@ -21,7 +21,7 @@
    [heraldicon.frontend.message :as message]
    [heraldicon.frontend.repository.entity-for-rendering :as entity-for-rendering]
    [heraldicon.frontend.title :as title]
-   [heraldicon.heraldry.default :as default]
+   [heraldicon.heraldry.template :as template]
    [heraldicon.interface :as interface]
    [heraldicon.math.bounding-box :as bb]
    [heraldicon.render.padlock :as padlock]
@@ -182,7 +182,7 @@
           ^{:key num-elements}
           [:g {:on-click (js-event/handled
                           #(rf/dispatch [::component.element/add {:path (conj form-db-path :data :elements)}
-                                         default/collection-element]))
+                                         template/collection-element]))
                :style {:cursor "pointer"}}
            [render-add-arms
             (+ margin
@@ -247,7 +247,7 @@
               (library.collection.list/on-select {:id entity-id})])))
 
 (defn create-view []
-  [details/create-view entity-type collection-form #(go default/collection-entity)])
+  [details/create-view entity-type collection-form #(go template/collection-entity)])
 
 (defn details-view [{{{:keys [id version]} :path} :parameters}]
   [details/by-id-view (str "collection:" id) version collection-form])

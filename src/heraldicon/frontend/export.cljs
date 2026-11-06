@@ -11,7 +11,7 @@
    [heraldicon.export.ribbon :as export.ribbon]
    [heraldicon.font :as font]
    [heraldicon.frontend.repository.entity-for-rendering :as entity-for-rendering]
-   [heraldicon.heraldry.default :as default]
+   [heraldicon.heraldry.template :as template]
    [heraldicon.render.texture :as texture]
    [heraldicon.util.async :as util.async]
    [heraldicon.util.sanitize :as sanitize]
@@ -42,10 +42,10 @@
                                :done (arms-render-data entity)
                                ;; like the server, an empty shield with a padlock
                                ;; for arms it can't fetch
-                               :error (some-> (arms-render-data default/arms-entity)
+                               :error (some-> (arms-render-data template/arms-entity)
                                               (assoc :inaccessible? true))
                                nil))
-                           (arms-render-data default/arms-entity)))
+                           (arms-render-data template/arms-entity)))
                        (-> entity-data :data :elements))]
     (when (every? some? elements)
       {:entity-data entity-data

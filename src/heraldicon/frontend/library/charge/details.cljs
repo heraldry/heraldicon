@@ -30,7 +30,7 @@
    [heraldicon.frontend.title :as title]
    [heraldicon.frontend.user.session :as session]
    [heraldicon.heraldry.charge.other.colour :as other.colour]
-   [heraldicon.heraldry.default :as default]
+   [heraldicon.heraldry.template :as template]
    [heraldicon.interface :as interface]
    [heraldicon.math.bounding-box :as bb]
    [heraldicon.math.vector :as v]
@@ -435,7 +435,7 @@
               (library.charge.list/on-select {:id entity-id})])))
 
 (defn create-view []
-  [details/create-view entity-type charge-form #(go default/charge-entity)])
+  [details/create-view entity-type charge-form #(go template/charge-entity)])
 
 (def ^:private entity-id-cache-path
   [:ui :charge-edit :entity-id])

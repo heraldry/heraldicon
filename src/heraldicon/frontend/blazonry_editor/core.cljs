@@ -12,7 +12,7 @@
    [heraldicon.frontend.modal :as modal]
    [heraldicon.frontend.repository.entity-list :as entity-list]
    [heraldicon.frontend.tooltip :as tooltip]
-   [heraldicon.heraldry.default :as default]
+   [heraldicon.heraldry.template :as template]
    [heraldicon.interface :as interface]
    [heraldicon.reader.blazonry.result :as result]
    [re-frame.core :as rf]))
@@ -47,7 +47,7 @@
                                                     :path)]
                          (get-in db escutcheon-db-path :heater))
                        :rectangle)]
-      (assoc-in db hdn-path (update default/achievement :render-options
+      (assoc-in db hdn-path (update template/achievement :render-options
                                     merge {:escutcheon escutcheon
                                            :outline? true})))))
 

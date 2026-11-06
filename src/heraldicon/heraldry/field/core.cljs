@@ -2,9 +2,9 @@
   (:require
    [heraldicon.blazonry :as blazonry]
    [heraldicon.context :as c]
-   [heraldicon.heraldry.default :as default]
    [heraldicon.heraldry.field.interface :as field.interface]
    [heraldicon.heraldry.field.options :as field.options]
+   [heraldicon.heraldry.template :as template]
    [heraldicon.heraldry.tincture :as tincture]
    [heraldicon.interface :as interface]
    [heraldicon.localization.string :as string]
@@ -47,19 +47,19 @@
         num-base-fields (or num-base-fields (:num-base-fields default-values))
         defaults (mapv
                   make-subfield
-                  [default/field
-                   (assoc default/field :tincture :azure)
-                   (assoc default/field :tincture :sable)
-                   (assoc default/field :tincture :gules)
-                   (assoc default/field :tincture :or)
-                   (assoc default/field :tincture :vert)
-                   (assoc default/field :tincture :purpure)
-                   (assoc default/field :tincture :tenne)
-                   (assoc default/field :tincture :sanguine)
-                   (assoc default/field :tincture :rose)
-                   (assoc default/field :tincture :murrey)
-                   (assoc default/field :tincture :bleu-celeste)])
-        pattern-defaults (assoc defaults 0 (make-subfield (assoc default/field :tincture :argent)))]
+                  [template/field
+                   (assoc template/field :tincture :azure)
+                   (assoc template/field :tincture :sable)
+                   (assoc template/field :tincture :gules)
+                   (assoc template/field :tincture :or)
+                   (assoc template/field :tincture :vert)
+                   (assoc template/field :tincture :purpure)
+                   (assoc template/field :tincture :tenne)
+                   (assoc template/field :tincture :sanguine)
+                   (assoc template/field :tincture :rose)
+                   (assoc template/field :tincture :murrey)
+                   (assoc template/field :tincture :bleu-celeste)])
+        pattern-defaults (assoc defaults 0 (make-subfield (assoc template/field :tincture :argent)))]
     (cond
       (#{:plain :counterchanged} type) []
       (#{:per-saltire

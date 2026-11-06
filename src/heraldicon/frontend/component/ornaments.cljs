@@ -4,8 +4,8 @@
    [heraldicon.frontend.component.core :as component]
    [heraldicon.frontend.component.drag :as drag]
    [heraldicon.frontend.component.element :as component.element]
-   [heraldicon.heraldry.default :as default]
    [heraldicon.heraldry.shield-separator :as shield-separator]
+   [heraldicon.heraldry.template :as template]
    [heraldicon.interface :as interface]
    [re-frame.core :as rf]))
 
@@ -20,26 +20,26 @@
                 :title :string.button/add
                 :menu [{:title :string.charge.attribute/mantling
                         :handler #(rf/dispatch [::component.element/add elements-context
-                                                default/mantling-charge
+                                                template/mantling-charge
                                                 shield-separator/add-element-insert-at-bottom-options])}
                        {:title :string.charge.attribute/compartment
                         :handler #(rf/dispatch [::component.element/add elements-context
-                                                default/compartment-charge
+                                                template/compartment-charge
                                                 shield-separator/add-element-insert-at-bottom-options])}
                        {:title :string.charge.attribute/supporter-left
                         :handler #(rf/dispatch [::component.element/add elements-context
-                                                default/supporter-left-charge])}
+                                                template/supporter-left-charge])}
                        {:title :string.charge.attribute/supporter-right
                         :handler #(rf/dispatch [::component.element/add elements-context
-                                                default/supporter-right-charge])}
+                                                template/supporter-right-charge])}
                        {:title :string.entity/motto
-                        :handler #(rf/dispatch [::component.element/add elements-context default/motto])}
+                        :handler #(rf/dispatch [::component.element/add elements-context template/motto])}
                        {:title :string.entity/slogan
-                        :handler #(rf/dispatch [::component.element/add elements-context default/slogan])}
+                        :handler #(rf/dispatch [::component.element/add elements-context template/slogan])}
                        {:title :string.entity/charge
-                        :handler #(rf/dispatch [::component.element/add elements-context default/ornament-charge])}
+                        :handler #(rf/dispatch [::component.element/add elements-context template/ornament-charge])}
                        {:title :string.entity/charge-group
-                        :handler #(rf/dispatch [::component.element/add elements-context default/ornament-charge-group])}]}]
+                        :handler #(rf/dispatch [::component.element/add elements-context template/ornament-charge-group])}]}]
      :nodes (->> (range num-elements)
                  (map (fn [idx]
                         (let [ornament-context (c/++ elements-context idx)

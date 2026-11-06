@@ -1,8 +1,8 @@
 (ns heraldicon.frontend.state
   (:require
    [heraldicon.frontend.macros :as macros]
-   [heraldicon.heraldry.default :as default]
    [heraldicon.heraldry.option.attributes :as attributes]
+   [heraldicon.heraldry.template :as template]
    [re-frame.core :as rf]))
 
 (rf/reg-event-db ::clear-db
@@ -10,8 +10,8 @@
     {}))
 
 (def ^:private db-defaults
-  {:ui {:empty-coat-of-arms default/coat-of-arms
-        :charge-original {:render-options (assoc default/render-options
+  {:ui {:empty-coat-of-arms template/coat-of-arms
+        :charge-original {:render-options (assoc template/render-options
                                                  :escutcheon-shadow? true
                                                  :escutcheon :rectangle)
                           :coat-of-arms {:type :heraldry/coat-of-arms
@@ -24,7 +24,7 @@
                                                                :field {:type :heraldry.field.type/plain
                                                                        :tincture :azure}
                                                                :geometry {:size 95}}]}}}
-        :charge-preview {:render-options (assoc default/render-options
+        :charge-preview {:render-options (assoc template/render-options
                                                 :escutcheon-shadow? true
                                                 :escutcheon :rectangle)
                          :coat-of-arms {:type :heraldry/coat-of-arms
