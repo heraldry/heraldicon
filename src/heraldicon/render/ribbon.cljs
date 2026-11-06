@@ -59,7 +59,7 @@
                                              (js-event/handled
                                               #(enter-component-fn (c/-- context))))
                            :on-mouse-leave (when (and (not svg-export?)
-                                                      enter-component-fn)
+                                                      leave-component-fn)
                                              (js-event/handled
                                               #(leave-component-fn (c/-- context))))
                            :style {:cursor "pointer"}}])

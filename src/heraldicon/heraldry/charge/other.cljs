@@ -149,7 +149,7 @@
    :on-mouse-enter (when enter-component-fn
                      (js-event/handled
                       #(enter-component-fn context)))
-   :on-mouse-leave (when enter-component-fn
+   :on-mouse-leave (when leave-component-fn
                      (js-event/handled
                       #(leave-component-fn context)))
    :style {:cursor "pointer"}})
