@@ -316,7 +316,8 @@
      [:tspan (str "x: " (js/Math.round x))]
      [:tspan {:x (- ribbon-max-x 10)
               :dy "1.2em"}
-      (str "y: " (js/Math.round y))]]))
+      ;; SVG's y points down, but people expect up to be positive
+      (str "y: " (js/Math.round (- y)))]]))
 
 (defn- preview [form-db-path]
   (let [[width height] [preview-width preview-height]
