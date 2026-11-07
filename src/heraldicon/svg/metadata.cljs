@@ -43,7 +43,7 @@
                                                      [:cc:requires {:rdf:resource "http://creativecommons.org/ns#Attribution"}]
                                                      [:cc:requires {:rdf:resource "http://creativecommons.org/ns#ShareAlike"}]
                                                      [:cc:prohibits {:rdf:resource "http://creativecommons.org/ns#CommercialUse"}]]
-         :publjc-domain [:<>
+         :public-domain [:<>
                          [:cc:permits {:rdf:resource "http://creativecommons.org/ns#Reproduction"}]
                          [:cc:permits {:rdf:resource "http://creativecommons.org/ns#DerivativeWorks"}]
                          [:cc:permits {:rdf:resource "http://creativecommons.org/ns#Distribution"}]]
