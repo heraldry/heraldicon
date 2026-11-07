@@ -14,7 +14,69 @@
   (or date (subs id 0 10)))
 
 (def posts
-  [{:id "2026-11-05"
+  [{:id "2026-11-07-3"
+    :title "Helms, full achievements and a shield angle in collections"
+    :content
+    (fn []
+      [[:div.release-row
+        [:div.info
+         [:p "Collections can now show more than just the shields. The collection's " [:b "Render Options"] " have a " [:b "Show"] " setting with three choices:"]
+         [:ul
+          [:li [:b "Coat of Arms"] ", the shield only, as before"]
+          [:li [:b "Coat of Arms with Helm"]]
+          [:li [:b "Everything"] ", the full achievement with helms, crests, supporters, mottos, etc."]]
+         [:p "When helms or ornaments are shown, a " [:b "Shield angle"] " option lets you tilt the shields of all arms in the collection."]
+         [:p "Both settings apply to every arms in the collection, in the editor and in the exports. Existing collections still show only the shields, until you change it."]]
+        [:div
+         (release-image "/img/2026-11-07-release-update-collection.png" :width "520px")]]
+
+       [:div.release-row
+        [:div.info]
+        [:div
+         (release-image "/img/2026-11-07-release-update-collection-render-options.png" :width "400px")]]])}
+
+   {:id "2026-11-07-2"
+    :title "Better auto values for charge sizes and grid layouts"
+    :content
+    (fn []
+      [[:div.release-row
+        [:div.info
+         [:p "Many options are set to " [:b "auto"] " by default, which means Heraldicon computes a suitable value, for example to fit a charge into its field. Until now the slider of such an option showed a static default rather than the value actually used, so dragging it made the element jump to a very different size."]
+         [:p "Now the slider and the text box show the computed value, the text box in grey while the option stays on auto. The cog menu's " [:b "Auto"] " entry shows that value as well, and switching to " [:b "Manual"] " starts from it, so you can fine-tune from where you are."]
+         [:p "Charge sizes are the most noticeable example, including charges in charge groups."]]
+        [:div
+         (release-image "/img/2026-11-07-release-update-charge-size.png" :width "400px")]]
+
+       [:div.release-row
+        [:div.info
+         [:p "Grid layouts (chequy, lozengy, vairy, potenty, fretty, masony, papellony, scaly, plumetty, endente and semy) work the same way, and they got two improvements:"]
+         [:ul
+          [:li "If you only set the number of rows, the number of columns now follows from it. Previously it fell back to its default."]
+          [:li "A new " [:b "Fit to field"] " checkbox rounds a computed count to a whole number and stretches the parts slightly, so the grid fills the field exactly, with no partial rows at the bottom. Counts you set yourself stay as they are."]]
+         [:p "For instance, chequy with 6 columns and rows on auto keeps its squares square: on a heater it gets 7 rows, on the taller Norman (late) escutcheon 10 rows."]
+         [:p
+          [:span {:style {:color "darkred"}} [:b "Some existing arms may look slightly different"]] ": offset and stretch still apply on top of the computed grid, but with the rows on auto, " [:em "stretch x"] " used to scale the parts' height along with their width. Now stretch x only stretches the width and " [:em "stretch y"] " only the height, so grids with rows on auto and a stretch x other than 1 get differently tall parts."]]
+        [:div
+         (release-image "/img/2026-11-07-release-update-grid-layout.png" :width "400px")
+         (release-image "/img/2026-11-07-release-update-chequy-fit.png" :width "400px")]]])}
+
+   {:id "2026-11-07-1"
+    :title "Ribbon editor: grid, coordinates, snapping, and export"
+    :content
+    (fn []
+      [[:div.release-row
+        [:div.info
+         [:p "The ribbon editor got a few changes that make precise ribbons much easier to build:"]
+         [:ul
+          [:li "In edit mode the grid now lines up with the ribbon's coordinates: thin lines every 10 units, stronger lines every 50, and the x and y axes through the origin."]
+          [:li "The top right corner shows the " [:b "coordinates"] " of the mouse, or of the point you're dragging. The y axis counts upwards, so points above the x axis have a positive y."]
+          [:li "Dragged and added points now land on whole units, so the coordinates you see are exactly the ones stored."]
+          [:li "A new " [:b "Snap to grid"] " checkbox makes points snap to the grid, every 10 units, which makes symmetric ribbons easy."]]
+         [:p "Ribbons can now also be exported as SVG and PNG from the " [:b "..."] " menu, generated in your browser, like the arms and collection exports."]]
+        [:div
+         (release-image "/img/2026-11-07-release-update-ribbon-editor.png" :width "520px")]]])}
+
+   {:id "2026-11-05"
     :title "Fastest, biggest and best exports"
     :content
     (fn []
