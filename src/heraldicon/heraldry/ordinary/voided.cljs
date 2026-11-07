@@ -1,8 +1,8 @@
 (ns heraldicon.heraldry.ordinary.voided
   (:require
    [heraldicon.context :as c]
-   [heraldicon.heraldry.field.environment :as environment]
-   [heraldicon.interface :as interface]))
+   [heraldicon.interface :as interface]
+   [heraldicon.svg.path :as path]))
 
 (defn options [context]
   (let [voided? (interface/get-raw-data (c/++ context :voided?))]
@@ -25,7 +25,7 @@
 
 (defn void [shape parent-shape {:keys [voided? thickness corner]}]
   (if voided?
-    (let [exact-shape (environment/intersect-shapes (first shape) parent-shape)
-          inner-shape (environment/shrink-shape exact-shape thickness corner)]
+    (let [exact-shape (path/intersect-shapes (first shape) parent-shape)
+          inner-shape (path/shrink-shape exact-shape thickness corner)]
       (conj shape inner-shape))
     shape))

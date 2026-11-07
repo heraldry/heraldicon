@@ -10,6 +10,7 @@
    [heraldicon.options :as options]
    [heraldicon.render.ir :as ir]
    [heraldicon.render.options :as render.options]
+   [heraldicon.svg.path :as path]
    [re-frame.core :as rf]
    [re-frame.db]
    [reagent.ratom]
@@ -327,8 +328,8 @@
                            :shape
                            first)]
     (cond-> shape
-      chief-shape (environment/subtract-shape chief-shape)
-      base-shape (environment/subtract-shape base-shape))))
+      chief-shape (path/subtract-shape chief-shape)
+      base-shape (path/subtract-shape base-shape))))
 
 (declare get-parent-field-shape)
 
@@ -337,7 +338,7 @@
         shape-path (if (vector? shape-path)
                      (first shape-path)
                      shape-path)]
-    (environment/intersect-shapes
+    (path/intersect-shapes
      shape-path
      (get-parent-field-shape context))))
 

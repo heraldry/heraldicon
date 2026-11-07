@@ -1,8 +1,8 @@
 (ns heraldicon.heraldry.ordinary.humetty
   (:require
    [heraldicon.context :as c]
-   [heraldicon.heraldry.field.environment :as environment]
-   [heraldicon.interface :as interface]))
+   [heraldicon.interface :as interface]
+   [heraldicon.svg.path :as path]))
 
 (defn options [context]
   (let [humetty? (interface/get-raw-data (c/++ context :humetty?))]
@@ -28,9 +28,9 @@
     (let [shape (if (vector? shape)
                   shape
                   [shape])
-          shrunken-environment-shape (environment/shrink-shape parent-shape distance corner)
+          shrunken-environment-shape (path/shrink-shape parent-shape distance corner)
           shrink (fn shrink [path]
-                   (environment/intersect-shapes path shrunken-environment-shape))]
+                   (path/intersect-shapes path shrunken-environment-shape))]
       (if (vector? shape)
         (mapv shrink shape)
         (shrink shape)))

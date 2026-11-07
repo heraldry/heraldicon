@@ -2,7 +2,6 @@
   (:require
    [heraldicon.context :as c]
    [heraldicon.heraldry.cottising :as cottising]
-   [heraldicon.heraldry.field.environment :as environment]
    [heraldicon.heraldry.line.closed-path :as closed-path]
    [heraldicon.heraldry.line.core :as line]
    [heraldicon.heraldry.ordinary.auto-arrange :as auto-arrange]
@@ -167,10 +166,10 @@
         parent-shape (interface/get-parent-field-shape context)
         line-length percentage-base
         outer-edge (-> parent-shape
-                       (environment/shrink-shape distance :round)
+                       (path/shrink-shape distance :round)
                        (path/round-corners corner-radius smoothing))
         inner-edge (-> parent-shape
-                       (environment/shrink-shape (+ distance thickness) :round)
+                       (path/shrink-shape (+ distance thickness) :round)
                        (path/round-corners corner-radius smoothing))]
     (post-process/properties
      {:type ordinary-type

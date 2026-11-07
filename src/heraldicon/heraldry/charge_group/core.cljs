@@ -1,7 +1,6 @@
 (ns heraldicon.heraldry.charge-group.core
   (:require
    [heraldicon.context :as c]
-   [heraldicon.heraldry.field.environment :as environment]
    [heraldicon.heraldry.position :as position]
    [heraldicon.interface :as interface]
    [heraldicon.localization.string :as string]
@@ -145,7 +144,7 @@
         parent-shape (interface/get-exact-shape (c/set-key (interface/parent context)
                                                            :parent-shape (c/get-key context :parent-shape)))
         distance (math/percent-of percentage-base distance)
-        bordure-shape (environment/shrink-shape parent-shape distance :round)
+        bordure-shape (path/shrink-shape parent-shape distance :round)
         shape-path (path/parse-path bordure-shape)
         path-length (.-length shape-path)
         step-t (/ path-length (max num-slots 1))

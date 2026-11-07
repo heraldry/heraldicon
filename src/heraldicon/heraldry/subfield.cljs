@@ -1,7 +1,6 @@
 (ns heraldicon.heraldry.subfield
   (:require
    [heraldicon.context :as c]
-   [heraldicon.heraldry.field.environment :as environment]
    [heraldicon.heraldry.render :as render]
    [heraldicon.interface :as interface]
    [heraldicon.render.ir :as ir]
@@ -45,7 +44,7 @@
                      (first shape-path)
                      shape-path)
         parent-shape (interface/get-parent-field-shape context)]
-    (cond-> (environment/intersect-shapes shape-path parent-shape)
+    (cond-> (path/intersect-shapes shape-path parent-shape)
       reverse-transform-fn (->
                              path/parse-path
                              reverse-transform-fn

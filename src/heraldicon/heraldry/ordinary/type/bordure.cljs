@@ -2,7 +2,6 @@
   (:require
    [heraldicon.context :as c]
    [heraldicon.heraldry.cottising :as cottising]
-   [heraldicon.heraldry.field.environment :as environment]
    [heraldicon.heraldry.line.closed-path :as closed-path]
    [heraldicon.heraldry.line.core :as line]
    [heraldicon.heraldry.ordinary.interface :as ordinary.interface]
@@ -91,7 +90,7 @@
         line-length percentage-base
         thickness (math/percent-of percentage-base thickness)
         edge (-> parent-shape
-                 (environment/shrink-shape thickness :round)
+                 (path/shrink-shape thickness :round)
                  (path/round-corners corner-radius smoothing))]
     (post-process/properties
      {:type ordinary-type

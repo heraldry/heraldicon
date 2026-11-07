@@ -531,7 +531,7 @@
         shape-path (if (vector? shape-path)
                      (first shape-path)
                      shape-path)
-        exact-shape (environment/intersect-shapes
+        exact-shape (path/intersect-shapes
                      shape-path
                      (interface/get-parent-field-shape context))]
     (cond-> exact-shape

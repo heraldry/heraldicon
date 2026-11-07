@@ -1,12 +1,7 @@
 (ns heraldicon.heraldry.field.environment
   (:require
-   ["paper" :as paper]
-   ["paperjs-offset" :refer [PaperOffset]]
-   [clojure.string :as str]
    [heraldicon.math.bounding-box :as bb]
-   [heraldicon.math.vector :as v]
-   [heraldicon.util.cache :as cache]
-   [taoensso.timbre :as log]))
+   [heraldicon.math.vector :as v]))
 
 (defn create
   ([bounding-box] (create bounding-box nil))
@@ -68,78 +63,6 @@
                :hoist hoist
                :fly fly}})))
 
-(defn- shape? [shape]
-  (not (str/blank? shape)))
-
-(defn- apply-offset [shape distance join]
-  (when (shape? shape)
-    (let [original-path (paper/Path. shape)
-          path (some-> (.offset PaperOffset
-                                original-path
-                                distance
-                                (clj->js {:join join
-                                          :insert false}))
-                       .-pathData)
-          ;; there might be multiple closed paths in the result, find the one with the largest area
-          ;; and assume that's the one we want
-          sub-paths (some-> path
-                            (str/split #"[zZ]"))
-          longest (some->> sub-paths
-                           (sort-by (fn [path]
-                                      (-> (paper/Path. (str path "z"))
-                                          .-area
-                                          Math/abs)) >)
-                           first)]
-      (when longest
-        (paper/Path. (str longest "z"))))))
-
-(def ^:private shrink-step
-  (cache/memoize
-   ::shrink-step
-   (fn shrink-step [shape distance join]
-     (when (shape? shape)
-       (let [original-path (paper/Path. shape)
-             outline-left (apply-offset shape (- distance) join)]
-        ;; The path might be clockwise, then (- distance) is the
-        ;; correct offset for the inner path; we expect that path
-        ;; to surround a smaller area, so use it, if that's true, otherwise
-        ;; use the offset on the other side (distance).
-        ;; Escutcheon paths are clockwise, so testing for that
-        ;; first should avoid having to do both calculations in
-        ;; most cases.
-         (if (<= (Math/abs (.-area outline-left))
-                 (Math/abs (.-area original-path)))
-           (.-pathData outline-left)
-           (.-pathData (apply-offset shape distance join))))))))
-
-(defn shrink-shape [shape distance join]
-  (when (shape? shape)
-    (let [max-step 1
-          join (case join
-                 :round "round"
-                 :bevel "bevel"
-                 "miter")
-          shrink-step-fn (fn [shape step join]
-                           (try
-                             (shrink-step shape step join)
-                             (catch :default _
-                               (log/error nil "Endless loop while using paperjs-offset"))))]
-      (loop [shape shape
-             distance distance]
-        (cond
-          (zero? distance) shape
-          (<= distance max-step) (shrink-step-fn shape distance join)
-          :else (let [next-shape (shrink-step-fn shape max-step join)]
-                  (if next-shape
-                    (recur next-shape (- distance max-step))
-                    shape)))))))
-
-(defn intersect-shapes [shape1 shape2]
-  (when (and (shape? shape1) (shape? shape2))
-    (-> (paper/Path. shape1)
-        (.intersect (paper/Path. shape2))
-        .-pathData)))
-
 (defn clamp-to-bounding-box
   "Clamp an environment's bounding box to `parent-bounding-box`.
 
@@ -159,11 +82,3 @@
     (if (= clamped bounding-box)
       environment
       (create clamped))))
-
-(defn subtract-shape [shape1 shape2]
-  (if (shape? shape2)
-    (when (shape? shape1)
-      (-> (paper/Path. shape1)
-          (.subtract (paper/Path. shape2))
-          .-pathData))
-    shape1))
