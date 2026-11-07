@@ -5,7 +5,7 @@
    [heraldicon.context :as c]
    [heraldicon.entity.attribution :as attribution]
    [heraldicon.frontend.entity.core :as entity]
-   [heraldicon.frontend.language :refer [tr]]
+   [heraldicon.frontend.language :as language :refer [tr]]
    [heraldicon.frontend.repository.entity-for-rendering :as entity-for-rendering]
    [heraldicon.heraldry.escutcheon :as escutcheon]
    [heraldicon.interface :as interface]
@@ -91,9 +91,9 @@
            [:<>
             " " [tr :string.attribution/modifications] ": " source-modification])])]]))
 
-(defn- format-date-time [iso-string]
+(defn- format-date-time [iso-string language]
   (when iso-string
-    (.toLocaleString (js/Date. iso-string) "en-US"
+    (.toLocaleString (js/Date. iso-string) (name language)
                      #js {:year "numeric"
                           :month "long"
                           :day "numeric"
@@ -110,7 +110,7 @@
              :string.entity/created
              :string.entity/updated)]
        ": "
-       (format-date-time created-at)])))
+       (format-date-time created-at @(rf/subscribe [::language/selected-language]))])))
 
 (defn for-entity [context]
   (let [id (interface/get-raw-data (c/++ context :id))]
