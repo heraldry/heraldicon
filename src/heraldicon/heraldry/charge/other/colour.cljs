@@ -108,7 +108,7 @@
    ::clean-charge-data
    ;; sanitized here too, for charges saved before the backend did it
    (fn clean-charge-data [data]
-     (-> data svg/sanitize-charge-data svg/strip-clip-paths))))
+     (svg/sanitize-charge-data data))))
 
 ;; drawn on top of the masked field: replaced and kept colours, everything else
 ;; in the outline colour, see the comment in render-ir

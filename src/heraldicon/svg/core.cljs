@@ -6,6 +6,18 @@
    [heraldicon.util.uid :as uid]
    [heraldicon.util.walk :as util.walk]))
 
+(defn- local-name [k]
+  (-> (name k)
+      str/lower-case
+      (str/replace #"^[^:]*:" "")))
+
+(defn- clip-path-element?
+  "Clip paths keep their ids, which the clip-path attributes refer to."
+  [data]
+  (and (vector? data)
+       (keyword? (first data))
+       (= (local-name (first data)) "clippath")))
+
 (defn- split-style-value [value]
   (into {}
         (keep (fn [chunk]
@@ -43,6 +55,7 @@
            :repeatcount :repeatCount
            :attributename :attributeName
            :filterunits :filterUnits
+           :clippath :clipPath
            :clippathunits :clipPathUnits
            :primitiveunits :primitiveUnits
            :stddeviation :stdDeviation
@@ -221,7 +234,7 @@
       (loop [[style-attribute & attributes] [:stroke :stroke-width :stroke-dasharray :stroke-miterlimit
                                              :stroke-opacity :stroke-dashoffset :stroke-linecap :stroke-linejoin
                                              :fill :fill-opacity :fill-rule :opacity :color :visibility
-                                             :mask :display]
+                                             :mask :clip-path :display]
              element data]
         (if style-attribute
           (recur attributes
@@ -256,8 +269,12 @@
 
 (defn- strip-classes-and-ids [data]
   (walk/postwalk (fn [value]
-                   (if (map? value)
-                     (dissoc value :class :id)
+                   (if (and (vector? value)
+                            (not (map-entry? value))
+                            (keyword? (first value))
+                            (-> value second map?))
+                     (update value 1 dissoc :class (when-not (clip-path-element? value)
+                                                     :id))
                      value))
                  data))
 
@@ -288,13 +305,8 @@
   #{"svg" "g" "defs" "symbol" "use" "switch" "title" "desc"
     "path" "rect" "circle" "ellipse" "line" "polyline" "polygon"
     "text" "tspan" "textpath"
-    "lineargradient" "radialgradient" "stop" "pattern" "clippath" "mask" "marker"
+    "lineargradient" "radialgradient" "stop" "pattern" "clippath" "marker"
     "filter" "image"})
-
-(defn- local-name [k]
-  (-> (name k)
-      str/lower-case
-      (str/replace #"^[^:]*:" "")))
 
 (defn- allowed-element? [tag]
   (let [element (local-name tag)]
@@ -306,6 +318,12 @@
   (let [attribute (local-name k)]
     (cond
       (str/starts-with? attribute "on") false
+      ;; masks work by luminance, which replacing the charge's colours would change
+      (= attribute "mask") false
+      ;; only references into the charge itself, nothing to fetch from elsewhere
+      (= attribute "clip-path") (and (string? v)
+                                     (or (= v "none")
+                                         (re-matches #"url\(\s*['\"]?#[^)]*\)" v)))
       (= attribute "href") (and (string? v)
                                 (or (str/starts-with? v "#")
                                     (str/starts-with? v "data:image/")))
@@ -342,24 +360,17 @@
                    (cond-> value
                      (and (vector? value)
                           (-> value second map?)
-                          (-> value second :fill)) (assoc-in [1 :id] (uid/generate "id"))))
+                          (-> value second :fill)
+                          (not (clip-path-element? value))) (assoc-in [1 :id] (uid/generate "id"))))
                  data))
 
 (defn strip-ids [data]
   (walk/postwalk (fn [value]
                    (cond-> value
                      (and (vector? value)
-                          (-> value second map?)) (update 1 dissoc :id)))
+                          (-> value second map?)
+                          (not (clip-path-element? value))) (update 1 dissoc :id)))
                  data))
-
-(defn strip-clip-paths [data]
-  (util.walk/postwalk (fn [value]
-                        (if (and (vector? value)
-                                 (= (first value) :clip-path)
-                                 (not= value [:clip-path nil]))
-                          [:clip-path nil]
-                          value))
-                      data))
 
 (defn fix-stroke-and-fill [data]
   ;; add fill and stroke at top level as default

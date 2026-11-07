@@ -369,8 +369,8 @@
                                                            (fn [colour]
                                                              (other.colour/highlight-colour
                                                               colour ui-show-colours))))
-                   landscape? unadjusted-charge
-                   highlight-colours? adjusted-charge
+                   landscape? (svg/make-unique-ids unadjusted-charge)
+                   highlight-colours? (svg/make-unique-ids adjusted-charge)
                    directly-coloured-charge [:<>
                                              (svg/make-unique-ids directly-coloured-charge)
                                              pattern-layers

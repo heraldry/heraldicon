@@ -204,7 +204,9 @@
                                   svg/process-style-blocks
                                   svg/strip-unnecessary-parts
                                   svg/fix-attribute-and-tag-names
-                                  svg/remove-namespaced-elements)
+                                  svg/remove-namespaced-elements
+                                  ;; the boundaries should match what the charge looks like once saved
+                                  svg/sanitize-charge-data)
               {:keys [bounding-box
                       shapes]} (<? (determine-charge-boundaries parsed-svg-data colours))
               {shift-x :x

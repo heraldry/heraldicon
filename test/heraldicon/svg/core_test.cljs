@@ -62,4 +62,45 @@
   (testing "links become groups, keeping their content"
     (is (= (svg/sanitize-charge-data [:a {:href "https://example.com" :transform "scale(2)"}
                                       [:path {:d "M0 0"}]])
-           [:g {:transform "scale(2)"} [:path {:d "M0 0"}]]))))
+           [:g {:transform "scale(2)"} [:path {:d "M0 0"}]])))
+
+  (testing "masks are removed"
+    (is (= (svg/sanitize-charge-data [:g {}
+                                      [:mask {:id "m"} [:rect {:fill "#fff"}]]
+                                      [:path {:d "M0 0" :mask "url(#m)" :style {:mask "url(#m)"}}]])
+           [:g {}
+            nil
+            [:path {:d "M0 0" :style {}}]])))
+
+  (testing "clip paths stay, as long as they refer into the charge"
+    (is (= (svg/sanitize-charge-data [:g {}
+                                      [:clipPath {:id "a"} [:path {:d "M0 0"}]]
+                                      [:g {:clip-path "url(#a)"}]
+                                      [:g {:clip-path "url('#a')"}]
+                                      [:g {:clip-path "none"}]
+                                      [:g {:clip-path "url(https://example.com/x.svg#a)"}]])
+           [:g {}
+            [:clipPath {:id "a"} [:path {:d "M0 0"}]]
+            [:g {:clip-path "url(#a)"}]
+            [:g {:clip-path "url('#a')"}]
+            [:g {:clip-path "none"}]
+            [:g {}]]))))
+
+(deftest clip-path-ids
+  (testing "uploads keep the ids of clip paths, and only those"
+    (is (= (-> [:svg {}
+                [:defs {} [:clippath {:id "a" :class "c"} [:path {:id "p" :d "M0 0"}]]]
+                [:g {:id "g" :class "c" :style {:clip-path "url(#a)"}}]]
+               svg/process-style-blocks
+               svg/strip-unnecessary-parts
+               svg/fix-attribute-and-tag-names)
+           [:svg {}
+            [:defs {} [:clipPath {:id "a"} [:path {:d "M0 0"}]]]
+            [:g {:clip-path "url(#a)"}]])))
+
+  (testing "the colour editor's ids don't replace them"
+    (let [data [:g {} [:clipPath {:id "a" :fill "#000"} [:path {:d "M0 0" :fill "#000"}]]]
+          with-ids (svg/add-ids data)]
+      (is (= (get-in with-ids [2 1 :id]) "a"))
+      (is (some? (get-in with-ids [2 2 1 :id])))
+      (is (= (svg/strip-ids with-ids) data)))))
