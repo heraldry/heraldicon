@@ -63,6 +63,12 @@
                       (or a b)))
                   % version-map))))
 
+(rf/reg-event-db ::forget-latest-version
+  (fn [db [_ entity-id]]
+    ;; the next lookup without a version then fetches the latest one from the server,
+    ;; rather than the latest one a list or an earlier fetch has seen
+    (update-in db db-path-latest-versions dissoc entity-id)))
+
 (rf/reg-event-fx ::store
   (fn [{:keys [db]} [_ {:keys [id version favorite-count is-user-favorite] :as entity}]]
     {:db (-> db
