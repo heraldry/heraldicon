@@ -2,6 +2,7 @@
   (:require
    [cljs.core.async :refer [go]]
    [cljs.core.async.interop :refer-macros [<p!]]
+   [cljs.reader :as reader]
    [clojure.set :as set]
    [clojure.string :as str]
    [clojure.walk :as walk]
@@ -188,40 +189,66 @@
                                                             :mergePaths false}}}
                                       "removeScripts"]}))))))
 
+(defn- process-svg [raw-svg-data colours]
+  (go-catch
+   (let [parsed-svg-data (-> raw-svg-data
+                             (svg/optimize (fn [data]
+                                             (go-catch
+                                              (<p! (svgo-optimize data)))))
+                             <?
+                             hickory/parse-fragment
+                             first
+                             hickory/as-hiccup
+                             svg/fix-string-style-values
+                             svg/process-style-blocks
+                             svg/strip-unnecessary-parts
+                             svg/fix-attribute-and-tag-names
+                             svg/remove-namespaced-elements
+                             ;; the boundaries should match what the charge looks like once saved
+                             svg/sanitize-charge-data)
+         {:keys [bounding-box
+                 shapes]} (<? (determine-charge-boundaries parsed-svg-data colours))
+         {shift-x :x
+          shift-y :y} (bb/top-left bounding-box)]
+     {:data (-> parsed-svg-data
+                (assoc 0 :g
+                       1 nil)
+                svg/fix-stroke-and-fill
+                (assoc-in [1 :transform]
+                          (str "translate(" (- shift-x) "," (- shift-y) ")"))
+                svg/add-ids)
+      :bounding-box bounding-box
+      :shapes shapes})))
+
 (rf/reg-fx ::process-svg-file
   (fn [[db-path raw-svg-data colours]]
     (go
       (try
-        (let [parsed-svg-data (-> raw-svg-data
-                                  (svg/optimize (fn [data]
-                                                  (go-catch
-                                                   (<p! (svgo-optimize data)))))
-                                  <?
-                                  hickory/parse-fragment
-                                  first
-                                  hickory/as-hiccup
-                                  svg/fix-string-style-values
-                                  svg/process-style-blocks
-                                  svg/strip-unnecessary-parts
-                                  svg/fix-attribute-and-tag-names
-                                  svg/remove-namespaced-elements
-                                  ;; the boundaries should match what the charge looks like once saved
-                                  svg/sanitize-charge-data)
-              {:keys [bounding-box
-                      shapes]} (<? (determine-charge-boundaries parsed-svg-data colours))
-              {shift-x :x
-               shift-y :y} (bb/top-left bounding-box)
-              prepared-edn-data (-> parsed-svg-data
-                                    (assoc 0 :g
-                                           1 nil)
-                                    svg/fix-stroke-and-fill
-                                    (assoc-in [1 :transform]
-                                              (str "translate(" (- shift-x) "," (- shift-y) ")"))
-                                    svg/add-ids)]
-          (rf/dispatch [::set-svg-data db-path prepared-edn-data raw-svg-data bounding-box shapes]))
+        (let [{:keys [data bounding-box shapes]} (<? (process-svg raw-svg-data colours))]
+          (rf/dispatch [::set-svg-data db-path data raw-svg-data bounding-box shapes]))
         (catch :default e
           (modal/stop-loading)
           (log/error e "load svg file error"))))))
+
+(defn ^:export reprocess-charge-svg
+  "Processes a charge's stored SVG like an upload, for the backend's charge
+  migrations, which call it in headless Chrome. Resolves to the :edn-data and
+  :colours that saving the charge would store, as an EDN string."
+  [raw-svg-data colours-edn]
+  (js/Promise.
+   (fn [resolve reject]
+     (go
+       (try
+         (let [colours (reader/read-string colours-edn)
+               {:keys [data bounding-box shapes]} (<? (process-svg raw-svg-data colours))]
+           (resolve (pr-str (update-colours-map
+                             {:colours colours
+                              :edn-data {:data (svg/strip-ids data)
+                                         :width (bb/width bounding-box)
+                                         :height (bb/height bounding-box)
+                                         :shapes shapes}}))))
+         (catch :default e
+           (reject e)))))))
 
 (rf/reg-event-fx ::reprocess-svg-file
   (fn [{:keys [db]} [_ db-path]]
