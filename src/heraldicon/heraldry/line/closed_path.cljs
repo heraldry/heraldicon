@@ -78,86 +78,89 @@
                                  corner-damping-radius
                                  corner-damping-mode]
                           :as line} environment & {:keys [outer-shape?]}]
-     (let [pattern-data (get line/kinds-pattern-map type)
-           guiding-path (cond-> path
-                          (not (path/clockwise? path)) (->
-                                                         path/parse-path
-                                                         path/reverse
-                                                         path/to-svg))
-           full-length (-> guiding-path
-                           path/parse-path
-                           path/length)
-           repetitions (-> (/ full-length (* width (+ 1 (or spacing 0))))
-                           Math/floor
-                           inc)
-           pattern-width (/ full-length repetitions)
-           pattern-width-without-spacing (/ pattern-width (+ 1 (or spacing 0)))
-           precision 0.05
-           line-function (:function pattern-data)
-           {line-data :line
-            line-start :line-start
-            real-pattern-width :pattern-width} (line/pattern-line-with-offset
-                                                (assoc line
-                                                       :width pattern-width-without-spacing
-                                                       :offset 0)
-                                                pattern-width-without-spacing
-                                                line-function
-                                                {:num-repetitions 1})
-           offset (-> line
-                      :offset
-                      (or 0)
-                      (* pattern-width-without-spacing))
-           fess (-> environment :points :fess)
-           top (-> environment :points :top)
-           intersection (intersection/last-with-shape fess top guiding-path)
-           start-offset (-> intersection
-                            :t2
-                            (* full-length))
-           path-points (-> guiding-path
-                           (path/sample-path :precision precision
-                                             :start-offset start-offset)
-                           add-normals)
-           sample-total (count path-points)
-           path-x-steps (/ full-length sample-total)
-           line-pattern-path (-> line-data
-                                 path/make-path
-                                 (->> (str "M0,0")))
-           line-pattern-parsed-path (path/parse-path line-pattern-path)
-           sample-per-pattern (-> line-pattern-parsed-path
-                                  path/length
-                                  (/ precision)
-                                  Math/floor)
-           line-pattern-points (path/points line-pattern-parsed-path sample-per-pattern)
-           corners (mapv (fn [{:keys [index]
-                               :as corner}]
-                           (assoc corner :x (* index path-x-steps)))
-                         (path/find-corners path-points precision 3))]
-       (-> (for [pattern-i (range repetitions)
-                 pattern-point line-pattern-points]
-             (let [real-point (-> (v/add pattern-point line-start)
-                                  (v/mul pattern-width)
-                                  (v/div real-pattern-width))
-                   x-in-pattern (:x real-point)
-                   x-on-path (-> pattern-i
-                                 (* full-length)
-                                 (/ repetitions)
-                                 (+ x-in-pattern)
-                                 (+ offset))
-                   point-on-curve (get-point-on-curve path-points path-x-steps x-on-path)
-                   y-dir (:normal point-on-curve)
-                   y-value (process-y-value x-on-path (:y real-point) full-length corners
-                                            corner-damping-radius corner-damping-mode)]
+     (if (empty? (path/sample-path path :num-points 2))
+       ;; the edge of a bordure or orle shrunk away entirely has nothing to pattern
+       path
+       (let [pattern-data (get line/kinds-pattern-map type)
+             guiding-path (cond-> path
+                            (not (path/clockwise? path)) (->
+                                                           path/parse-path
+                                                           path/reverse
+                                                           path/to-svg))
+             full-length (-> guiding-path
+                             path/parse-path
+                             path/length)
+             repetitions (-> (/ full-length (* width (+ 1 (or spacing 0))))
+                             Math/floor
+                             inc)
+             pattern-width (/ full-length repetitions)
+             pattern-width-without-spacing (/ pattern-width (+ 1 (or spacing 0)))
+             precision 0.05
+             line-function (:function pattern-data)
+             {line-data :line
+              line-start :line-start
+              real-pattern-width :pattern-width} (line/pattern-line-with-offset
+                                                  (assoc line
+                                                         :width pattern-width-without-spacing
+                                                         :offset 0)
+                                                  pattern-width-without-spacing
+                                                  line-function
+                                                  {:num-repetitions 1})
+             offset (-> line
+                        :offset
+                        (or 0)
+                        (* pattern-width-without-spacing))
+             fess (-> environment :points :fess)
+             top (-> environment :points :top)
+             intersection (intersection/last-with-shape fess top guiding-path)
+             start-offset (-> intersection
+                              :t2
+                              (* full-length))
+             path-points (-> guiding-path
+                             (path/sample-path :precision precision
+                                               :start-offset start-offset)
+                             add-normals)
+             sample-total (count path-points)
+             path-x-steps (/ full-length sample-total)
+             line-pattern-path (-> line-data
+                                   path/make-path
+                                   (->> (str "M0,0")))
+             line-pattern-parsed-path (path/parse-path line-pattern-path)
+             sample-per-pattern (-> line-pattern-parsed-path
+                                    path/length
+                                    (/ precision)
+                                    Math/floor)
+             line-pattern-points (path/points line-pattern-parsed-path sample-per-pattern)
+             corners (mapv (fn [{:keys [index]
+                                 :as corner}]
+                             (assoc corner :x (* index path-x-steps)))
+                           (path/find-corners path-points precision 3))]
+         (-> (for [pattern-i (range repetitions)
+                   pattern-point line-pattern-points]
+               (let [real-point (-> (v/add pattern-point line-start)
+                                    (v/mul pattern-width)
+                                    (v/div real-pattern-width))
+                     x-in-pattern (:x real-point)
+                     x-on-path (-> pattern-i
+                                   (* full-length)
+                                   (/ repetitions)
+                                   (+ x-in-pattern)
+                                   (+ offset))
+                     point-on-curve (get-point-on-curve path-points path-x-steps x-on-path)
+                     y-dir (:normal point-on-curve)
+                     y-value (process-y-value x-on-path (:y real-point) full-length corners
+                                              corner-damping-radius corner-damping-mode)]
             ;; the y-value will usually be negative, but the normals
             ;; will also point outwards from the shape, so this will
             ;; build a path on the inside of the shape
             ;; however, if outer-shape? is true, then flip the normal
-               (-> y-dir
-                   (cond->
-                     outer-shape? (v/mul -1))
-                   (v/mul y-value)
-                   (v/add point-on-curve))))
-           (->> (map-indexed (fn [idx p]
-                               [(if (zero? idx)
-                                  "M" "L") p])))
-           path/make-path
-           (str "z"))))))
+                 (-> y-dir
+                     (cond->
+                       outer-shape? (v/mul -1))
+                     (v/mul y-value)
+                     (v/add point-on-curve))))
+             (->> (map-indexed (fn [idx p]
+                                 [(if (zero? idx)
+                                    "M" "L") p])))
+             path/make-path
+             (str "z")))))))

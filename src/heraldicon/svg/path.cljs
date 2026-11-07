@@ -178,6 +178,8 @@
                 inc)
             n)]
     (cond
+      ;; an empty path or a lone moveto, e.g. a shape shrunk away entirely
+      (zero? (.-length (.getCurves path))) []
       start-offset (points-with-offset path n start-offset)
       (> n 1) (points-uniform path n)
       :else (let [p (.getPointAt path 0)]
