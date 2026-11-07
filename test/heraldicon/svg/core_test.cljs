@@ -72,34 +72,58 @@
             nil
             [:path {:d "M0 0" :style {}}]])))
 
-  (testing "clip paths stay, as long as they refer into the charge"
+  (testing "references stay, as long as they refer into the charge"
     (is (= (svg/sanitize-charge-data [:g {}
                                       [:clipPath {:id "a"} [:path {:d "M0 0"}]]
                                       [:g {:clip-path "url(#a)"}]
                                       [:g {:clip-path "url('#a')"}]
                                       [:g {:clip-path "none"}]
-                                      [:g {:clip-path "url(https://example.com/x.svg#a)"}]])
+                                      [:g {:clip-path "url(https://example.com/x.svg#a)"}]
+                                      [:path {:fill "url(#g)" :stroke "url(//example.com/x.svg#g)"}]
+                                      [:path {:style {:filter "url(http://example.com/f.svg#f)" :fill "#000"}}]])
            [:g {}
             [:clipPath {:id "a"} [:path {:d "M0 0"}]]
             [:g {:clip-path "url(#a)"}]
             [:g {:clip-path "url('#a')"}]
             [:g {:clip-path "none"}]
-            [:g {}]]))))
+            [:g {}]
+            [:path {:fill "url(#g)"}]
+            [:path {:style {:fill "#000"}}]]))))
 
-(deftest clip-path-ids
-  (testing "uploads keep the ids of clip paths, and only those"
-    (is (= (-> [:svg {}
-                [:defs {} [:clippath {:id "a" :class "c"} [:path {:id "p" :d "M0 0"}]]]
-                [:g {:id "g" :class "c" :style {:clip-path "url(#a)"}}]]
-               svg/process-style-blocks
-               svg/strip-unnecessary-parts
-               svg/fix-attribute-and-tag-names)
+(defn- upload [data]
+  (-> data
+      svg/fix-string-style-values
+      svg/process-style-blocks
+      svg/strip-unnecessary-parts
+      svg/fix-attribute-and-tag-names))
+
+(deftest referenced-ids
+  (testing "uploads keep the ids that something refers to, and only those"
+    (is (= (upload [:svg {}
+                    [:defs {}
+                     [:clippath {:id "a" :class "c"} [:path {:id "p" :d "M0 0"}]]
+                     [:lineargradient {:id "g"}
+                      [:stop {:offset "0" :style "stop-color:#ff0000;stop-opacity:0.5"}]]
+                     [:path {:id "u" :d "M1 1"}]
+                     [:radialgradient {:id "unused"}]]
+                    [:g {:id "x" :class "c" :style "clip-path:url(#a)"}
+                     [:rect {:style "fill:url(#g)"}]
+                     [:use {:xlink:href "#u"}]]])
            [:svg {}
-            [:defs {} [:clipPath {:id "a"} [:path {:d "M0 0"}]]]
-            [:g {:clip-path "url(#a)"}]])))
+            [:defs {}
+             [:clipPath {:id "a"} [:path {:d "M0 0"}]]
+             [:linearGradient {:id "g"}
+              [:stop {:offset "0" :stop-color "#ff0000" :stop-opacity "0.5"}]]
+             [:path {:id "u" :d "M1 1"}]
+             [:radialGradient {}]]
+            [:g {:clip-path "url(#a)"}
+             [:rect {:fill "url(#g)"}]
+             [:use {:href "#u"}]]])))
 
-  (testing "the colour editor's ids don't replace them"
-    (let [data [:g {} [:clipPath {:id "a" :fill "#000"} [:path {:d "M0 0" :fill "#000"}]]]
+  (testing "the colour editor's ids don't replace them, and saving removes only its own"
+    (let [data [:g {}
+                [:clipPath {:id "a" :fill "#000"} [:path {:d "M0 0" :fill "#000"}]]
+                [:g {:clip-path "url(#a)"}]]
           with-ids (svg/add-ids data)]
       (is (= (get-in with-ids [2 1 :id]) "a"))
       (is (some? (get-in with-ids [2 2 1 :id])))

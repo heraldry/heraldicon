@@ -11,12 +11,23 @@
       str/lower-case
       (str/replace #"^[^:]*:" "")))
 
-(defn- clip-path-element?
-  "Clip paths keep their ids, which the clip-path attributes refer to."
+(def ^:private url-reference-re
+  #"url\(\s*['\"]?#([^)'\"\s]+)")
+
+(defn- referenced-ids
+  "The ids that url(#…) values and #… links in data refer to, e.g. those of clip
+  paths, gradients and use targets. These ids have to stay."
   [data]
-  (and (vector? data)
-       (keyword? (first data))
-       (= (local-name (first data)) "clippath")))
+  (into #{}
+        (mapcat (fn [[k v]]
+                  (when (string? v)
+                    (if (= (local-name k) "href")
+                      (when (str/starts-with? v "#")
+                        [(subs v 1)])
+                      (map second (re-seq url-reference-re v))))))
+        (->> data
+             (tree-seq (some-fn map? vector? seq?) seq)
+             (filter map-entry?))))
 
 (defn- split-style-value [value]
   (into {}
@@ -96,7 +107,8 @@
     (util.walk/postwalk
      #(if (and (vector? %)
                (-> % second string?)
-               (-> % first #{:id :href :stroke :fill :mask :clip-path}))
+               (-> % first #{:id :href :stroke :fill :mask :clip-path :filter
+                             :marker-start :marker-mid :marker-end}))
         (if-let [new-ref (->> % second (get prepared-id-map))]
           [(first %) new-ref]
           %)
@@ -234,7 +246,9 @@
       (loop [[style-attribute & attributes] [:stroke :stroke-width :stroke-dasharray :stroke-miterlimit
                                              :stroke-opacity :stroke-dashoffset :stroke-linecap :stroke-linejoin
                                              :fill :fill-opacity :fill-rule :opacity :color :visibility
-                                             :mask :clip-path :display]
+                                             :mask :clip-path :clip-rule :filter :display
+                                             :stop-color :stop-opacity
+                                             :marker-start :marker-mid :marker-end]
              element data]
         (if style-attribute
           (recur attributes
@@ -268,15 +282,17 @@
                  data))
 
 (defn- strip-classes-and-ids [data]
-  (walk/postwalk (fn [value]
-                   (if (and (vector? value)
-                            (not (map-entry? value))
-                            (keyword? (first value))
-                            (-> value second map?))
-                     (update value 1 dissoc :class (when-not (clip-path-element? value)
-                                                     :id))
-                     value))
-                 data))
+  (let [referenced (referenced-ids data)]
+    (walk/postwalk (fn [value]
+                     (if (and (vector? value)
+                              (not (map-entry? value))
+                              (keyword? (first value))
+                              (-> value second map?))
+                       (update value 1 (fn [attributes]
+                                         (cond-> (dissoc attributes :class)
+                                           (not (contains? referenced (:id attributes))) (dissoc :id))))
+                       value))
+                   data)))
 
 (defn- replace-switch-elements [data]
   (walk/postwalk (fn [value]
@@ -321,9 +337,9 @@
       ;; masks work by luminance, which replacing the charge's colours would change
       (= attribute "mask") false
       ;; only references into the charge itself, nothing to fetch from elsewhere
-      (= attribute "clip-path") (and (string? v)
-                                     (or (= v "none")
-                                         (re-matches #"url\(\s*['\"]?#[^)]*\)" v)))
+      (and (string? v)
+           (str/includes? (str/lower-case v) "url(")) (every? #(re-find url-reference-re %)
+                                                              (re-seq #"(?i)url\([^)]*\)" v))
       (= attribute "href") (and (string? v)
                                 (or (str/starts-with? v "#")
                                     (str/starts-with? v "data:image/")))
@@ -361,16 +377,18 @@
                      (and (vector? value)
                           (-> value second map?)
                           (-> value second :fill)
-                          (not (clip-path-element? value))) (assoc-in [1 :id] (uid/generate "id"))))
+                          ;; a referenced id stays
+                          (-> value second :id not)) (assoc-in [1 :id] (uid/generate "id"))))
                  data))
 
 (defn strip-ids [data]
-  (walk/postwalk (fn [value]
-                   (cond-> value
-                     (and (vector? value)
-                          (-> value second map?)
-                          (not (clip-path-element? value))) (update 1 dissoc :id)))
-                 data))
+  (let [referenced (referenced-ids data)]
+    (walk/postwalk (fn [value]
+                     (cond-> value
+                       (and (vector? value)
+                            (-> value second map?)
+                            (not (contains? referenced (-> value second :id)))) (update 1 dissoc :id)))
+                   data)))
 
 (defn fix-stroke-and-fill [data]
   ;; add fill and stroke at top level as default
