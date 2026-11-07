@@ -2,7 +2,8 @@
   (:require
    [clojure.walk :as walk]
    [heraldicon.config :as config]
-   [heraldicon.entity.id :as id]))
+   [heraldicon.entity.id :as id]
+   [heraldicon.heraldry.field.interface :as field.interface]))
 
 (defn short-url [arms-data & {:keys [without-version?]}]
   (if (= (config/get :stage) "prod")
@@ -69,4 +70,33 @@
                             (map? (:orientation node)))
                      (update node :orientation type->extent)
                      node))
+                 data))
+
+(defn- pattern-field? [node]
+  (and (map? node)
+       (some-> node :type namespace (= "heraldry.field.type"))
+       (field.interface/tinctures-only? (:type node))))
+
+(defn- scrub-pattern-subfield [subfield]
+  (if (= (:type subfield) :heraldry.subfield.type/field)
+    (update subfield :field (fn [field]
+                              (-> field
+                                  (select-keys [:tincture
+                                                :pattern-scaling
+                                                :pattern-rotation
+                                                :pattern-offset-x
+                                                :pattern-offset-y])
+                                  (assoc :type :heraldry.field.type/plain))))
+    subfield))
+
+(defn scrub-hidden-data
+  "Reduces the subfields of pattern fields (chequy, lozengy, etc.) to what the
+   editor shows for them. Anything else, e.g. components or a partition kept
+   from before a type switch, is invisible and would only resurface on a switch
+   back to a partition."
+  [data]
+  (walk/postwalk (fn [node]
+                   (cond-> node
+                     (and (pattern-field? node)
+                          (:fields node)) (update :fields #(mapv scrub-pattern-subfield %))))
                  data))

@@ -38,3 +38,50 @@
              (arms-with {:type :heraldry.charge.type/roundel
                          :field (assoc per-pile :orientation {:point :bottom
                                                               :extent :edge})}))))))
+
+(def ^:private lion
+  {:type :heraldry.charge.type/lion
+   :field {:type :heraldry.field.type/plain
+           :tincture :or}})
+
+(defn- subfield [field]
+  {:type :heraldry.subfield.type/field
+   :field field})
+
+(defn- chequy [& subfields]
+  {:type :heraldry.field.type/chequy
+   :fields (vec subfields)})
+
+(deftest scrub-hidden-data
+  (testing "components and partitions in pattern subfields are dropped"
+    (is (= (arms/scrub-hidden-data
+            (arms-with (chequy (subfield {:type :heraldry.field.type/plain
+                                          :tincture :azure
+                                          :pattern-scaling 2
+                                          :components [lion]})
+                               (subfield {:type :heraldry.field.type/per-pale
+                                          :fields [(subfield {:type :heraldry.field.type/plain
+                                                              :tincture :gules})]
+                                          :components [lion]}))))
+           (arms-with (chequy (subfield {:type :heraldry.field.type/plain
+                                         :tincture :azure
+                                         :pattern-scaling 2})
+                              (subfield {:type :heraldry.field.type/plain}))))))
+
+  (testing "references and the pattern field's own components stay"
+    (let [data (arms-with (assoc (chequy (subfield {:type :heraldry.field.type/plain
+                                                    :tincture :azure})
+                                         {:type :heraldry.subfield.type/reference
+                                          :index 0})
+                                 :components [lion]))]
+      (is (= (arms/scrub-hidden-data data) data))))
+
+  (testing "partition subfields keep their components"
+    (let [data (arms-with {:type :heraldry.field.type/per-pale
+                           :fields [(subfield (assoc (:field lion) :components [lion]))]})]
+      (is (= (arms/scrub-hidden-data data) data))))
+
+  (testing "nested pattern fields are scrubbed too"
+    (is (= (arms/scrub-hidden-data
+            (arms-with (assoc lion :field (chequy (subfield (assoc (:field lion) :components [lion]))))))
+           (arms-with (assoc lion :field (chequy (subfield (:field lion)))))))))
