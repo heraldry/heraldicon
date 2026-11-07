@@ -1093,6 +1093,8 @@
   },
   "banner": {
     "not-logged-in": "Ви не увійшли в систему.",
+    "new-version": "Доступна нова версія Heraldicon.",
+    "reload": "Перезавантажити сторінку.",
     "outdated-version-arms": "Це не поточна версія цього герба.",
     "outdated-version-charge": "Це не поточна версія цієї фігури.",
     "outdated-version-collection": "Це не поточна версія цієї колекції.",

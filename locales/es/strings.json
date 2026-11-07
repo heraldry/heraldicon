@@ -1103,7 +1103,9 @@
     "outdated-version-collection": "Esta no es la última versión de la colección.",
     "outdated-version-ribbon": "Esta no es la última versión del listón.",
     "open-latest-version": "Abrir la última versión.",
-    "not-logged-in": "No ha iniciado sesión."
+    "not-logged-in": "No ha iniciado sesión.",
+    "new-version": "Hay una nueva versión de Heraldicon disponible.",
+    "reload": "Recargar la página."
   },
   "tutorial": {
     "menu": "Tutorial",

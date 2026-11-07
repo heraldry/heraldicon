@@ -1,6 +1,8 @@
 {
   "banner": {
-    "not-logged-in": "Não tem sessão iniciada."
+    "not-logged-in": "Não tem sessão iniciada.",
+    "new-version": "Está disponível uma nova versão do Heraldicon.",
+    "reload": "Recarregar a página."
   },
   "ordinary": {
     "type": {}

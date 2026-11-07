@@ -1107,7 +1107,9 @@
     "outdated-version-collection": "Ceci n'est pas la dernière version de cette collection.",
     "outdated-version-ribbon": "Ceci n'est pas la dernière version de ce listel.",
     "open-latest-version": "Ouvrir la dernière version.",
-    "not-logged-in": "Vous n'êtes pas connecté."
+    "not-logged-in": "Vous n'êtes pas connecté.",
+    "new-version": "Une nouvelle version d'Heraldicon est disponible.",
+    "reload": "Recharger la page."
   },
   "tutorial": {
     "menu": "Tutoriel",

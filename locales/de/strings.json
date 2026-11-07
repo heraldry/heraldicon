@@ -1104,6 +1104,8 @@
   },
   "banner": {
     "not-logged-in": "Du bist nicht eingeloggt.",
+    "new-version": "Eine neue Version von Heraldicon ist verfügbar.",
+    "reload": "Seite neu laden.",
     "outdated-version-arms": "Das ist nicht die neueste Version dieses Wappens.",
     "outdated-version-charge": "Das ist nicht die neueste Version dieser Wappenfigur.",
     "outdated-version-collection": "Das ist nicht die neueste version dieser Sammlung.",
