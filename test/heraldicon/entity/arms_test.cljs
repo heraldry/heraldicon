@@ -37,7 +37,15 @@
                                             :field per-pile}))
              (arms-with {:type :heraldry.charge.type/roundel
                          :field (assoc per-pile :orientation {:point :bottom
-                                                              :extent :edge})}))))))
+                                                              :extent :edge})})))))
+
+  (testing "charge group strips without a :type get one"
+    (let [strip {:type :heraldry.charge-group.element.type/strip
+                 :slots [0 0]}]
+      (is (= (arms/upgrade-data (arms-with {:type :heraldry.charge-group.type/columns
+                                            :strips [{:slots [0 0]} strip]}))
+             (arms-with {:type :heraldry.charge-group.type/columns
+                         :strips [strip strip]}))))))
 
 (def ^:private lion
   {:type :heraldry.charge.type/lion

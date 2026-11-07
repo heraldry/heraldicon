@@ -3,6 +3,7 @@
    [heraldicon.frontend.element.core :as element]
    [heraldicon.frontend.element.radio-select :as radio-select]
    [heraldicon.frontend.macros :as macros]
+   [heraldicon.heraldry.template :as template]
    [re-frame.core :as rf]))
 
 (macros/reg-event-db ::change
@@ -14,8 +15,7 @@
                                (and (#{:heraldry.charge-group.type/rows
                                        :heraldry.charge-group.type/columns}
                                      new-type)
-                                    (-> charge-group :strips not)) (assoc :strips [{:slots [0 0]}
-                                                                                   {:slots [0]}])
+                                    (-> charge-group :strips not)) (assoc :strips (:strips template/charge-group))
                                (and (= :heraldry.charge-group.type/arc
                                        new-type)
                                     (-> charge-group :slots not)) (assoc :slots [0 0 0 0 0])

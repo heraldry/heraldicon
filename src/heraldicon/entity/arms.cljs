@@ -61,15 +61,26 @@
         (dissoc :type))
     orientation))
 
+(defn- add-strip-types [strips]
+  (mapv (fn [strip]
+          (cond-> strip
+            (and (map? strip)
+                 (not (:type strip))) (assoc :type :heraldry.charge-group.element.type/strip)))
+        strips))
+
 (defn upgrade-data
-  "Upgrades arms data written by older versions of the editor: renames
-   :type to :extent in orientation maps."
+  "Upgrades arms data written by older versions of the editor:
+
+  - renames :type to :extent in orientation maps
+  - adds the missing :type to charge group strips, which switching a group to
+    rows or columns created without one"
   [data]
   (walk/postwalk (fn [node]
-                   (if (and (map? node)
-                            (map? (:orientation node)))
-                     (update node :orientation type->extent)
-                     node))
+                   (cond-> node
+                     (and (map? node)
+                          (map? (:orientation node))) (update :orientation type->extent)
+                     (and (map? node)
+                          (vector? (:strips node))) (update :strips add-strip-types)))
                  data))
 
 (defn- pattern-field? [node]
