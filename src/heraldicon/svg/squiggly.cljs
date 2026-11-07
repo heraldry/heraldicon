@@ -59,19 +59,24 @@
   (cache/memoize
    ::squiggly-path
    (fn squiggly-path [path & {:keys [seed]}]
-     (random/seed (if seed
-                    [seed path]
-                    path))
+     ;; the RNG takes a string seed; (str nil path) keeps unseeded calls seeded by the path
+     (random/seed (str seed path))
      (let [parsed-path (path/parse-path path)
            points (path/points parsed-path :length)]
-       (if (and (closed-path? parsed-path points)
-                (> (count points) 3))
+       (cond
+         ;; e.g. an edge shrunk away entirely, nothing to squiggle
+         (empty? points) path
+
+         (and (closed-path? parsed-path points)
+              (> (count points) 3))
          ;; periodic catmullrom + explicit close keeps the start/end junction
          ;; of a closed contour continuous instead of leaving a flat/kinked seam
          (-> (jiggle-closed points)
              (catmullrom/catmullrom :closed? true)
              path/curve-to-relative
              (str "z"))
+
+         :else
          (-> (jiggle-open points)
              catmullrom/catmullrom
              path/curve-to-relative))))))
