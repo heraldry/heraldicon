@@ -27,6 +27,7 @@
                             :charge-type)
                         (interface/get-raw-data (c/++ context :type)))
         fixed-tincture (-> charge-data
+                           :data
                            :fixed-tincture
                            (or :none)
                            (#(when (not= :none %) %)))
