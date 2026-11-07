@@ -120,6 +120,9 @@
             {:dsn "https://0723f8737fa50a0ecbae2ade37e83976@o4506989681049600.ingest.us.sentry.io/4506991066021888"
              :environment (config/get :stage)
              :release (config/get :release)
+             ;; only errors from our bundle; in-app browsers inject scripts into the
+             ;; page, e.g. iOS Google app translation, whose errors aren't ours
+             :allowUrls [#"/js/generated/"]
              :integrations [(.captureConsoleIntegration sentry (clj->js {:levels ["error"]}))]})))
   (r-subs/clear-subscription-cache!)
   (storage-migration/migrate-legacy-keys!)
