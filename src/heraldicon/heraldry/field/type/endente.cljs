@@ -2,9 +2,9 @@
   (:require
    [heraldicon.context :as c]
    [heraldicon.heraldry.field.interface :as field.interface]
+   [heraldicon.heraldry.layout :as layout]
    [heraldicon.heraldry.tincture :as tincture]
    [heraldicon.interface :as interface]
-   [heraldicon.math.vector :as v]
    [heraldicon.render.outline :as outline]
    [heraldicon.svg.path :as path]
    [heraldicon.util.uid :as uid]))
@@ -21,6 +21,8 @@
                            :max 20
                            :default 6
                            :ui/label :string.option/subfields-x
+                           :ui/auto-value ::layout/num-fields-x
+                           :ui/auto-value-step 0.1
                            :ui/element :ui.element/field-layout-num-fields-x}
             :num-fields-y {:type :option.type/range
                            :min 1
@@ -28,7 +30,10 @@
                            :default 10
                            :default-display-value "auto"
                            :ui/label :string.option/subfields-y
+                           :ui/auto-value ::layout/num-fields-y
+                           :ui/auto-value-step 0.1
                            :ui/element :ui.element/field-layout-num-fields-y}
+            :fit-to-field? layout/fit-to-field-option
             :offset-x {:type :option.type/range
                        :min -1
                        :max 1
@@ -164,44 +169,13 @@
                 :fill (str "url(#" pattern-id "-outline)")}])]]))
 
 (defmethod interface/properties field-type [context]
-  (let [{:keys [width height points]} (interface/get-subfields-environment context)
-        {:keys [top-left]} points
-        num-fields-x (interface/get-sanitized-data (c/++ context :layout :num-fields-x))
-        num-fields-y (interface/get-sanitized-data (c/++ context :layout :num-fields-y))
-        raw-num-fields-y (interface/get-raw-data (c/++ context :layout :num-fields-y))
-        offset-x (interface/get-sanitized-data (c/++ context :layout :offset-x))
-        offset-y (interface/get-sanitized-data (c/++ context :layout :offset-y))
-        stretch-x (interface/get-sanitized-data (c/++ context :layout :stretch-x))
-        stretch-y (interface/get-sanitized-data (c/++ context :layout :stretch-y))
-        part-width (-> width
-                       (/ num-fields-x)
-                       (* stretch-x))
-        ; sqrt(3)
-        aspect-ratio 1.7320508075688772
-        unstretched-part-height (if raw-num-fields-y
-                                  (/ height 0.5 num-fields-y)
-                                  (* part-width aspect-ratio))
-        part-height (* unstretched-part-height stretch-y)
-        middle-x (/ width 2)
-        middle-y (/ height 2)
-        shift-x (- middle-x
-                   (* middle-x stretch-x))
-        shift-y (- middle-y
-                   (* middle-y stretch-y))
-        x0 (+ (:x top-left)
-              (* part-width offset-x)
-              shift-x)
-        y0 (+ (:y top-left)
-              (* part-height offset-y)
-              shift-y)
-        start (v/Vector. x0 y0)]
-    {:type field-type
-     :start start
-     :num-fields-x num-fields-x
-     :num-fields-y num-fields-y
-     :part-width part-width
-     :part-height part-height
-     :render-fn render}))
+  (assoc (layout/grid context
+                      (interface/get-subfields-environment context)
+                      {;; sqrt(3)
+                       :aspect-ratio 1.7320508075688772
+                       :y-scale 0.5})
+         :type field-type
+         :render-fn render))
 
 (defmethod interface/subfield-environments field-type [_context]
   nil)

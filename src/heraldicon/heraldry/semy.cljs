@@ -1,6 +1,7 @@
 (ns heraldicon.heraldry.semy
   (:require
    [heraldicon.context :as c]
+   [heraldicon.heraldry.layout :as layout]
    [heraldicon.interface :as interface]
    [heraldicon.localization.string :as string]
    [heraldicon.math.vector :as v]
@@ -18,13 +19,18 @@
                                :min 1
                                :max 20
                                :default 6
-                               :ui/label :string.option/number-of-columns}
+                               :ui/label :string.option/number-of-columns
+                               :ui/auto-value ::layout/num-fields-x
+                               :ui/auto-value-step 0.1}
                 :num-fields-y {:type :option.type/range
                                :min 1
                                :max 20
                                :default 6
                                :default-display-value "auto"
-                               :ui/label :string.option/number-of-rows}
+                               :ui/label :string.option/number-of-rows
+                               :ui/auto-value ::layout/num-fields-y
+                               :ui/auto-value-step 0.1}
+                :fit-to-field? layout/fit-to-field-option
                 :offset-x {:type :option.type/range
                            :min -1
                            :max 1
@@ -71,40 +77,18 @@
                           points))))
 
 (defmethod interface/properties :heraldry/semy [context]
-  (let [{:keys [points width height]} (interface/get-parent-field-environment context)
-        {:keys [top-left]} points
-        rectangular? (interface/get-sanitized-data (c/++ context :rectangular?))
-        num-fields-x (interface/get-sanitized-data (c/++ context :layout :num-fields-x))
-        num-fields-y (interface/get-sanitized-data (c/++ context :layout :num-fields-y))
-        raw-num-fields-y (interface/get-raw-data (c/++ context :layout :num-fields-y))
-        offset-x (or (interface/get-sanitized-data (c/++ context :layout :offset-x)) 0)
-        offset-y (or (interface/get-sanitized-data (c/++ context :layout :offset-y)) 0)
-        stretch-x (or (interface/get-sanitized-data (c/++ context :layout :stretch-x)) 0)
-        stretch-y (or (interface/get-sanitized-data (c/++ context :layout :stretch-y)) 0)
+  (let [rectangular? (interface/get-sanitized-data (c/++ context :rectangular?))
         rotation (interface/get-sanitized-data (c/++ context :layout :rotation))
-        unstretched-part-width (/ width num-fields-x)
-        part-width (* unstretched-part-width stretch-x)
-        unstretched-part-height (if raw-num-fields-y
-                                  (/ height num-fields-y)
-                                  part-width)
-        part-height (* unstretched-part-height stretch-y)
-        middle-x (/ width 2)
-        middle-y (/ height 2)
-        shift-x (- middle-x
-                   (* middle-x stretch-x))
-        shift-y (- middle-y
-                   (* middle-y stretch-y))]
-    {:type :heraldry/semy
-     :rectangular? rectangular?
-     :top-left (-> top-left
-                   (v/add (v/mul-components (v/Vector. offset-x offset-y)
-                                            (v/Vector. part-width part-height)))
-                   (v/add (v/Vector. shift-x shift-y)))
-     :part-width part-width
-     :part-height part-height
-     :rotation rotation
-     :num-fields-x num-fields-x
-     :num-fields-y num-fields-y}))
+        {:keys [start]
+         :as grid} (layout/grid context
+                                (interface/get-parent-field-environment context)
+                                {:aspect-ratio 1})]
+    (-> grid
+        (dissoc :start)
+        (assoc :type :heraldry/semy
+               :rectangular? rectangular?
+               :top-left start
+               :rotation rotation))))
 
 (defmethod interface/render-ir :heraldry/semy [context]
   (let [{:keys [rectangular? top-left

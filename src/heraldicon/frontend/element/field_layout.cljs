@@ -16,7 +16,8 @@
   (let [x-option (:num-fields-x options)
         y-option (:num-fields-y options)
         x-auto? (and (nil? (get raw-layout :num-fields-x))
-                     (:default-display-value x-option))
+                     (some? (get raw-layout :num-fields-y))
+                     (:ui/auto-value x-option))
         y-auto? (and (nil? (get raw-layout :num-fields-y))
                      (:default-display-value y-option))
         main-name (when (or x-option y-option)
@@ -112,6 +113,7 @@
            :base-field-shift
            :num-fields-x
            :num-fields-y
+           :fit-to-field?
            :offset-x
            :offset-y
            :stretch-x

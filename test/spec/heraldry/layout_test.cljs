@@ -14,6 +14,8 @@
 
     {:num-fields-y 7}
 
+    {:fit-to-field? true}
+
     {:offset-x 3}
 
     {:offset-y 15}
@@ -31,6 +33,8 @@
     {:num-fields-x :wrong}
 
     {:num-fields-y :wrong}
+
+    {:fit-to-field? 1}
 
     {:offset-x :wrong}
 

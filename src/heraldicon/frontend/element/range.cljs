@@ -22,7 +22,7 @@
         (let [component-id (uid/generate "range")
               current-value (interface/get-raw-data context)
               {:keys [inherited default min max integer? default-display-value]
-               :ui/keys [label tooltip step]
+               :ui/keys [label tooltip step auto-value-step]
                auto-value-key :ui/auto-value} option
               step (or step 1)
               auto-value (when (and (nil? value)
@@ -30,7 +30,7 @@
                            (some-> (interface/get-auto-value auto-value-key context)
                                    (cond->
                                      integer? Math/round
-                                     (not integer?) (round-to-step step))))
+                                     (not integer?) (round-to-step (or auto-value-step step)))))
               on-auto? (and (some? auto-value)
                             (nil? current-value))
               value (or value
