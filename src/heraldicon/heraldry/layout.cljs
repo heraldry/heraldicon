@@ -52,17 +52,23 @@
         get-value #(interface/get-sanitized-data (c/++ layout-context %))
         x-given? (some? (interface/get-raw-data (c/++ layout-context :num-fields-x)))
         y-given? (some? (interface/get-raw-data (c/++ layout-context :num-fields-y)))
+        default-num-fields-x (:default (interface/get-options (c/++ layout-context :num-fields-x)))
+        fit? (get-value :fit-to-field?)
+        size-for (fn [num-fields-x num-fields-y]
+                   (grid-size width height
+                              {:num-fields-x (or num-fields-x
+                                                 (when-not num-fields-y
+                                                   default-num-fields-x))
+                               :num-fields-y num-fields-y
+                               :fit-to-field? fit?}
+                              shape))
+        given-x (when x-given?
+                  (get-value :num-fields-x))
+        given-y (when y-given?
+                  (get-value :num-fields-y))
         {:keys [num-fields-x num-fields-y]
          unstretched-part-width :part-width
-         unstretched-part-height :part-height} (grid-size
-                                                width height
-                                                {:num-fields-x (when (or x-given?
-                                                                         (not y-given?))
-                                                                 (get-value :num-fields-x))
-                                                 :num-fields-y (when y-given?
-                                                                 (get-value :num-fields-y))
-                                                 :fit-to-field? (get-value :fit-to-field?)}
-                                                shape)
+         unstretched-part-height :part-height} (size-for given-x given-y)
         offset-x (get-value :offset-x)
         offset-y (get-value :offset-y)
         stretch-x (get-value :stretch-x)
@@ -80,13 +86,15 @@
                               (+ (* part-height offset-y) shift-y)))
      :num-fields-x num-fields-x
      :num-fields-y num-fields-y
+     :auto-num-fields-x (:num-fields-x (size-for nil given-y))
+     :auto-num-fields-y (:num-fields-y (size-for given-x nil))
      :part-width part-width
      :part-height part-height}))
 
-;; The counts the grid actually uses, shown on the sliders of counts left on
-;; auto. The context is the option's, two levels below the field or semy.
+;; The count the grid would use with that count on auto and the other one as
+;; it is. The context is the option's, two levels below the field or semy.
 (defmethod interface/auto-value ::num-fields-x [_ context]
-  (:num-fields-x (interface/get-properties (c/-- context 2))))
+  (:auto-num-fields-x (interface/get-properties (c/-- context 2))))
 
 (defmethod interface/auto-value ::num-fields-y [_ context]
-  (:num-fields-y (interface/get-properties (c/-- context 2))))
+  (:auto-num-fields-y (interface/get-properties (c/-- context 2))))
