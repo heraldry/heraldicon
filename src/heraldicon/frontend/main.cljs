@@ -14,6 +14,7 @@
    [heraldicon.frontend.scroll-restoration :as scroll-restoration]
    [heraldicon.frontend.search-filter :as search-filter]
    [heraldicon.frontend.state :as state]
+   [heraldicon.frontend.storage-migration :as storage-migration]
    [heraldicon.frontend.title :as title]
    [heraldicon.frontend.tutorial :as tutorial]
    [heraldicon.frontend.user.session :as session]
@@ -117,6 +118,7 @@
              :release (config/get :release)
              :integrations [(.captureConsoleIntegration sentry (clj->js {:levels ["error"]}))]})))
   (r-subs/clear-subscription-cache!)
+  (storage-migration/migrate-legacy-keys!)
   (rf/dispatch-sync [::state/initialize])
   (rf/dispatch-sync [::language/load-setting])
   (restore-search-list-from-url-parameters)

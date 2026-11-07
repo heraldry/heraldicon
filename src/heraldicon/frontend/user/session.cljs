@@ -14,19 +14,19 @@
   [:session])
 
 (def ^:private local-storage-session-id-name
-  "cl-session-id")
+  "heraldicon/session-id")
 
 (def ^:private local-storage-user-id-name
-  "cl-user-id")
+  "heraldicon/user-id")
 
 (def ^:private local-storage-username-name
-  "cl-username")
+  "heraldicon/username")
 
 (def ^:private local-storage-dark-mode-name
-  "cl-dark-mode")
+  "heraldicon/dark-mode")
 
 (def ^:private local-storage-height-limit-mode-name
-  "cl-height-limit-mode")
+  "heraldicon/height-limit-mode")
 
 (defn- set-storage-item [key value]
   (if value

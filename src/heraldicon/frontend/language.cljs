@@ -21,7 +21,7 @@
   [:ui :menu :language-menu :open?])
 
 (def ^:private local-storage-language-name
-  "hd-language")
+  "heraldicon/language")
 
 (defn- store-language-setting [language]
   (set-item local-storage local-storage-language-name language))

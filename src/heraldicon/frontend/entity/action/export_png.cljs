@@ -16,7 +16,7 @@
    [taoensso.timbre :as log]))
 
 (def ^:private local-storage-width-name
-  "cl-png-export-width")
+  "heraldicon/png-export-width")
 
 (def ^:private default-width
   2000)
