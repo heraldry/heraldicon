@@ -6,15 +6,19 @@
 
 (defmulti display-name identity)
 
+(declare options)
+
 (defn- effective-type [context]
   (let [data (interface/get-raw-data (c/++ context :data))
         variant (interface/get-raw-data (c/++ context :variant))
         charge-type (interface/get-raw-data (c/++ context :type))]
-    ;; TODO: this would fail if there's ever a charge-type for which no render method
-    ;; exists and no variant is given
     (if (or data
             (seq variant)
-            (= charge-type :heraldry.charge.type/preview))
+            (= charge-type :heraldry.charge.type/preview)
+            ;; a type of an uploaded charge, e.g. :heraldry.charge.type/mullet, but
+            ;; without its variant
+            (and charge-type
+                 (not (get-method options charge-type))))
       :heraldry.charge.type/other
       charge-type)))
 
