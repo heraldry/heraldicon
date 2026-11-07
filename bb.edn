@@ -60,7 +60,10 @@
                    (prn-str (merge config {:output-dir output-dir})))
 
             (doseq [f (fs/glob output-dir "*.map")]
-              (shell "node scripts/flatten-source-map.mjs" (str f))))
+              (shell "node scripts/flatten-source-map.mjs" (str f)))
+
+            (spit (str (fs/path build-dir "js/version.json"))
+                  (str "{\"commit\": \"" COMMIT-HASH "\"}\n")))
 
           (defn create-sentry-release-backend
             [build-dir stage]
@@ -93,14 +96,27 @@
                           "--project heraldicon-frontend upload --release=" release-name " "
                           build-dir))))
 
+          (defn- upload-with-cache-control [build-dir target file cache-control content-type]
+            (shell (format "aws --profile heraldry-serverless s3 cp --acl public-read
+                           '%s/%s' 's3://%s/%s'
+                           --metadata-directive REPLACE
+                           --cache-control %s
+                           --content-type %s"
+                           build-dir file target file cache-control content-type)))
+
           (defn deploy-frontend [build-dir target distribution-target]
             (shell "scripts/sync-with-s3" build-dir target)
-            (shell (format "aws --profile heraldry-serverless s3 cp --acl public-read
-                           '%s/index.html' 's3://%s/index.html'
-                           --metadata-directive REPLACE
-                           --cache-control max-age=0,no-cache,no-store,must-revalidate
-                           --content-type text/html"
-                           build-dir target))
+            (upload-with-cache-control build-dir target "index.html"
+                                       "max-age=0,no-cache,no-store,must-revalidate" "text/html")
+            ;; these keep their URL across deploys, so browsers must revalidate them; CloudFront
+            ;; may cache them, because every deploy invalidates the distribution
+            (doseq [[file content-type] [["js/version.json" "application/json"]
+                                         ["js/generated/main.js" "text/javascript"]
+                                         ["js/svgo.browser.js" "text/javascript"]
+                                         ["css/styles.css" "text/css"]
+                                         ["css/dark.css" "text/css"]]]
+              (upload-with-cache-control build-dir target file
+                                         "max-age=0,s-maxage=86400" content-type))
             (shell "scripts/invalidate-distribution" distribution-target))
 
           (defn timestamp []

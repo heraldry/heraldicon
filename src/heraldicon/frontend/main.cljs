@@ -17,6 +17,7 @@
    [heraldicon.frontend.title :as title]
    [heraldicon.frontend.tutorial :as tutorial]
    [heraldicon.frontend.user.session :as session]
+   [heraldicon.frontend.version :as version]
    [re-frame.core :as rf]
    [re-frame.subs :as r-subs]
    [reagent.dom.client :as r]
@@ -58,6 +59,7 @@
    [:div.main-content {:class [(dark-mode/class)
                                (when (router/app-shell?)
                                  "app-shell no-scrollbar")]}
+    [version/banner]
     [login-banner]
     [flash-banner]
     [router/view]
@@ -121,5 +123,6 @@
   (session/read-from-storage)
   (scroll-restoration/start)
   (router/start)
+  (version/start)
   (r/render (app-root) [app])
   (r/render (title-root) [title/title]))

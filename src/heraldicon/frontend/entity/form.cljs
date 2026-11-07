@@ -32,3 +32,11 @@
                (not= current saved))
              true))
          true)))))
+
+(rf/reg-sub-raw ::any-unsaved-changes?
+  (fn [_app-db _]
+    (reaction
+     (some (fn [[entity-type form-data]]
+             (and form-data
+                  @(rf/subscribe [::unsaved-changes? entity-type])))
+           @(rf/subscribe [:get db-path-base])))))

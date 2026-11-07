@@ -18,9 +18,11 @@
    [heraldicon.frontend.news :as news]
    [heraldicon.frontend.scroll-restoration :as scroll-restoration]
    [heraldicon.frontend.status :as status]
+   [heraldicon.frontend.version :as version]
    [heraldicon.util.trailing-slash-router :as trailing-slash-router]
    [reagent.core :as rc]
-   [reitit.frontend.easy :as reife]))
+   [reitit.frontend.easy :as reife]
+   [reitit.frontend.history :as rfh]))
 
 (derive :route.arms.details/create :route.arms/details)
 (derive :route.arms.details/by-id :route.arms/details)
@@ -190,4 +192,8 @@
   (scroll-restoration/after-navigation))
 
 (defn start []
-  (reife/start! router on-navigate {:use-fragment false}))
+  (reife/start! router on-navigate {:use-fragment false
+                                    ;; when it returns false, the browser loads the link's page
+                                    :ignore-anchor-click? (fn [router event element uri]
+                                                            (and (not (version/full-load-on-navigation?))
+                                                                 (rfh/ignore-anchor-click? router event element uri)))}))
