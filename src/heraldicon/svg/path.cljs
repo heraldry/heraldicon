@@ -443,7 +443,9 @@
       (loop [shape shape
              distance distance]
         (cond
-          (zero? distance) shape
+          ;; repeated (- distance max-step) can leave a float residue like 1.8e-15,
+          ;; and offsetting by such a distance overflows the stack in paperjs-offset
+          (< distance 1e-6) shape
           (<= distance max-step) (shrink-step-fn shape distance join)
           :else (let [next-shape (shrink-step-fn shape max-step join)]
                   (if next-shape
