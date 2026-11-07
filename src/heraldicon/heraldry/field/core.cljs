@@ -58,8 +58,15 @@
                    (assoc template/field :tincture :sanguine)
                    (assoc template/field :tincture :rose)
                    (assoc template/field :tincture :murrey)
-                   (assoc template/field :tincture :bleu-celeste)])
-        pattern-defaults (assoc defaults 0 (make-subfield (assoc template/field :tincture :argent)))]
+                   (assoc template/field :tincture :bleu-celeste)
+                   (assoc template/field :tincture :orange)
+                   (assoc template/field :tincture :teal)
+                   (assoc template/field :tincture :brunatre)
+                   (assoc template/field :tincture :cendree)])
+        pattern-defaults (assoc defaults 0 (make-subfield (assoc template/field :tincture :argent)))
+        ;; the layout options allow more base fields than there are default tinctures
+        nth-default (fn [fields i]
+                      (nth fields (mod i (count fields))))]
     (cond
       (#{:plain :counterchanged} type) []
       (#{:per-saltire
@@ -74,7 +81,7 @@
                                         i (range num-fields-x)]
                                     (let [idx (+ (* j num-fields-x) i)]
                                       (if (< idx effective-num-base-fields)
-                                        (nth defaults idx)
+                                        (nth-default defaults idx)
                                         {:type :heraldry.subfield.type/reference
                                          :index (mod (- i (* j base-field-shift)) effective-num-base-fields)})))))
       (= :gyronny type) (into (subvec defaults 0 2)
@@ -94,7 +101,7 @@
          :paly} type) (into []
                             (map (fn [i]
                                    (if (< i num-base-fields)
-                                     (nth defaults i)
+                                     (nth-default defaults i)
                                      {:type :heraldry.subfield.type/reference
                                       :index (mod i num-base-fields)})))
                             (range num-fields-x))
@@ -104,11 +111,11 @@
          :bendy-sinister} type) (into []
                                       (map (fn [i]
                                              (if (< i num-base-fields)
-                                               (nth defaults i)
+                                               (nth-default defaults i)
                                                {:type :heraldry.subfield.type/reference
                                                 :index (mod i num-base-fields)})))
                                       (range num-fields-y))
-      (= :chequy type) (subvec pattern-defaults 0 num-base-fields)
+      (= :chequy type) (mapv #(nth-default pattern-defaults %) (range num-base-fields))
       (#{:vairy
          :potenty
          :papellony
