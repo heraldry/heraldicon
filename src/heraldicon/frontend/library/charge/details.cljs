@@ -438,7 +438,11 @@
     [preview :original? true]
     [edit-controls]]
    [:<>
-    [form/active {::tree/identifier ::identifier}]
+    ;; the preview's charges compute their auto size, which needs load-charge-data and
+    ;; the preview's escutcheon
+    [form/active (-> context/default
+                     (c/<< :render-options-path (conj preview-db-path :render-options))
+                     (c/<< ::tree/identifier ::identifier))]
     [message/display entity-type]
     [buttons/buttons entity-type
      [svg-buttons form-db-path]]
