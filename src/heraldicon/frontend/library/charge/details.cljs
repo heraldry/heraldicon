@@ -315,7 +315,7 @@
 
 (defn- prepare-for-preview [data form-db-path]
   (update-in data
-             [:data :edn-data :data]
+             [:edn-data :data]
              (fn [charge-data]
                (walk/postwalk (fn [element]
                                 (if (and (vector? element)
@@ -329,10 +329,10 @@
 
 (rf/reg-sub ::original-charge-data
   (fn [_ _]
-    (rf/subscribe [:get (entity.form/data-path :heraldicon.entity.type/charge)]))
+    (rf/subscribe [:get (conj (entity.form/data-path :heraldicon.entity.type/charge) :data)]))
 
   (fn [data _]
-    (prepare-for-preview data (entity.form/data-path :heraldicon.entity.type/charge))))
+    {:data (prepare-for-preview data (entity.form/data-path :heraldicon.entity.type/charge))}))
 
 (defn- preview [& {:keys [original?]}]
   (let [base-path (if original?

@@ -13,7 +13,7 @@
                                 :path (form/data-path :heraldicon.entity.type/charge)}
     (= id :form-data) (let [path (form/data-path :heraldicon.entity.type/charge)]
                         {:status :done
-                         :entity @(rf/subscribe [:get path])
+                         :entity {:data @(rf/subscribe [:get (conj path :data)])}
                          :path path})
     id @(rf/subscribe [::entity-for-rendering/data id version])
     :else (log/error "error fetching charge data, invalid variant:" variant)))
