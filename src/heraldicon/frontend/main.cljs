@@ -57,9 +57,13 @@
 (defn app []
   [:<>
    [header/view]
+   ;; browser page translation swaps out the text nodes React updates, which crashes
+   ;; the editors' re-renders, so the editors opt out of it
    [:div.main-content {:class [(dark-mode/class)
                                (when (router/app-shell?)
-                                 "app-shell no-scrollbar")]}
+                                 "app-shell no-scrollbar")]
+                       :translate (when (router/app-shell?)
+                                    "no")}
     [version/banner]
     [login-banner]
     [flash-banner]

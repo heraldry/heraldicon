@@ -26,6 +26,18 @@
 (defn- store-language-setting [language]
   (set-item local-storage local-storage-language-name language))
 
+(defn- browser-preferred-language []
+  (some (fn [language]
+          (some #(when (locale/all %) %)
+                [(keyword (str/lower-case language))
+                 (keyword (first (str/split (str/lower-case language) #"-")))]))
+        (or (seq js/navigator.languages)
+            (some-> js/navigator.language vector))))
+
+(rf/reg-fx ::set-document-language
+  (fn [language]
+    (set! (.. js/document -documentElement -lang) (name language))))
+
 (rf/reg-sub ::selected-language
   (fn [db _]
     (or (get-in db language-path)
@@ -53,17 +65,19 @@
         (.catch (fn [error]
                   (log/error error "load dictionary error" {:language language}))))))
 
-(macros/reg-event-db ::activate
-  (fn [db [_ language]]
+(macros/reg-event-fx ::activate
+  (fn [{:keys [db]} [_ language]]
     ;; a later selection wins over a dictionary that arrives late
     (if (= (get-in db requested-language-path) language)
-      (set-language db language)
-      db)))
+      {:db (set-language db language)
+       ::set-document-language language}
+      {})))
 
 (defn- select-language [db language]
   (cond
     (not (locale/all language)) {}
-    (locale/loaded? language) {:db (set-language db language)}
+    (locale/loaded? language) {:db (set-language db language)
+                               ::set-document-language language}
     :else {:db (assoc-in db requested-language-path language)
            ::load-dictionary language}))
 
@@ -73,12 +87,14 @@
 
 (macros/reg-event-fx ::load-setting
   (fn [{:keys [db]} _]
-    (let [loaded-language (get-item local-storage local-storage-language-name ":en")
+    (let [loaded-language (get-item local-storage local-storage-language-name nil)
           loaded-language (cond-> loaded-language
-                            (str/starts-with? loaded-language ":") (->
-                                                                     (subs 1)
-                                                                     keyword))]
-      (select-language db loaded-language))))
+                            (some-> loaded-language (str/starts-with? ":")) (->
+                                                                              (subs 1)
+                                                                              keyword))]
+      (select-language db (or loaded-language
+                              (browser-preferred-language)
+                              :en)))))
 
 (defn tr [data]
   (string/resolve data @(rf/subscribe [::selected-language])))
