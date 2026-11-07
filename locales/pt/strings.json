@@ -226,6 +226,7 @@
       "public-domain": "Domínio Público"
     },
     "creator-name": "Nome do creador",
+    "has-no-license": "não tem licença",
     "license": "Licença",
     "creator-link": "Link do creador",
     "source-link": "Link da fonte",

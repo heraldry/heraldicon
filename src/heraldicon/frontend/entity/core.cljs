@@ -22,3 +22,8 @@
 
   (fn [username [_ _path session]]
     (= username (:username session))))
+
+(defn access-tag [access]
+  (if (= access :public)
+    [:div.tag.public {:style {:width "0.9em"}} [:i.fas.fa-lock-open]]
+    [:div.tag.private {:style {:width "0.9em"}} [:i.fas.fa-lock]]))

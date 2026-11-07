@@ -9,6 +9,7 @@
    [heraldicon.frontend.element.select :as select]
    [heraldicon.frontend.element.tags :as tags]
    [heraldicon.frontend.entity.action.favorite :as favorite]
+   [heraldicon.frontend.entity.core :as frontend.entity]
    [heraldicon.frontend.entity.preview :as preview]
    [heraldicon.frontend.facet-autocomplete :as facet-autocomplete]
    [heraldicon.frontend.js-event :as js-event]
@@ -165,9 +166,7 @@
          (when item
            [:div.filter-result-card-access
             (when (= own-username username)
-              (if (-> item :access (= :public))
-                [:div.tag.public {:style {:width "0.9em"}} [:i.fas.fa-lock-open]]
-                [:div.tag.private {:style {:width "0.9em"}} [:i.fas.fa-lock]]))])])
+              [frontend.entity/access-tag (:access item)])])])
       [(if item
          :a.filter-result-card-preview
          :div.filter-result-card-preview) (merge {:title (when item

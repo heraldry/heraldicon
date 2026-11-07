@@ -4,6 +4,7 @@
    [heraldicon.config :as config]
    [heraldicon.context :as c]
    [heraldicon.entity.attribution :as attribution]
+   [heraldicon.frontend.entity.core :as entity]
    [heraldicon.frontend.language :refer [tr]]
    [heraldicon.frontend.repository.entity-for-rendering :as entity-for-rendering]
    [heraldicon.heraldry.escutcheon :as escutcheon]
@@ -23,6 +24,7 @@
          :target "_blank"} username]))
 
 (defn- credits [{:keys [url title username
+                        private?
                         creator-name
                         creator-link
                         nature
@@ -58,10 +60,12 @@
              [:span creator-name])]))
       " "
       (case (or license :none)
-        :none [tr :string.attribution/is-private]
+        :none [tr :string.attribution/has-no-license]
         :public-domain [tr :string.attribution/is-in-the-public-domain]
         [:<> [tr :string.attribution/is-licensed-under] " "
          [:a {:href license-url :target "_blank"} license-display-name]])
+      (when private?
+        [:<> " " [entity/access-tag :private]])
       (when (= nature :derivative)
         [:div.sub-credit
          [tr :string.attribution/source]
@@ -79,7 +83,7 @@
                  :target "_blank"} source-creator-name]])
          " "
          (case (or source-license :none)
-           :none [tr :string.attribution/is-private]
+           :none [tr :string.attribution/has-no-license]
            :public-domain [tr :string.attribution/is-in-the-public-domain]
            [:<> [tr :string.attribution/is-licensed-under] " "
             [:a {:href source-license-url :target "_blank"} source-license-display-name]])
@@ -115,11 +119,13 @@
        (let [attribution (interface/get-sanitized-data (c/++ context :attribution))
              title (interface/get-raw-data (c/++ context :name))
              username (interface/get-raw-data (c/++ context :username))
+             private? (= (interface/get-sanitized-data (c/++ context :access)) :private)
              url (attribution/full-url-for-entity context)]
          [credits (assoc attribution
                          :title title
                          :username username
-                         :url url)])
+                         :url url
+                         :private? private?)])
        [tr :string.miscellaneous/unsaved-data])]))
 
 (defn for-escutcheons [escutcheon inescutcheons]
