@@ -87,12 +87,13 @@
   (when @(rf/subscribe [::show-banner?])
     [:div.banner.info
      [:i.fas.fa-sync-alt]
-     " "
-     [tr :string.banner/new-version]
-     " "
-     [:a {:href "#"
-          :on-click (js-event/handled #(.reload js/location))}
-      [tr :string.banner/reload]]
+     ;; the span keeps the text inline, flex would drop the whitespace before the link
+     [:span
+      [tr :string.banner/new-version]
+      " "
+      [:a {:href "#"
+           :on-click (js-event/handled #(.reload js/location))}
+       [tr :string.banner/reload]]]
      [:button.banner-close
       {:type "button"
        :title (tr :string.button/close)
