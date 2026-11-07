@@ -5,6 +5,7 @@
    [heraldicon.entity.tag :as tag]
    [heraldicon.frontend.element.controlled-input :as controlled-input]
    [heraldicon.frontend.element.core :as element]
+   [heraldicon.frontend.js-event :as js-event]
    [heraldicon.frontend.language :refer [tr]]
    [heraldicon.frontend.macros :as macros]
    [heraldicon.interface :as interface]
@@ -110,9 +111,9 @@
        [controlled-input/input
         {:value value
          :on-change on-change
-         :on-key-press (fn [event]
-                         (when (-> event .-code (= "Enter"))
-                           (on-click event)))
+         :on-key-down (fn [event]
+                        (when (js-event/enter? event)
+                          (on-click event)))
          :type "text"
          :style {:margin-right "0.5em"}}]
        [:button

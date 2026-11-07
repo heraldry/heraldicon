@@ -90,11 +90,10 @@
                           :on-blur #(rf/dispatch [::complete-editing identifier value-path @value])
                           :on-change #(reset! value (-> % .-target .-value))
                           :on-key-down (fn [event]
-                                         (let [code (.-code event)]
-                                           (case code
-                                             "Enter" (rf/dispatch [::complete-editing identifier value-path @value])
-                                             "Escape" (rf/dispatch [::set-edit-node identifier nil])
-                                             nil)))}])})))
+                                         (cond
+                                           (js-event/enter? event) (rf/dispatch [::complete-editing identifier value-path @value])
+                                           (and (= (.-key event) "Escape")
+                                                (not (js-event/composing? event))) (rf/dispatch [::set-edit-node identifier nil])))}])})))
 
 (defn- calculate-drop-area
   [event drop-options]

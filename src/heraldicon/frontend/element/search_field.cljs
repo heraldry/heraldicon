@@ -1,6 +1,7 @@
 (ns heraldicon.frontend.element.search-field
   (:require
    [heraldicon.frontend.debounce :as debounce]
+   [heraldicon.frontend.js-event :as js-event]
    [heraldicon.interface :as interface]
    [re-frame.core :as rf]
    [reagent.core :as r]))
@@ -27,10 +28,10 @@
                 :type "search"
                 :value @tmp-value
                 :autoComplete "off"
-                :on-key-press (when on-enter-key
-                                (fn [event]
-                                  (when (-> event .-code (= "Enter"))
-                                    (on-enter-key event))))
+                :on-key-down (when on-enter-key
+                               (fn [event]
+                                 (when (js-event/enter? event)
+                                   (on-enter-key event))))
                 :on-change #(let [value (-> % .-target .-value)]
                               (reset! tmp-value value)
                               (rf/dispatch-sync [::update-search-field context @tmp-value on-change]))
