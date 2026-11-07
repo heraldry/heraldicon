@@ -23,13 +23,13 @@
 (defn composing?
   "Whether a React keyboard event is part of an IME composition. React's
   synthetic event doesn't carry isComposing, so read it from the native event."
-  [event]
+  [^js event]
   (.. event -nativeEvent -isComposing))
 
 (defn enter?
   "Whether a React keydown event is a plain Enter. .-code is the physical key,
   which virtual keyboards often leave empty, and an Enter that confirms an IME
   composition must not count."
-  [event]
+  [^js event]
   (and (= (.-key event) "Enter")
        (not (composing? event))))
