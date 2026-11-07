@@ -75,8 +75,11 @@
                      :on-focus #(do
                                   (swap! tmp-value (fn [_] (str value)))
                                   (swap! focused? (fn [_] true)))
-                     :on-change (when @focused?
-                                  #(swap! tmp-value (fn [_] (-> % .-target .-value))))
+                     ;; the handler must exist before focus too: autofill and some mobile
+                     ;; keyboards deliver input before the focus re-render
+                     :on-change #(do
+                                   (reset! tmp-value (-> % .-target .-value))
+                                   (reset! focused? true))
                      :on-blur #(let [parsed-value (js/parseFloat @tmp-value)]
                                  (when-not (js/isNaN parsed-value)
                                    (let [value (if (and parsed-value
