@@ -149,12 +149,13 @@
                 @(rf/subscribe [::entity/latest-version entity-id]))
       [:div.banner.warning
        [:i.fas.fa-exclamation-circle #_{:style {:color ""}}]
-       " "
-       [tr (case (id/type-from-id entity-id)
-             :heraldicon.entity.type/arms :string.banner/outdated-version-arms
-             :heraldicon.entity.type/charge :string.banner/outdated-version-charge
-             :heraldicon.entity.type/ribbon :string.banner/outdated-version-ribbon
-             :heraldicon.entity.type/collection :string.banner/outdated-version-collection)]
-       " "
-       [:a on-select
-        [tr :string.banner/open-latest-version]]])))
+       ;; the span keeps the text inline, flex would drop the whitespace before the link
+       [:span
+        [tr (case (id/type-from-id entity-id)
+              :heraldicon.entity.type/arms :string.banner/outdated-version-arms
+              :heraldicon.entity.type/charge :string.banner/outdated-version-charge
+              :heraldicon.entity.type/ribbon :string.banner/outdated-version-ribbon
+              :heraldicon.entity.type/collection :string.banner/outdated-version-collection)]
+        " "
+        [:a on-select
+         [tr :string.banner/open-latest-version]]]])))
