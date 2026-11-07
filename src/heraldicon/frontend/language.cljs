@@ -36,7 +36,10 @@
 
 (rf/reg-fx ::set-document-language
   (fn [language]
-    (set! (.. js/document -documentElement -lang) (name language))))
+    ;; server renders select a language too, but have no document element
+    (when-let [^js root (and (exists? js/document)
+                             (.-documentElement js/document))]
+      (set! (.-lang root) (name language)))))
 
 (rf/reg-sub ::selected-language
   (fn [db _]
