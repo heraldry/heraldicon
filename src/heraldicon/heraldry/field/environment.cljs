@@ -135,7 +135,7 @@
                     shape)))))))
 
 (defn intersect-shapes [shape1 shape2]
-  (when (and (shape? shape1) (shape? shape1))
+  (when (and (shape? shape1) (shape? shape2))
     (-> (paper/Path. shape1)
         (.intersect (paper/Path. shape2))
         .-pathData)))
