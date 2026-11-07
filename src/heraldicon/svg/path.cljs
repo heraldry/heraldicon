@@ -430,29 +430,68 @@
            (.-pathData outline-left)
            (.-pathData (apply-offset shape distance join))))))))
 
-(defn shrink-shape [shape distance join]
-  (when (shape? shape)
-    (let [max-step 1
-          join (case join
-                 :round "round"
-                 :bevel "bevel"
-                 "miter")
-          shrink-step-fn (fn [shape step join]
-                           (try
-                             (shrink-step shape step join)
-                             (catch :default _
-                               (log/error nil "Endless loop while using paperjs-offset"))))]
-      (loop [shape shape
-             distance distance]
-        (cond
-          ;; repeated (- distance max-step) can leave a float residue like 1.8e-15,
-          ;; and offsetting by such a distance overflows the stack in paperjs-offset
-          (< distance 1e-6) shape
-          (<= distance max-step) (shrink-step-fn shape distance join)
-          :else (let [next-shape (shrink-step-fn shape max-step join)]
-                  (if next-shape
-                    (recur next-shape (- distance max-step))
-                    shape)))))))
+(defn- safe-shrink-step [shape distance join]
+  (try
+    (shrink-step shape distance join)
+    (catch :default _
+      (log/error nil "Endless loop while using paperjs-offset"))))
+
+(defn- shrink-stepwise [shape distance join]
+  (let [max-step 1]
+    (loop [shape shape
+           distance distance]
+      (cond
+        ;; repeated (- distance max-step) can leave a float residue like 1.8e-15,
+        ;; and offsetting by such a distance overflows the stack in paperjs-offset
+        (< distance 1e-6) shape
+        (<= distance max-step) (safe-shrink-step shape distance join)
+        :else (let [next-shape (safe-shrink-step shape max-step join)]
+                (if next-shape
+                  (recur next-shape (- distance max-step))
+                  shape))))))
+
+(defn- keeps-distance?
+  "Whether the outline of candidate stays inside shape and about distance away
+  from its outline, as a correct inward offset does. Offsets that went wrong
+  either loop back to the outline or collapse into slivers near it."
+  [shape candidate distance]
+  (when (shape? candidate)
+    (let [original-path (paper/Path. shape)
+          candidate-path (paper/Path. candidate)
+          candidate-length (.-length candidate-path)
+          num-samples 60]
+      (and (pos? candidate-length)
+           (every? (fn [i]
+                     (let [^js point (.getPointAt candidate-path (* candidate-length (/ i num-samples)))]
+                       (and point
+                            (.contains original-path point)
+                            (>= (.getDistance (.getNearestPoint original-path point) point)
+                                (* 0.8 distance)))))
+                   (range num-samples))))))
+
+(def shrink-shape
+  "Shrinks shape by distance. Offsetting in small steps is usually more exact,
+  but artifacts at concave rounded corners can add up until the shape collapses
+  far too early; a single offset by the full distance avoids that, but loops on
+  some intricate outlines. Of the two, the larger result that keeps the distance
+  wins."
+  (cache/memoize
+   ::shrink-shape
+   (fn shrink-shape [shape distance join]
+     (when (shape? shape)
+       (let [join (case join
+                    :round "round"
+                    :bevel "bevel"
+                    "miter")
+             stepwise (shrink-stepwise shape distance join)]
+         (if (<= distance 1)
+           stepwise
+           (let [valid (filter #(keeps-distance? shape % distance)
+                               [stepwise
+                                (safe-shrink-step shape distance join)])]
+             (if (seq valid)
+               (apply max-key #(Math/abs (.-area (paper/Path. %))) valid)
+               stepwise))))))))
 
 (defn intersect-shapes [shape1 shape2]
   (when (and (shape? shape1) (shape? shape2))

@@ -2,6 +2,7 @@
   (:require
    ["paper" :as paper]
    [cljs.test :refer-macros [deftest is testing use-fixtures]]
+   [heraldicon.heraldry.escutcheon :as escutcheon]
    [heraldicon.heraldry.line.closed-path :as closed-path]
    [heraldicon.svg.path :as path]))
 
@@ -16,6 +17,30 @@
     (doseq [shape [nil "" "M10,10"]]
       (is (= (path/sample-path shape :num-points 20) []))
       (is (= (path/sample-path shape :start-offset 0 :precision 0.1) [])))))
+
+(defn- area [shape]
+  (if (seq shape)
+    (Math/abs (.-area (paper/Path. shape)))
+    0))
+
+(defn- escutcheon-shape [escutcheon-type]
+  (:shape (escutcheon/data escutcheon-type 1 1 false 0.3 0.3)))
+
+(deftest shrink-shape-keeps-going
+  (testing "concave rounded corners no longer collapse the shape early"
+    ;; a pale-like part with rounded notches, from a Sentry report; stepwise
+    ;; offsetting left nothing beyond a distance of 7
+    (let [shape (str "M114.28572,0c-3.94489,0 -7.14286,3.19797 -7.14286,7.14286v100"
+                     "c0,3.94489 -3.19797,7.14286 -7.14286,7.14286h-35.71429"
+                     "c-3.94149,0 -7.13734,3.19245 -7.14285,7.13265v-121.41837z")]
+      (is (< 2700 (area (path/shrink-shape shape 10 :round)) 2950))
+      (is (< 650 (area (path/shrink-shape shape 20 :round)) 850))))
+
+  (testing "escutcheons that collapsed before shrink properly"
+    (is (< 2700 (area (path/shrink-shape (escutcheon-shape :community-playful) 20 :round)) 3000)))
+
+  (testing "an offset that loops on an intricate outline isn't used"
+    (is (< (area (path/shrink-shape (escutcheon-shape :community-orcish) 25 :round)) 1200))))
 
 (deftest modify-path-of-vanished-edge
   (testing "a bordure edge shrunk away keeps its empty shape instead of failing"
