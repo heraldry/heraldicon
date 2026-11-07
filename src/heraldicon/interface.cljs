@@ -94,7 +94,10 @@
 (defn render-option [key {:keys [render-options-path
                                  override-render-options-path] :as context}]
   (let [override-value (when override-render-options-path
-                         (let [value (get-raw-data {:path (conj override-render-options-path key)})]
+                         (let [override-context {:path (conj override-render-options-path key)}
+                               value (if (render.options/collection-owned key)
+                                       (get-sanitized-data override-context)
+                                       (get-raw-data override-context))]
                            ;; treat :none as nil
                            (when (not= value :none)
                              value)))]

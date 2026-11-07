@@ -29,19 +29,19 @@
 (defn- prepare-context
   "Stores the collection data in the bound app-db and returns its context."
   [entity-data]
-  (let [unique-path (export/unique-path entity-data)
-        collection-data (-> (:data entity-data)
-                            (assoc-in [:render-options :scope] :coat-of-arms)
-                            (assoc-in [:render-options :coat-of-arms-angle] 0))]
-    (export/set-data! unique-path collection-data)
+  (let [unique-path (export/unique-path entity-data)]
+    (export/set-data! unique-path (:data entity-data))
     {:path unique-path}))
 
 (defn used-fonts
   "The fonts render-svg embeds. Call it inside export/with-render-state."
-  [entity-data & {:keys [add-url?]}]
-  (let [context (prepare-context entity-data)]
-    (cond-> [(interface/get-sanitized-data (c/++ context :font))]
-      add-url? (conj export.arms/short-url-font))))
+  [entity-data fetched-elements & {:keys [add-url?]}]
+  (let [context (prepare-context entity-data)
+        scope (interface/get-sanitized-data (c/++ context :render-options :scope))]
+    (distinct
+     (cond-> [(interface/get-sanitized-data (c/++ context :font))]
+       add-url? (conj export.arms/short-url-font)
+       (= scope :achievement) (into (mapcat export.arms/used-fonts) fetched-elements)))))
 
 (defn render-svg
   "Renders a collection synchronously. Call it inside export/with-render-state;
@@ -69,8 +69,7 @@
         font-size-arms (* 12 font-scale)
         short-url-font export.arms/short-url-font
         used-fonts (when embed-fonts?
-                     (cond-> [font]
-                       add-url? (conj short-url-font)))
+                     (used-fonts entity-data fetched-elements :add-url? add-url?))
         elements (interface/get-raw-data (c/++ context :elements))
         [num-columns
          elements] (if preview?

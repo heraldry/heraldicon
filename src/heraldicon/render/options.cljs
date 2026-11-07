@@ -8,11 +8,22 @@
 
 (derive :heraldry/render-options :heraldry.options/root)
 
-(defn build [{:keys [mode texture with-root-escutcheon? escutcheon]}]
+(def collection-owned
+  "The render options a collection sets for all its arms, even where it has no
+  value of its own; it overrides the others only where it has one."
+  #{:scope :coat-of-arms-angle})
+
+(defn build [{:keys [mode texture collection? escutcheon scope]}]
   (let [mode (or mode :colours)
         texture (or texture :none)
-        ;; TODO: path shouldn't be hard-coded
-        escutcheon-option (if with-root-escutcheon?
+        scope-option {:type :option.type/choice
+                      :choices scope/choices
+                      :default (if collection?
+                                 :coat-of-arms
+                                 :achievement)
+                      :ui/label :string.render-options/scope}
+        scope (or scope (:default scope-option))
+        escutcheon-option (if collection?
                             {:type :option.type/choice
                              :choices escutcheon/choices
                              :default :none
@@ -61,19 +72,18 @@
                          :default false
                          :ui/label :string.render-options/squiggly?}
 
-             :coat-of-arms-angle {:type :option.type/range
-                                  :default 0
-                                  :min -45
-                                  :max 45
-                                  :ui/label :string.render-options/coat-of-arms-angle
-                                  :ui/additional-values [[:string.render-options.coat-of-arms-angle-presets/half 22.5]
-                                                         [:string.render-options.coat-of-arms-angle-presets/two-thirds 30]
-                                                         [:string.render-options.coat-of-arms-angle-presets/full 45]]
-                                  :ui/step 1}
-             :scope {:type :option.type/choice
-                     :choices scope/choices
-                     :default :achievement
-                     :ui/label :string.render-options/scope}}
+             :scope scope-option}
+
+      (not= scope :coat-of-arms) (assoc :coat-of-arms-angle
+                                        {:type :option.type/range
+                                         :default 0
+                                         :min -45
+                                         :max 45
+                                         :ui/label :string.render-options/coat-of-arms-angle
+                                         :ui/additional-values [[:string.render-options.coat-of-arms-angle-presets/half 22.5]
+                                                                [:string.render-options.coat-of-arms-angle-presets/two-thirds 30]
+                                                                [:string.render-options.coat-of-arms-angle-presets/full 45]]
+                                         :ui/step 1})
 
       (= escutcheon :flag) (merge escutcheon/flag-options)
 

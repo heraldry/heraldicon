@@ -108,7 +108,7 @@
 (defn- collection-svg [{:keys [entity-data elements]} opts]
   (go-catch
    (let [elements (<? (util.async/wait-for-all (mapv with-texture-link elements)))
-         fonts (with-render-state #(export.collection/used-fonts entity-data opts))
+         fonts (with-render-state #(export.collection/used-fonts entity-data elements opts))
          font-data-uris (<? (fetch-font-data-uris fonts))]
      (with-render-state #(export.collection/render-svg entity-data elements
                                                        (assoc opts :font-data-uris font-data-uris))))))

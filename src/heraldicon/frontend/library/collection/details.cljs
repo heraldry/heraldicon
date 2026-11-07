@@ -23,7 +23,6 @@
    [heraldicon.frontend.title :as title]
    [heraldicon.heraldry.template :as template]
    [heraldicon.interface :as interface]
-   [heraldicon.math.bounding-box :as bb]
    [heraldicon.render.padlock :as padlock]
    [re-frame.core :as rf]))
 
@@ -83,21 +82,24 @@
         loaded? (= status :done)]
     {:context (-> context/default
                   (c/<< :path (if loaded?
-                                (conj entity-path :data :achievement :coat-of-arms)
-                                [:ui :empty-coat-of-arms]))
+                                (conj entity-path :data :achievement)
+                                [:ui :empty-achievement]))
                   (c/<< :render-options-path (when loaded?
                                                (conj entity-path :data :achievement :render-options)))
                   (c/<< :override-render-options-path (conj form-db-path :data :render-options)))
      :entity-path entity-path
      :inaccessible? (padlock/inaccessible? arms-data)}))
 
-(defn- render-arms [form-db-path x y path & {:keys [font font-size]
+(defn- render-arms [form-db-path x y path & {:keys [arms-width font font-size]
                                              :or {font-size 12}}]
   (let [arms-name @(rf/subscribe [:get (conj path :name)])
         reference-deleted? @(rf/subscribe [:get (conj path :reference-deleted?)])
         {:keys [context inaccessible?]} (arms-context form-db-path path)
-        bounding-box (interface/get-bounding-box context)
-        [width height] (bb/size bounding-box)
+        rendered-arms (interface/render-component
+                       (c/set-render-hint context
+                                          :svg-export? true
+                                          :target-width arms-width))
+        {:keys [width height]} (get rendered-arms 1)
         label (if reference-deleted?
                 (str arms-name " " (tr :string.collection/deleted-arms-suffix))
                 arms-name)]
@@ -105,7 +107,7 @@
      [:title label]
      [arms-highlight path x y width height]
      [:g {:transform (str "translate(" (- x (/ width 2)) "," (- y (/ height 2)) ")")}
-      [interface/render-component context]
+      rendered-arms
       (when inaccessible?
         (padlock/badge width height))
       [:text.arms-title {:x (/ width 2)
@@ -172,6 +174,7 @@
                                   margin))
                           (/ arms-height 2))
                        (conj form-db-path :data :elements idx)
+                       :arms-width arms-width
                        :font font
                        :font-size (* 12 font-scale)]])))
             (range num-elements))
@@ -198,19 +201,11 @@
 (defn- render-arms-preview [form-db-path]
   (when-let [selected-element-index (selected-element-index form-db-path)]
     (let [{:keys [context
-                  entity-path]} (arms-context form-db-path (conj form-db-path :data :elements selected-element-index))
-          bounding-box (interface/get-bounding-box context)]
+                  entity-path]} (arms-context form-db-path (conj form-db-path :data :elements selected-element-index))]
       [:<>
        (when entity-path
          [attribution/for-entity {:path entity-path}])
-       [:svg {:id "svg"
-              :style {:width "100%"}
-              :viewBox (-> bounding-box
-                           (bb/scale 5)
-                           (bb/->viewbox :margin 10))
-              :preserveAspectRatio "xMidYMin meet"}
-        [:g {:transform "scale(5,5)"}
-         [interface/render-component context]]]])))
+       [interface/render-component context]])))
 
 (defn- attribution [form-db-path]
   [attribution/attribution {:path form-db-path}])

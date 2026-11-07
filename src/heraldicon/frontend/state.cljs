@@ -10,7 +10,7 @@
     {}))
 
 (def ^:private db-defaults
-  {:ui {:empty-coat-of-arms template/coat-of-arms
+  {:ui {:empty-achievement template/achievement
         :charge-original {:render-options (assoc template/render-options
                                                  :escutcheon-shadow? true
                                                  :escutcheon :rectangle)
