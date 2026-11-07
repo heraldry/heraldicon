@@ -13,12 +13,14 @@
 
 (macros/reg-event-fx ::override-part-reference
   (fn [{:keys [db]} [_ identifier path]]
-    (let [{:keys [index]} (get-in db path)
-          referenced-part (get-in db (-> path
-                                         drop-last
-                                         vec
-                                         (conj index)))]
-      {:db (assoc-in db path referenced-part)
+    (let [{:keys [type index]} (get-in db path)
+          referenced-part (when (= type :heraldry.subfield.type/reference)
+                            (get-in db (-> path
+                                           drop-last
+                                           vec
+                                           (conj index))))]
+      {:db (cond-> db
+             referenced-part (assoc-in path referenced-part))
        :dispatch [::tree/select-node identifier path true]})))
 
 (macros/reg-event-db ::reset-part-reference
