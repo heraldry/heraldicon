@@ -1,5 +1,6 @@
 (ns heraldicon.frontend.keys
   (:require
+   [clojure.string :as str]
    [heraldicon.frontend.entity.form :as form]
    [heraldicon.frontend.history.core :as history]
    [heraldicon.frontend.js-event :as js-event]
@@ -19,8 +20,12 @@
   (let [shift? (.-shiftKey event)
         ctrl? (.-ctrlKey event)
         meta? (.-metaKey event)
-        code (.-code event)
-        z-pressed? (= code "KeyZ")
+        key (.-key event)
+        ;; the key's label, so Z works on QWERTZ, where it sits at KeyY;
+        ;; the physical position only for layouts without Latin letters
+        z-pressed? (if (some->> key (re-matches #"[a-zA-Z]"))
+                     (= (str/lower-case key) "z")
+                     (= (.-code event) "KeyZ"))
         current-route (router/current-route)
         undo-path (condp (flip isa?) current-route
                     :route.arms/details (form/data-path library.arms.shared/entity-type)
