@@ -157,7 +157,10 @@
                     (* path-length)
                     (+ offset-t))
         charge-space (min (* distance 2) step-t)]
-    {:slot-positions (->> slots
+    ;; outside a field, e.g. among the ornaments, or with the parent shrunk away,
+    ;; there's no orle to place the charges on
+    {:slot-positions (->> (when (seq bordure-shape)
+                            slots)
                           (map-indexed (fn [slot-index charge-index]
                                          (let [slot-t (-> slot-index
                                                           (* step-t)

@@ -442,13 +442,15 @@
 (defmulti parent-field-shape effective-component-type)
 
 (defmethod parent-field-shape :default [context]
-  (let [parent-context (parent context)
-        context-for-adapt-check (if (isa? (effective-component-type context) :heraldry/subfield)
-                                  parent-context
-                                  context)]
-    (if (get-sanitized-data (c/++ context-for-adapt-check :adapt-to-ordinaries?))
-      (get-exact-impacted-shape parent-context)
-      (get-exact-shape parent-context))))
+  ;; top-level components other than the coat of arms, e.g. the ornaments, have no
+  ;; parent; asking a nil context for its shape would recurse until the stack overflows
+  (when-let [parent-context (parent context)]
+    (let [context-for-adapt-check (if (isa? (effective-component-type context) :heraldry/subfield)
+                                    parent-context
+                                    context)]
+      (if (get-sanitized-data (c/++ context-for-adapt-check :adapt-to-ordinaries?))
+        (get-exact-impacted-shape parent-context)
+        (get-exact-shape parent-context)))))
 
 (defattribute get-parent-field-shape [context]
   (parent-field-shape context))

@@ -60,6 +60,9 @@
          (map interface/get-bounding-box)
          (reduce bb/combine nil))))
 
+(defmethod interface/render-shape :heraldry/helms [_context]
+  nil)
+
 (defmethod interface/render-ir :heraldry/helms [context]
   (shield-separator/elements-ir (c/++ context :elements)))
 
