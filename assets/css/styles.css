@@ -1148,12 +1148,25 @@ span.tutorial-highlight {
   display: inline-block;
 }
 
+/* Keep a submenu link beside its label: the link's summary text grows with
+   the settings, and if the option wrapped under the label, an open submenu
+   would jump along with it. */
+.ui-setting:has(> .option .ui-submenu-setting) {
+  display: flex;
+  align-items: flex-start;
+}
+
+.ui-setting:has(> .option .ui-submenu-setting) > label {
+  flex: none;
+}
+
 .ui-submenu {
   position: absolute;
+  top: 0;
+  left: -7em;
   width: 25em;
   min-height: 3em;
   z-index: 2;
-  transform: translate(-7em, 0);
 }
 
 .ui-submenu h4 {

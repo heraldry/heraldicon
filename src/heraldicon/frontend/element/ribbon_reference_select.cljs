@@ -75,7 +75,6 @@
           [tr ribbon-title]
           [choice-preview context]]
          {:style {:position "fixed"
-                  :transform "none"
                   :left "45vw"
                   :width "53vw"
                   :top "10vh"

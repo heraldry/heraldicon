@@ -365,7 +365,8 @@
          [:div
           [tr value]]
          {:style {:position "fixed"
-                  :transform "none"}}
+                  :top "auto"
+                  :left "auto"}}
          [:div {:style {:width "25em"
                         :height "25em"
                         :overflow-y "auto"}}

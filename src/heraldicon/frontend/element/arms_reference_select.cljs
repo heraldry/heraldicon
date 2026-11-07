@@ -29,7 +29,6 @@
       [submenu/submenu context :string.option/select-arms
        [tr arms-title]
        {:style {:position "fixed"
-                :transform "none"
                 :left "45vw"
                 :width "53vw"
                 :top "10vh"
