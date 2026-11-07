@@ -44,7 +44,10 @@
     (when content
       [:<>
        [:div.modal-background {:on-click #(clear)}]
-       [:div.modal.dialog {:class [(dark-mode/class) class]}
+       ;; like the editors, dialogs such as the registration forms re-render while open,
+       ;; which breaks once browser page translation has swapped their text nodes
+       [:div.modal.dialog {:class [(dark-mode/class) class]
+                           :translate "no"}
         [:div.modal-header (if (vector? title)
                              title
                              [tr title])]
