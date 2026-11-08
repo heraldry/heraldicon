@@ -1,15 +1,10 @@
 (ns heraldicon.frontend.library.charge.details
   (:require
    [cljs.core.async :refer [go]]
-   [cljs.core.async.interop :refer-macros [<p!]]
-   [cljs.reader :as reader]
-   [clojure.set :as set]
-   [clojure.string :as str]
    [clojure.walk :as walk]
-   [com.wsscode.async.async-cljs :refer [<? go-catch]]
+   [com.wsscode.async.async-cljs :refer [<?]]
    [heraldicon.context :as c]
    [heraldicon.frontend.attribution :as attribution]
-   [heraldicon.frontend.canvas :as canvas]
    [heraldicon.frontend.component.dependents :as dependents]
    [heraldicon.frontend.component.form :as form]
    [heraldicon.frontend.component.tree :as tree]
@@ -23,6 +18,7 @@
    [heraldicon.frontend.language :refer [tr]]
    [heraldicon.frontend.layout :as layout]
    [heraldicon.frontend.library.charge.list :as library.charge.list]
+   [heraldicon.frontend.library.charge.processing :as processing]
    [heraldicon.frontend.library.charge.shared :refer [entity-type]]
    [heraldicon.frontend.macros :as macros]
    [heraldicon.frontend.message :as message]
@@ -30,14 +26,10 @@
    [heraldicon.frontend.repository.charge-types :as repository.charge-types]
    [heraldicon.frontend.title :as title]
    [heraldicon.frontend.user.session :as session]
-   [heraldicon.heraldry.charge.other.colour :as other.colour]
    [heraldicon.heraldry.template :as template]
    [heraldicon.interface :as interface]
    [heraldicon.math.bounding-box :as bb]
-   [heraldicon.math.vector :as v]
-   [heraldicon.svg.core :as svg]
    [heraldicon.util.colour :as colour]
-   [hickory.core :as hickory]
    [re-frame.core :as rf]
    [taoensso.timbre :as log]))
 
@@ -47,114 +39,6 @@
 (def ^:private original-preview-db-path
   [:ui :charge-original])
 
-(defn- find-colours [data]
-  (->> data
-       (tree-seq #(or (map? %)
-                      (vector? %)
-                      (seq? %)) seq)
-       (filter #(and (vector? %)
-                     (-> % count (= 2))
-                     (#{:fill :stroke :stop-color} (first %))))
-       (map second)
-       (filter #(and (string? %)
-                     (not= % "none")
-                     (-> % (str/starts-with? "url") not)))
-       (map str/lower-case)
-       (map colour/normalize)
-       (map str/lower-case)
-       (filter #(re-matches #"^#[a-f0-9]{6}$" %))
-       set))
-
-(defn- parse-number-with-unit [s]
-  (when s
-    (let [[_ num unit] (re-matches #"(?i)^ *([0-9e.]*) *([a-z%]*)$" s)
-          value (if (-> num count (= 0))
-                  0
-                  (js/parseFloat num))
-          factor (case (str/lower-case unit)
-                   "px" 1
-                   "in" 96
-                   "cm" 37.795
-                   "mm" 3.7795
-                   "pt" 1.3333
-                   "pc" 16
-                   "%" 1
-                   1)]
-      (* value factor))))
-
-(defn- parse-width-height-from-viewbox [s]
-  (when s
-    (let [[_ x0 y0 x1 y1] (re-matches #"(?i)^ *(-?[0-9e.]*) *(-?[0-9e.]*) *(-?[0-9e.]*) *(-?[0-9e.]*)$" s)
-          x0 (if (-> x0 count (= 0))
-               0
-               (js/parseFloat x0))
-          y0 (if (-> y0 count (= 0))
-               0
-               (js/parseFloat y0))
-          x1 (if (-> x1 count (= 0))
-               0
-               (js/parseFloat x1))
-          y1 (if (-> y1 count (= 0))
-               0
-               (js/parseFloat y1))]
-      (if (and x0 y0 y0 y1)
-        [x0 y0 x1 y1]
-        [nil nil nil nil]))))
-
-(defn- update-colours-map [charge-data]
-  (let [existing-colours (:colours charge-data)
-        colours (into {}
-                      (map (fn [c]
-                             [c :keep]))
-                      (find-colours (-> charge-data :edn-data :data)))]
-    (assoc charge-data
-           :colours
-           (merge colours
-                  (select-keys existing-colours
-                               (set/intersection
-                                (-> colours
-                                    keys
-                                    set)
-                                (-> existing-colours
-                                    keys
-                                    set)))))))
-
-(defn- remove-invisible-colours [svg-data placeholder-colours]
-  (if (empty? placeholder-colours)
-    svg-data
-    (-> svg-data
-        (other.colour/remove-layer-separator placeholder-colours)
-        (other.colour/remove-shading placeholder-colours))))
-
-(defn- determine-charge-boundaries [svg-data colours]
-  (go-catch
-   (let [width (parse-number-with-unit (get-in svg-data [1 :width]))
-         height (parse-number-with-unit (get-in svg-data [1 :height]))
-         svg-data (remove-invisible-colours svg-data colours)
-         [shift-x shift-y
-          width height
-          from-viewbox?] (let [[viewbox-x viewbox-y
-                                viewbox-width viewbox-height] (parse-width-height-from-viewbox
-                                                               (or (get-in svg-data [1 :viewbox])
-                                                                   (get-in svg-data [1 :viewBox])))]
-                           (if (and viewbox-width viewbox-height)
-                             [viewbox-x viewbox-y viewbox-width viewbox-height true]
-                             [0 0 width height false]))
-         edn-data (assoc svg-data
-                         0 :g
-                         1 nil)
-         naive-bounding-box (bb/from-vector-and-size
-                             (v/Vector. shift-x shift-y)
-                             width height)
-         {:keys [bounding-box
-                 shapes]} (<? (canvas/svg-shapes-and-bounding-box edn-data naive-bounding-box))]
-     {:bounding-box (if (or (not from-viewbox?)
-                            (< (bb/width bounding-box) width)
-                            (< (bb/height bounding-box) height))
-                      bounding-box
-                      naive-bounding-box)
-      :shapes shapes})))
-
 (macros/reg-event-fx ::set-svg-data
   (fn [{:keys [db]} [_ db-path prepared-edn-data raw-svg-data bounding-box shapes]]
     (let [width (bb/width bounding-box)
@@ -162,7 +46,7 @@
           existing-colours (get-in db (conj db-path :colours))]
       (modal/stop-loading)
       {:db (update-in db db-path merge
-                      (update-colours-map
+                      (processing/update-colours-map
                        {:colours existing-colours
                         :edn-data {:data prepared-edn-data
                                    :width width
@@ -171,89 +55,42 @@
                         :svg-data raw-svg-data}))
        :dispatch [::clear-selected-colours]})))
 
-(def ^:private import-svgo
-  ;; svgo's browser build is an ES module outside the bundle, the browser imports it only once;
-  ;; Closure can't compile a dynamic import(), so the function is created at runtime
-  (js/Function. "return import(\"/js/svgo.browser.js\")"))
-
-(defn- svgo-optimize [data]
-  (-> (import-svgo)
-      (.then (fn [^js svgo]
-               (.optimize svgo
-                          data
-                          (clj->js
-                           {:plugins [{:name "preset-default"
-                                       :params {:overrides {:removeUnknownsAndDefaults false
-                                                            :removeHiddenElems false
-                                                            :convertPathData false
-                                                            :mergePaths false}}}
-                                      "removeScripts"]}))))))
-
-(defn- process-svg [raw-svg-data colours]
-  (go-catch
-   (let [parsed-svg-data (-> raw-svg-data
-                             (svg/optimize (fn [data]
-                                             (go-catch
-                                              (<p! (svgo-optimize data)))))
-                             <?
-                             hickory/parse-fragment
-                             first
-                             hickory/as-hiccup
-                             svg/fix-string-style-values
-                             svg/process-style-blocks
-                             svg/strip-unnecessary-parts
-                             svg/fix-attribute-and-tag-names
-                             svg/remove-namespaced-elements
-                             ;; the boundaries should match what the charge looks like once saved
-                             svg/sanitize-charge-data)
-         {:keys [bounding-box
-                 shapes]} (<? (determine-charge-boundaries parsed-svg-data colours))
-         {shift-x :x
-          shift-y :y} (bb/top-left bounding-box)]
-     {:data (-> parsed-svg-data
-                (assoc 0 :g
-                       1 nil)
-                svg/fix-stroke-and-fill
-                (assoc-in [1 :transform]
-                          (str "translate(" (- shift-x) "," (- shift-y) ")"))
-                svg/add-ids)
-      :bounding-box bounding-box
-      :shapes shapes})))
-
 (rf/reg-fx ::process-svg-file
-  (fn [[db-path raw-svg-data colours]]
+  (fn [[db-path raw-svg-data colours current-data]]
     (go
       (try
-        (let [{:keys [data bounding-box shapes]} (<? (process-svg raw-svg-data colours))]
+        (let [{:keys [data bounding-box shapes]} (<? (processing/process-svg raw-svg-data colours
+                                                                             :current-data current-data))]
           (rf/dispatch [::set-svg-data db-path data raw-svg-data bounding-box shapes]))
         (catch :default e
           (modal/stop-loading)
           (log/error e "load svg file error"))))))
 
-(defn ^:export reprocess-charge-svg
-  "Processes a charge's stored SVG like an upload, for the backend's charge
-  migrations, which call it in headless Chrome. Resolves to the :edn-data and
-  :colours that saving the charge would store, as an EDN string."
-  [raw-svg-data colours-edn]
-  (js/Promise.
-   (fn [resolve reject]
-     (go
-       (try
-         (let [colours (reader/read-string colours-edn)
-               {:keys [data bounding-box shapes]} (<? (process-svg raw-svg-data colours))]
-           (resolve (pr-str (update-colours-map
-                             {:colours colours
-                              :edn-data {:data (svg/strip-ids data)
-                                         :width (bb/width bounding-box)
-                                         :height (bb/height bounding-box)
-                                         :shapes shapes}}))))
-         (catch :default e
-           (reject e)))))))
-
 (rf/reg-event-fx ::reprocess-svg-file
   (fn [{:keys [db]} [_ db-path]]
     (modal/start-loading)
-    {::process-svg-file [db-path (get-in db (conj db-path :svg-data)) (get-in db (conj db-path :colours))]}))
+    {::process-svg-file [db-path
+                         (get-in db (conj db-path :svg-data))
+                         (get-in db (conj db-path :colours))
+                         (get-in db (conj db-path :edn-data :data))]}))
+
+(rf/reg-fx ::measure-charge-data
+  (fn [[db-path raw-svg-data colours current-data]]
+    (go
+      (try
+        (let [{:keys [data bounding-box shapes]} (<? (processing/measure-charge-data raw-svg-data colours current-data))]
+          (rf/dispatch [::set-svg-data db-path data raw-svg-data bounding-box shapes]))
+        (catch :default e
+          (modal/stop-loading)
+          (log/error e "measure charge error"))))))
+
+(rf/reg-event-fx ::measure-charge-data
+  (fn [{:keys [db]} [_ db-path]]
+    (modal/start-loading)
+    {::measure-charge-data [db-path
+                            (get-in db (conj db-path :svg-data))
+                            (get-in db (conj db-path :colours))
+                            (get-in db (conj db-path :edn-data :data))]}))
 
 (macros/reg-event-fx ::load-svg-file
   (fn [{:keys [db]} [_ db-path data]]
@@ -304,7 +141,7 @@
           new-colour (generate-new-colour colours)]
       (-> db
           (update-in (conj form-db-path :data :edn-data :data) (partial colourize-element element-id new-colour))
-          (update-in (conj form-db-path :data) update-colours-map)))))
+          (update-in (conj form-db-path :data) processing/update-colours-map)))))
 
 (defn- svg-fill-clicked [form-db-path element event]
   (doto event

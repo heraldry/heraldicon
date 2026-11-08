@@ -4,10 +4,12 @@
    [com.wsscode.async.async-cljs :refer [<? go-catch]]
    [heraldicon.frontend.api :as api]
    [heraldicon.frontend.http :as http]
+   [heraldicon.frontend.library.charge.processing :as processing]
    [heraldicon.frontend.repository.core :as repository]
    [heraldicon.frontend.repository.entity :as entity]
    [heraldicon.frontend.repository.query :as query]
    [heraldicon.frontend.user.session :as session]
+   [heraldicon.math.bounding-box :as bb]
    [heraldicon.svg.core :as svg]
    [heraldicon.util.core :as util]
    [re-frame.core :as rf]
@@ -60,10 +62,27 @@
 (defmulti ^:private prepare-entity-data-for-saving :type)
 
 (defmethod prepare-entity-data-for-saving :heraldicon.entity.type/charge [entity]
-  (update-in entity [:data :edn-data] svg/strip-ids))
+  (go-catch
+   (let [{:keys [svg-data edn-data colours]} (:data entity)
+         ;; colours can have changed whether they're drawn since the last measurement
+         entity (if (and svg-data
+                         (:data edn-data))
+                  (try
+                    (let [{:keys [data bounding-box shapes]} (<? (processing/measure-charge-data
+                                                                  svg-data colours (:data edn-data)))]
+                      (update-in entity [:data :edn-data] assoc
+                                 :data data
+                                 :width (bb/width bounding-box)
+                                 :height (bb/height bounding-box)
+                                 :shapes shapes))
+                    (catch :default e
+                      (log/error e "measure charge error" {:id (:id entity)})
+                      entity))
+                  entity)]
+     (update-in entity [:data :edn-data] svg/strip-ids))))
 
 (defmethod prepare-entity-data-for-saving :default [entity]
-  entity)
+  (go entity))
 
 (defn- prepare-for-editing [entity]
   (go
@@ -102,13 +121,13 @@
 
 (rf/reg-event-fx ::save
   (fn [{:keys [db]} [_ entity {:keys [on-start on-complete on-success on-error]}]]
-    (let [session (session/data-from-db db)
-          entity (prepare-entity-data-for-saving entity)]
+    (let [session (session/data-from-db db)]
       (go
         (when on-start
           (on-start))
         (try
-          (let [new-entity (<? (api/call
+          (let [entity (<? (prepare-entity-data-for-saving entity))
+                new-entity (<? (api/call
                                 (save-entity-api-function (:type entity))
                                 entity session))
                 form-data (util/deep-merge-with
