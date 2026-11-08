@@ -107,6 +107,19 @@
       svg/strip-unnecessary-parts
       svg/fix-attribute-and-tag-names))
 
+(deftest style-blocks
+  (testing "class rules apply to elements with several classes, also from a style block without a type"
+    (is (= (upload [:svg {}
+                    [:style {} ".B{fill:#917a3b}.C{stroke:#231f20}.F{fill:#75632d}"]
+                    [:path {:class "B C" :d "M0 0"}]
+                    [:g {:class " F "} [:path {:d "M1 1"}]]
+                    [:path {:class "F" :fill "#ffffff" :d "M2 2"}]])
+           [:svg {}
+            nil
+            [:path {:fill "#917a3b" :stroke "#231f20" :d "M0 0"}]
+            [:g {:fill "#75632d"} [:path {:d "M1 1"}]]
+            [:path {:fill "#ffffff" :d "M2 2"}]]))))
+
 (deftest referenced-ids
   (testing "uploads keep the ids that something refers to, and only those"
     (is (= (upload [:svg {}

@@ -227,18 +227,20 @@
                                         (-> % count (> 2))
                                         (-> % first (= :style))
                                         (-> % second map?)
-                                        (-> % second :type (= "text/css")))))
+                                        ;; CSS is the default
+                                        (-> % second :type (or "text/css") str/lower-case (= "text/css")))))
         css-data (->> style-blocks
                       (map (fn [style]
                              (nth style 2)))
                       (apply str))]
     (parse-css-rules css-data)))
 
-(defn- css-rule-applicable? [selectors tag css-class css-id]
+(defn- css-rule-applicable? [selectors tag css-classes css-id]
   (some (fn [selector]
           ;; limit to .class, #id, tag; more complex selectors are
           ;; difficult and likely not needed
-          (or (= selector (str "." css-class))
+          (or (and (str/starts-with? selector ".")
+                   (contains? css-classes (subs selector 1)))
               (= selector (str "#" css-id))
               (= selector tag)))
         selectors))
@@ -246,11 +248,14 @@
 (defn- apply-css-rule [data [selectors declarations]]
   (let [tag (-> data first name)
         css-class (-> data second :class)
+        css-classes (if (string? css-class)
+                      (set (remove str/blank? (str/split css-class #"\s+")))
+                      #{})
         css-id (-> data second :id)]
     (cond-> data
       (css-rule-applicable?
-       selectors tag css-class css-id) (update 1 (fn [attributes]
-                                                   (merge declarations attributes))))))
+       selectors tag css-classes css-id) (update 1 (fn [attributes]
+                                                     (merge declarations attributes))))))
 
 (defn- apply-style-attributes [data]
   (let [style (-> data second :style)]
