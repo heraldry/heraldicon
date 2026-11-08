@@ -58,6 +58,18 @@
            :gradientunits :gradientUnits
            :xlink:href :href
            :gradienttransform :gradientTransform
+           :spreadmethod :spreadMethod
+           :patterncontentunits :patternContentUnits
+           :viewbox :viewBox
+           :markerwidth :markerWidth
+           :markerheight :markerHeight
+           :markerunits :markerUnits
+           :refx :refX
+           :refy :refY
+           :textpath :textPath
+           :startoffset :startOffset
+           :textlength :textLength
+           :lengthadjust :lengthAdjust
            :lineargradient :linearGradient
            :radialgradient :radialGradient
            :preserveaspectratio :preserveAspectRatio
@@ -322,20 +334,18 @@
     "path" "rect" "circle" "ellipse" "line" "polyline" "polygon"
     "text" "tspan" "textpath"
     "lineargradient" "radialgradient" "stop" "pattern" "clippath" "marker"
-    "filter" "image"})
+    "image"})
 
 (defn- allowed-element? [tag]
-  (let [element (local-name tag)]
-    (or (contains? allowed-elements element)
-        ;; filter primitives: feGaussianBlur, feOffset, ...
-        (str/starts-with? element "fe"))))
+  (contains? allowed-elements (local-name tag)))
 
 (defn- allowed-attribute? [[k v]]
   (let [attribute (local-name k)]
     (cond
       (str/starts-with? attribute "on") false
-      ;; masks work by luminance, which replacing the charge's colours would change
-      (= attribute "mask") false
+      ;; masks work by luminance and filters on the drawn colours, both of which
+      ;; replacing the charge's colours would change
+      (#{"mask" "filter"} attribute) false
       ;; only references into the charge itself, nothing to fetch from elsewhere
       (and (string? v)
            (str/includes? (str/lower-case v) "url(")) (every? #(re-find url-reference-re %)

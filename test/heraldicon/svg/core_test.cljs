@@ -72,6 +72,16 @@
             nil
             [:path {:d "M0 0" :style {}}]])))
 
+  (testing "filters are removed"
+    (is (= (svg/sanitize-charge-data [:g {}
+                                      [:filter {:id "f"} [:feColorMatrix {:values "-1 0 0 0 1"}]]
+                                      [:g {:filter "url(#f)" :style {:filter "url(#f)"}}
+                                       [:path {:d "M0 0"}]]])
+           [:g {}
+            nil
+            [:g {:style {}}
+             [:path {:d "M0 0"}]]])))
+
   (testing "references stay, as long as they refer into the charge"
     (is (= (svg/sanitize-charge-data [:g {}
                                       [:clipPath {:id "a"} [:path {:d "M0 0"}]]
@@ -102,22 +112,24 @@
     (is (= (upload [:svg {}
                     [:defs {}
                      [:clippath {:id "a" :class "c"} [:path {:id "p" :d "M0 0"}]]
-                     [:lineargradient {:id "g"}
+                     [:lineargradient {:id "g" :spreadmethod "reflect"}
                       [:stop {:offset "0" :style "stop-color:#ff0000;stop-opacity:0.5"}]]
+                     [:pattern {:id "pt" :viewbox "0 0 2 2" :patterncontentunits "objectBoundingBox"}]
                      [:path {:id "u" :d "M1 1"}]
                      [:radialgradient {:id "unused"}]]
                     [:g {:id "x" :class "c" :style "clip-path:url(#a)"}
-                     [:rect {:style "fill:url(#g)"}]
+                     [:rect {:style "fill:url(#g)" :stroke "url(#pt)"}]
                      [:use {:xlink:href "#u"}]]])
            [:svg {}
             [:defs {}
              [:clipPath {:id "a"} [:path {:d "M0 0"}]]
-             [:linearGradient {:id "g"}
+             [:linearGradient {:id "g" :spreadMethod "reflect"}
               [:stop {:offset "0" :stop-color "#ff0000" :stop-opacity "0.5"}]]
+             [:pattern {:id "pt" :viewBox "0 0 2 2" :patternContentUnits "objectBoundingBox"}]
              [:path {:id "u" :d "M1 1"}]
              [:radialGradient {}]]
             [:g {:clip-path "url(#a)"}
-             [:rect {:fill "url(#g)"}]
+             [:rect {:fill "url(#g)" :stroke "url(#pt)"}]
              [:use {:href "#u"}]]])))
 
   (testing "the colour editor's ids don't replace them, and saving removes only its own"
