@@ -108,24 +108,28 @@
                             anchor-align
                             (or (:alignment orientation) :middle))
         r (/ width 2)
+        anchor-r (case anchor-align
+                   :middle 0
+                   r)
+        orientation-r (case orientation-align
+                        :middle 0
+                        r)
         alignments (set [anchor-align orientation-align])
         outer-tangent? (or (set/subset? alignments #{:middle :left})
                            (set/subset? alignments #{:middle :right}))
-        [real-anchor real-orientation] (if outer-tangent?
-                                         (v/outer-tangent-between-circles target-anchor (case anchor-align
-                                                                                          :middle 0
-                                                                                          r)
-                                                                          target-orientation (case orientation-align
-                                                                                               :middle 0
-                                                                                               r)
-                                                                          (or (:left alignments)
-                                                                              (:right alignments)))
-                                         (v/inner-tangent-between-circles target-anchor (case anchor-align
-                                                                                          :middle 0
-                                                                                          r)
-                                                                          target-orientation (case orientation-align
-                                                                                               :middle 0
-                                                                                               r)
-                                                                          orientation-align))]
+        distance (v/abs (v/sub target-orientation target-anchor))
+        [real-anchor real-orientation] (cond
+                                         ;; no tangent exists if one circle contains the other, e.g. for a
+                                         ;; wide pile aligned to its edge on a flag, so ignore the alignment
+                                         (<= distance (if outer-tangent?
+                                                        (Math/abs (- anchor-r orientation-r))
+                                                        (+ anchor-r orientation-r))) [target-anchor target-orientation]
+                                         outer-tangent? (v/outer-tangent-between-circles target-anchor anchor-r
+                                                                                         target-orientation orientation-r
+                                                                                         (or (:left alignments)
+                                                                                             (:right alignments)))
+                                         :else (v/inner-tangent-between-circles target-anchor anchor-r
+                                                                                target-orientation orientation-r
+                                                                                orientation-align))]
     {:real-anchor real-anchor
      :real-orientation real-orientation}))
