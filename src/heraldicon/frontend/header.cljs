@@ -115,9 +115,12 @@
       [dark-mode/selector]]
      [:div {:style {:flex "0.3 1 0"}}]
      [:ul.nav-menu.nav-menu-right
+      ;; the keys make React swap whole items on login/logout instead of only the links'
+      ;; text nodes, which browser page translation may have replaced already
       (if logged-in?
         [:li.nav-menu-item.nav-menu-has-children.nav-menu-allow-hover
-         {:data-tour "user-menu"
+         {:key "user-menu"
+          :data-tour "user-menu"
           :on-mouse-leave #(rf/dispatch [::clear-menu-open? user-menu-open?-path])}
          [:<>
           [:a.nav-menu-link {:style {:min-width "6em"}
@@ -139,11 +142,12 @@
                                                (rf/dispatch [::session/logout])))}
              [tr :string.menu/logout]]]]]]
         [:<>
-         [:li.nav-menu-item {:data-tour "login-register"}
+         [:li.nav-menu-item {:key "login"
+                             :data-tour "login-register"}
           [:a.nav-menu-link {:href "#"
                              :on-click (js-event/handled #(rf/dispatch [::form.login/show]))}
            [tr :string.menu/login]]]
-         [:li.nav-menu-item
+         [:li.nav-menu-item {:key "register"}
           [:a.nav-menu-link {:href "#"
                              :on-click (js-event/handled #(rf/dispatch [::form.register/show]))}
            [tr :string.menu/register]]]])]]))
