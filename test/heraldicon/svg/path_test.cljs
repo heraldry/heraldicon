@@ -50,3 +50,15 @@
                 :corner-damping-radius 0}]
       (is (= (closed-path/modify-path nil line environment) nil))
       (is (= (closed-path/modify-path "" line environment) "")))))
+
+(defn- path-length [shape]
+  (.-length (paper/Path. shape)))
+
+(deftest round-corners-across-the-start
+  (testing "a corner where the path starts, from a Sentry report; small radii threw"
+    (doseq [[escutcheon-type distance] [[:community-orcish2 1]
+                                        [:community-pennant 1]
+                                        [:community-owlfolk 3]]
+            radius [0.2 0.5 1 4]]
+      (let [shape (path/shrink-shape (escutcheon-shape escutcheon-type) distance :round)]
+        (is (< 0.9 (/ (path-length (path/round-corners shape radius 0)) (path-length shape)) 1.01))))))

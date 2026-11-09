@@ -273,11 +273,7 @@
         (-> raw-corners
             drop-last
             vec)
-        (->> raw-corners
-             drop-last
-             (drop 1)
-             (concat [(last raw-corners)])
-             vec))
+        (subvec raw-corners 1))
       raw-corners)))
 
 (defn- add-max-radius-to-corners [corners num-points]
@@ -314,11 +310,20 @@
                                            :start-offset 0
                                            :precision precision)
                   sample-total (count path-points)
-                  corners (add-max-radius-to-corners (find-corners path-points precision 3)
-                                                     (count path-points))
                   diff-index (-> corner-radius
                                  (/ precision)
-                                 Math/floor)]
+                                 Math/floor)
+                  ;; the loop walks the corners in path order, except that a corner whose
+                  ;; rounding wraps past the end of the path must come first, because the
+                  ;; path then starts after it
+                  corners (let [corners (add-max-radius-to-corners (find-corners path-points precision 3)
+                                                                   sample-total)
+                                {:keys [index max-radius-right]} (peek corners)]
+                            (if (and index
+                                     (>= (+ index (min diff-index max-radius-right))
+                                         sample-total))
+                              (into [(peek corners)] (pop corners))
+                              corners))]
               (-> (loop [[corner & rest] corners
                          new-path-points []
                          last-index 0
@@ -367,11 +372,6 @@
                                                 (concat rounded-corner-points)
                                                 vec)]
                         (recur rest new-path-points new-last-index new-final-index))
-                      ;; TODO: there's a special case here if the last corner reaches
-                      ;; into the beginning of the path, then this algorithm doesn't
-                      ;; behave well and the last step pretty much doubles it, because
-                      ;; of this "rest" being added, and portion at the start of the
-                      ;; path not being removed
                       (cond-> new-path-points
                         (< last-index final-index) (concat (subvec path-points last-index final-index)))))
                   (catmullrom-path (closed? path)))))
