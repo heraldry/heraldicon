@@ -39,7 +39,7 @@
                       (line/options (c/++ context :line)
                                     :corner-damping? true))
         opposite-line-options (bordure/override-offset-default
-                               line-type
+                               opposite-line-type
                                (line/options (c/++ context :opposite-line)
                                              :fimbriation? false
                                              :corner-damping? true))
