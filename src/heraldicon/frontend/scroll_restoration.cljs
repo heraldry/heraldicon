@@ -21,7 +21,8 @@
   120)
 
 (defn- current-url []
-  (str js/window.location.pathname js/window.location.search))
+  [(str js/window.location.pathname js/window.location.search)
+   (subs js/window.location.hash 1)])
 
 (defn- save-position []
   ;; scroll events while a page is still rendering would overwrite the position to restore
@@ -40,10 +41,19 @@
 
 (defn after-navigation []
   (when-not (config/get :backend?)
-    (let [url (current-url)
-          same-url? (= url @last-url)]
+    (let [[page fragment :as url] (current-url)
+          same-url? (= url @last-url)
+          fragment-element (when (and (= page (first @last-url))
+                                      (seq fragment))
+                             (js/document.getElementById fragment))]
       (reset! last-url url)
       (cond
+        ;; A fragment of the page already shown also arrives as a popstate. After a click
+        ;; on its link the browser has scrolled there, after back or forward it hasn't.
+        (and @history-navigation?
+             fragment-element) (do
+                                 (reset! history-navigation? false)
+                                 (.scrollIntoView fragment-element))
         @history-navigation? (let [token #js {}
                                    y (get @positions url 0)]
                                (reset! history-navigation? false)

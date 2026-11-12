@@ -191,9 +191,16 @@
   (reset! current-state match)
   (scroll-restoration/after-navigation))
 
+(defn- fragment-on-current-page? [^goog.Uri uri]
+  (and (.hasFragment uri)
+       (= (.getPath uri) js/window.location.pathname)
+       (= (.getQuery uri) (subs js/window.location.search 1))))
+
 (defn start []
   (reife/start! router on-navigate {:use-fragment false
-                                    ;; when it returns false, the browser loads the link's page
+                                    ;; when it returns false, the browser follows the link itself:
+                                    ;; it loads the link's page, or scrolls to a fragment on this page
                                     :ignore-anchor-click? (fn [router event element uri]
                                                             (and (not (version/full-load-on-navigation?))
+                                                                 (not (fragment-on-current-page? uri))
                                                                  (rfh/ignore-anchor-click? router event element uri)))}))
