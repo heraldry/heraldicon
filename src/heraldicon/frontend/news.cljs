@@ -27,8 +27,13 @@
           [:li [:b "Everything"] ", the full achievement with helms, crests, supporters, mottos, etc."]]
          [:p "When helms or ornaments are shown, a " [:b "Shield angle"] " option lets you tilt the shields of all arms in the collection."]
          [:p "Both settings apply to every arms in the collection, in the editor and in the exports. Existing collections still show only the shields, until you change it."]]
-        [:div
-         (release-image "/img/2026-11-07-release-update-collection.png" :width "520px")]]
+        [:figure {:style {:margin "0 0 1em"}}
+         (release-image "/img/2026-11-07-release-update-collection.png" :width "520px")
+         [:figcaption {:style {:font-size "0.85em"}}
+          "Screenshot of "
+          [:a {:href "/collections/TLUQno/11"} "Spanish Kingdoms & Provinces"]
+          " by "
+          [:a {:href "/users/ngch"} "ngch"]]]]
 
        [:div.release-row
         [:div.info]
