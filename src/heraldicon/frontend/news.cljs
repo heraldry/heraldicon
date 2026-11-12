@@ -800,7 +800,9 @@
          (release-image "/img/2021-02-08-release-update.png")]]])}])
 
 (defn- post-heading [id title]
-  [:h3 {:id id}
+  ;; the margin keeps the heading clear of the sticky header
+  [:h3 {:id id
+        :style {:scroll-margin-top "3em"}}
    [:a {:href (str "#" id)
         :style {:color "inherit"
                 :text-decoration "none"}}
