@@ -51,6 +51,14 @@
       (is (= (closed-path/modify-path nil line environment) nil))
       (is (= (closed-path/modify-path "" line environment) "")))))
 
+(deftest modify-path-without-line-pattern
+  (testing "a line without a known type, from a Sentry report, leaves the edge as it is"
+    (let [environment {:points {:fess {:x 50 :y 50}
+                                :top {:x 50 :y 0}}}
+          shape "M10,10h80v80h-80z"]
+      (doseq [line [nil {} {:type :no-such-line :width 10}]]
+        (is (= (closed-path/modify-path shape line environment :outer-shape? true) shape))))))
+
 (defn- path-length [shape]
   (.-length (paper/Path. shape)))
 

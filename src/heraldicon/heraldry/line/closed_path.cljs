@@ -78,8 +78,11 @@
                                  corner-damping-radius
                                  corner-damping-mode]
                           :as line} environment & {:keys [outer-shape?]}]
-     (if (empty? (path/sample-path path :num-points 2))
-       ;; the edge of a bordure or orle shrunk away entirely has nothing to pattern
+     (if (or (not (contains? line/kinds-pattern-map type))
+             (empty? (path/sample-path path :num-points 2)))
+       ;; the edge of a bordure or orle shrunk away entirely has nothing to
+       ;; pattern; neither has a line without a known type, which an orle's
+       ;; shape was seen to render with, likely before the line's options settled
        path
        (let [pattern-data (get line/kinds-pattern-map type)
              guiding-path (cond-> path
