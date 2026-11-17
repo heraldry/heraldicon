@@ -20,11 +20,11 @@
                                    (if (and (<= 0 index)
                                             (< index (count tinctures)))
                                      (get tinctures index)
-                                     :void)))
+                                     :none)))
 
                            ::tincture/tincture-same-id
                            (or (last-tincture tinctures data)
-                               :void)
+                               :none)
 
                            data)
                          data))
@@ -35,9 +35,9 @@
                                           (if (map? data)
                                             (if (::tincture/tincture-field-reference data)
                                               ;; if any of the subfields of the root field reference the field,
-                                              ;; then that must be considered :void for this step, so we don't
+                                              ;; then that must be considered :none for this step, so we don't
                                               ;; get an infinite loop
-                                              :void
+                                              :none
                                               (dissoc data :components))
                                             data))
                                         first-phase)
@@ -51,7 +51,7 @@
                (dissoc :tincture)
                (merge root-field-without-components))
            (if (::tincture/tincture-field-reference data)
-             :void
+             :none
              data))
          data))
      first-phase)))

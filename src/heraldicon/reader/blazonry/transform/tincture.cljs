@@ -5,7 +5,7 @@
    [heraldicon.reader.blazonry.transform.shared :refer [ast->hdn get-child transform-first]]))
 
 (def ^:private tincture-map
-  (into {:tincture/PROPER :void}
+  (into {:tincture/PROPER :none}
         (map (fn [[key _]]
                [(keyword "tincture" (-> key name str/upper-case))
                 key]))
@@ -22,7 +22,7 @@
                 rest
                 (filter map?)
                 first)
-      :else (get tincture-map (ffirst nodes) :void))))
+      :else (get tincture-map (ffirst nodes) :none))))
 
 (defn find-tinctures [ast]
   (->> ast

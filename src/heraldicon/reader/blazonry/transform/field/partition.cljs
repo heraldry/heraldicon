@@ -346,7 +346,7 @@
                         (fn [data]
                           (cond-> data
                             (and (map? data)
-                                 (:tincture data)) (assoc :tincture :void)))
+                                 (:tincture data)) (assoc :tincture :none)))
                         (field/raw-default-fields
                          field-type
                          (-> layout :num-fields-x (or 6))

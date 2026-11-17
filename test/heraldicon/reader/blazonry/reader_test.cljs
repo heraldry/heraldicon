@@ -1,10 +1,22 @@
 (ns heraldicon.reader.blazonry.reader-test
   (:require
+   [cljs.spec.alpha :as s]
    [cljs.test :refer-macros [are deftest]]
    [heraldicon.config :as config]
    [heraldicon.reader.blazonry.parser :as parser]
    [heraldicon.reader.blazonry.reader :as reader]
-   [heraldicon.reader.blazonry.result :as result]))
+   [heraldicon.reader.blazonry.result :as result]
+   [spec.heraldry.specs]))
+
+;; arms can only be saved if their data is valid, so a tincture the reader
+;; can't determine must still be one the spec accepts
+(deftest undetermined-tinctures-are-valid
+  (are [blazon] (s/valid? :heraldry/field (reader/read blazon @parser/default))
+    "azure, a fess proper"
+    "azure, on a fess argent three stars proper"
+    "azure, a fess of the third"
+    "azure, a star proper, a fess of the same"
+    "per pale chief or, base azure"))
 
 (deftest parsing
   (are [blazon form] (= (reader/read blazon @parser/default) form)
@@ -840,7 +852,7 @@
                        :tincture :or}}
               {:type :heraldry.subfield.type/field
                :field {:type :heraldry.field.type/plain
-                       :tincture :void}}
+                       :tincture :none}}
               {:type :heraldry.subfield.type/reference
                :index 1}
               {:type :heraldry.subfield.type/reference
@@ -921,10 +933,10 @@
     {:type :heraldry.field.type/per-pale
      :fields [{:type :heraldry.subfield.type/field
                :field {:type :heraldry.field.type/plain
-                       :tincture :void}}
+                       :tincture :none}}
               {:type :heraldry.subfield.type/field
                :field {:type :heraldry.field.type/plain
-                       :tincture :void}}]
+                       :tincture :none}}]
      ::result/warnings
      ["Fields for partition missing: I., II."
       "Fields not found in partition: base, chief"]}
