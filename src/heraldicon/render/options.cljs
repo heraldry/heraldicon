@@ -13,6 +13,9 @@
   value of its own; it overrides the others only where it has one."
   #{:scope :coat-of-arms-angle})
 
+(def flag-keys
+  (set (keys escutcheon/flag-options)))
+
 (defn build [{:keys [mode texture collection? escutcheon scope]}]
   (let [mode (or mode :colours)
         texture (or texture :none)

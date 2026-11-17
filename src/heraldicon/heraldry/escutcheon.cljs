@@ -1778,13 +1778,28 @@
   (let [{::keys [attribution name]} (get kinds-map escutcheon)]
     (assoc attribution :name name)))
 
+(declare flag-options)
+
+(defn- flag-value
+  "Render options sanitized for another escutcheon carry no flag values, and a
+  flag built from nil has a NaN shape, so fall back to the option's default."
+  [key value]
+  (if (some? value)
+    value
+    (-> flag-options key :default)))
+
 (defn data [escutcheon-type flag-width flag-height swallow-tail tail-point-height tail-tongue]
   (let [escutcheon-data (get kinds-map escutcheon-type)
         {:keys [bounding-box
                 points
                 shape
                 center-fess?]} (if (= escutcheon-type :flag)
-                                 ((:function escutcheon-data) flag-width flag-height swallow-tail tail-point-height tail-tongue)
+                                 ((:function escutcheon-data)
+                                  (flag-value :flag-width flag-width)
+                                  (flag-value :flag-height flag-height)
+                                  (flag-value :flag-swallow-tail swallow-tail)
+                                  (flag-value :flag-tail-point-height tail-point-height)
+                                  (flag-value :flag-tail-tongue tail-tongue))
                                  escutcheon-data)
         bounding-box (or bounding-box (bb/from-paths [shape]))
         points (cond-> points

@@ -92,6 +92,17 @@
     (or (options context)
         (get (get-options (c/-- context)) (-> context :path last)))))
 
+(defn- override-flag-default
+  "The override's default for a flag option, if the override chooses the flag.
+  The arms' own render options have no flag values unless their escutcheon is
+  a flag as well."
+  [key override-render-options-path]
+  (when (and override-render-options-path
+             (render.options/flag-keys key)
+             (= (get-raw-data {:path (conj override-render-options-path :escutcheon)})
+                :flag))
+    (get-sanitized-data {:path (conj override-render-options-path key)})))
+
 (defn render-option [key {:keys [render-options-path
                                  override-render-options-path] :as context}]
   (let [override-value (when override-render-options-path
@@ -105,7 +116,10 @@
     (if (some? override-value)
       override-value
       (if render-options-path
-        (get-sanitized-data (c/<< context :path (conj render-options-path key)))
+        (let [value (get-sanitized-data (c/<< context :path (conj render-options-path key)))]
+          (if (some? value)
+            value
+            (override-flag-default key override-render-options-path)))
         (get (options/sanitize-value-or-data template/render-options (render.options/build nil)) key)))))
 
 (defn- warn-not-implemented

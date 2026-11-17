@@ -1,7 +1,9 @@
 (ns heraldicon.interface-test
   (:require
-   [cljs.test :refer-macros [are deftest is]]
-   [heraldicon.interface :as interface]))
+   [cljs.test :refer-macros [are deftest is testing]]
+   [heraldicon.export.core :as export]
+   [heraldicon.interface :as interface]
+   [heraldicon.render.shared]))
 
 (def ^:private field
   [:arms :coat-of-arms :field])
@@ -43,3 +45,30 @@
            {other-path {:auto-resize? false}}))
     (is (= (:component-data (interface/parent-node-context context))
            {other-path {:auto-resize? false}}))))
+
+(defn- flag-render-options [collection-render-options arms-render-options]
+  (let [context {:render-options-path [:arms :render-options]
+                 :override-render-options-path [:collection :render-options]}
+        read-options (fn []
+                       (export/set-data! [:collection] {:type :heraldicon.entity.collection/data
+                                                        :render-options (assoc collection-render-options
+                                                                               :type :heraldry/render-options)})
+                       (export/set-data! [:arms :render-options] (assoc arms-render-options
+                                                                        :type :heraldry/render-options))
+                       (mapv #(interface/render-option % context) [:escutcheon :flag-width :flag-height]))]
+    (export/with-render-state nil read-options)))
+
+(deftest flag-dimensions-follow-the-escutcheon
+  (testing "a collection's flag on arms without flag dimensions gets the collection's defaults"
+    (is (= (flag-render-options {:escutcheon :flag} {:escutcheon :heater})
+           [:flag 3 2]))
+    (is (= (flag-render-options {:escutcheon :flag :flag-width 5} {:escutcheon :heater})
+           [:flag 5 2])))
+  (testing "a collection's flag leaves the dimensions it doesn't set to arms that are flags"
+    (is (= (flag-render-options {:escutcheon :flag :flag-width 5} {:escutcheon :flag :flag-height 7})
+           [:flag 5 7])))
+  (testing "the arms' own flag keeps its dimensions"
+    (is (= (flag-render-options {:escutcheon :none} {:escutcheon :flag :flag-width 4})
+           [:flag 4 2]))
+    (is (= (flag-render-options {} {:escutcheon :flag :flag-height 1})
+           [:flag 3 1]))))
