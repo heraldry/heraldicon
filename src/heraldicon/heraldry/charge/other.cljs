@@ -21,6 +21,7 @@
    [heraldicon.svg.metadata :as svg.metadata]
    [heraldicon.svg.path :as path]
    [heraldicon.util.cache :as cache]
+   [heraldicon.util.walk :as util.walk]
    [re-frame.core :as rf]))
 
 (defmethod charge.interface/options :heraldry.charge.type/other [context]
@@ -154,6 +155,22 @@
                       #(leave-component-fn context)))
    :style {:cursor "pointer"}})
 
+;; the sanitizer drops event attributes from charge data, so the handlers go on
+;; after it
+(defn- with-fill-handlers [data select-fill-fn]
+  (util.walk/postwalk (fn [element]
+                        (if (and (vector? element)
+                                 (not (map-entry? element))
+                                 (-> element second map?)
+                                 (-> element second :fill))
+                          (let [attributes (second element)]
+                            (-> element
+                                (assoc-in [1 :on-click] (js-event/handled
+                                                         #(select-fill-fn attributes)))
+                                (assoc-in [1 :style :cursor] "pointer")))
+                          element))
+                      data))
+
 (defn render-ir [context {:keys [anchor-point scale-x scale-y angle top-left unadjusted-charge
                                  charge-entity charge-entity-path]}]
   (let [{:keys [self-below-shield?
@@ -161,6 +178,7 @@
                 ui-show-colours
                 preview-original?
                 charge-preview?
+                select-fill-fn
                 svg-export?
                 clip?]
          :as render-hints} (c/render-hints context)
@@ -365,6 +383,7 @@
                       {:clip-path (str "url(#" (:id charge-clip-path) ")")})
                  (cond
                    preview-original? (cond-> (svg/make-unique-ids unadjusted-charge)
+                                       select-fill-fn (with-fill-handlers select-fill-fn)
                                        highlight-colours? (other.colour/replace-colours
                                                            (fn [colour]
                                                              (other.colour/highlight-colour

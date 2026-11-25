@@ -143,13 +143,10 @@
           (update-in (conj form-db-path :data :edn-data :data) (partial colourize-element element-id new-colour))
           (update-in (conj form-db-path :data) processing/update-colours-map)))))
 
-(defn- svg-fill-clicked [form-db-path element event]
-  (doto event
-    .preventDefault
-    .stopPropagation)
+(defn- svg-fill-clicked [{:keys [id fill]}]
   (if @(rf/subscribe [::colourize-mode?])
-    (rf/dispatch [::colourize-element form-db-path (-> element second :id)])
-    (rf/dispatch [::toggle-select-colour (-> element second :fill)])))
+    (rf/dispatch [::colourize-element (entity.form/data-path :heraldicon.entity.type/charge) id])
+    (rf/dispatch [::toggle-select-colour fill])))
 
 (def ^:private colourize-mode-path
   [:ui :charge-edit :colourize-mode?])
@@ -179,26 +176,12 @@
      (when colourize-mode?
        [tr :string.charge.editor/colourize-info])]))
 
-(defn- prepare-for-preview [data form-db-path]
-  (update-in data
-             [:edn-data :data]
-             (fn [charge-data]
-               (walk/postwalk (fn [element]
-                                (if (and (vector? element)
-                                         (-> element second map?)
-                                         (-> element second :fill))
-                                  (-> element
-                                      (assoc-in [1 :on-click] (partial svg-fill-clicked form-db-path element))
-                                      (assoc-in [1 :style :cursor] "pointer"))
-                                  element))
-                              charge-data))))
-
 (rf/reg-sub ::original-charge-data
   (fn [_ _]
     (rf/subscribe [:get (conj (entity.form/data-path :heraldicon.entity.type/charge) :data)]))
 
   (fn [data _]
-    {:data (prepare-for-preview data (entity.form/data-path :heraldicon.entity.type/charge))}))
+    {:data data}))
 
 (defn- preview [& {:keys [original?]}]
   (let [base-path (if original?
@@ -209,7 +192,9 @@
                     (c/<< :render-options-path (conj base-path :render-options))
                     (c/set-render-hint :ui-show-colours @(rf/subscribe [::selected-colours])
                                        :charge-preview? true
-                                       :preview-original? original?))
+                                       :preview-original? original?
+                                       :select-fill-fn (when original?
+                                                         svg-fill-clicked)))
         bounding-box (interface/get-bounding-box context)]
     [:svg {:viewBox (-> bounding-box
                         (bb/scale 5)
