@@ -382,8 +382,11 @@
                 [:g (when charge-clip-path
                       {:clip-path (str "url(#" (:id charge-clip-path) ")")})
                  (cond
-                   preview-original? (cond-> (svg/make-unique-ids unadjusted-charge)
+                   ;; the handlers report the charge's own ids, so they go on
+                   ;; before the ids are made unique
+                   preview-original? (cond-> unadjusted-charge
                                        select-fill-fn (with-fill-handlers select-fill-fn)
+                                       true svg/make-unique-ids
                                        highlight-colours? (other.colour/replace-colours
                                                            (fn [colour]
                                                              (other.colour/highlight-colour

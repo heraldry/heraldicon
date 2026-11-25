@@ -20,5 +20,12 @@
       (is (= @clicked [{:id "a" :fill "#ff0000" :d "M0 0h1"}]))
       (is (= (-> filled second :style) {:cursor "pointer"})))
 
+    (testing "the click still reports the charge's own id after the ids were made unique"
+      (reset! clicked [])
+      (let [[_ _ unique-filled] (svg/make-unique-ids data)]
+        (is (not= (-> unique-filled second :id) "a"))
+        ((-> unique-filled second :on-click) event)
+        (is (= (map :id @clicked) ["a"]))))
+
     (testing "an element without a fill stays as it is"
       (is (= unfilled [:path {:d "M0 0h1"}])))))
