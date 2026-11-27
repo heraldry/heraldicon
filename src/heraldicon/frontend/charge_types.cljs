@@ -86,7 +86,7 @@
              :checked (or @(rf/subscribe [:get show-deleted-and-empty-db-path]) false)
              :on-change #(let [new-checked? (-> % .-target .-checked)]
                            (rf/dispatch [:set show-deleted-and-empty-db-path new-checked?]))}]
-    [:label.for-checkbox {:for "show-checkbox"} "Show deleted and empty"]]])
+    [:label.for-checkbox {:for "show-checkbox"} "Show empty deleted types"]]])
 
 (defn- force-open?
   []
