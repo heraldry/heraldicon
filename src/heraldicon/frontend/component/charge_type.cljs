@@ -97,14 +97,17 @@
                                          [new-db nil])]
           new-db)))))
 
-(rf/reg-sub-raw ::all-subtypes-count
+(rf/reg-sub-raw ::visible-subtypes-count
   (fn [_app-db [_ context]]
     (reaction
-     (let [children-count (interface/get-list-size (c/++ context :types))]
-       (->> (range children-count)
+     (let [types-context (c/++ context :types)]
+       (->> (range (interface/get-list-size types-context))
             (map (fn [idx]
-                   @(rf/subscribe [::all-subtypes-count (c/++ context :types idx)])))
-            (reduce + children-count))))))
+                   (let [child-context (c/++ types-context idx)]
+                     (cond-> @(rf/subscribe [::visible-subtypes-count child-context])
+                       @(rf/subscribe [::frontend.charge-types/filter-by-deleted-and-empty
+                                       (:path child-context)]) inc))))
+            (reduce +))))))
 
 (defn- sort-key
   [{:keys [context]}]
@@ -146,7 +149,7 @@
         root? (= type-id :root)
         type-name (interface/get-raw-data name-context)]
     {:title (if editing?
-              (let [num-types @(rf/subscribe [::all-subtypes-count context])
+              (let [num-types @(rf/subscribe [::visible-subtypes-count context])
                     deleted?' (deleted? context)
                     deleted-with-undeleted-child? (and deleted?'
                                                        @(rf/subscribe [::frontend.charge-types/undeleted-child? context]))]
