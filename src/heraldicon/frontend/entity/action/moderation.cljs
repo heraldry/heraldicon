@@ -156,3 +156,25 @@
       {:title :string.moderation/report
        :icon "fas fa-flag"
        :handler #(rf/dispatch [::invoke :report entity-type])})))
+
+(defn- icon-button [{:keys [title icon handler]} class]
+  [:button.button.moderation {:type "button"
+                              :class class
+                              :style {:flex "initial"
+                                      :margin-right "5px"}
+                              :title (tr title)
+                              :aria-label (tr title)
+                              :on-click handler}
+   [:i {:class icon}]])
+
+(defn buttons
+  "The report button for users and the withhold or reinstate button for admins."
+  [entity-type]
+  (let [report (report-action entity-type)
+        moderate (action entity-type)]
+    [:<>
+     (when report
+       [icon-button report nil])
+     (when moderate
+       [icon-button moderate (when (:destructive? moderate)
+                               "withhold")])]))

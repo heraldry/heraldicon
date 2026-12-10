@@ -222,15 +222,16 @@
                          (or (not @(rf/subscribe [::entity/saved? form-db-path]))
                              @(rf/subscribe [::entity/owned-by? form-db-path @(rf/subscribe [::session/data])])
                              @(rf/subscribe [::session/admin?])))]
-    [:<>
+    ;; the link hangs below the button, which leaves the row to the other buttons
+    [:div {:style {:position "relative"
+                   :flex "initial"
+                   :margin-right "10px"}}
      [:label.button {:data-tour "charge-upload"
                      :for "upload"
                      :class (when-not can-upload?
                               "disabled")
                      :style {:display "inline-block"
-                             :width "auto"
-                             :flex "initial"
-                             :margin-right "10px"}}
+                             :width "auto"}}
       [tr :string.button/upload-svg]
       [:input {:type "file"
                :accept "image/svg+xml"
@@ -242,8 +243,11 @@
      (when charge-svg-url
        [:a {:href charge-svg-url
             :target "_blank"
-            :style {:flex "initial"
-                    :padding-top "0.5em"
+            :style {:position "absolute"
+                    :top "100%"
+                    :left 0
+                    :padding-top "0.3em"
+                    :font-size "0.8em"
                     :white-space "nowrap"}}
         [tr :string.miscellaneous/svg-file]])]))
 
@@ -268,6 +272,8 @@
     [message/display entity-type]
     [buttons/buttons entity-type
      [svg-buttons form-db-path]]
+    ;; room for the link below the upload button
+    [:div {:style {:height "0.8em"}}]
     [attribution/attribution {:path form-db-path}]
     [dependents/used-by form-db-path]
     [attribution/for-dates {:path form-db-path}]]

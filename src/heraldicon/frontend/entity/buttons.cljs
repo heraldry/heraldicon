@@ -19,6 +19,7 @@
     additional-buttons
 
     [:div {:style {:flex "auto"}}]
+    [moderation/buttons entity-type]
     (let [form-db-path (form/data-path entity-type)
           entity-id @(rf/subscribe [:get (conj form-db-path :id)])]
       [favorite/button entity-id])
@@ -33,9 +34,7 @@
               (export-png/action entity-type)
               (share/action entity-type)
               (copy-to-new/action entity-type)
-              (delete/action entity-type)
-              (moderation/report-action entity-type)
-              (moderation/action entity-type)])
+              (delete/action entity-type)])
      [:button.button {:style {:flex "initial"
                               :color "#777"
                               :margin-left "10px"}}
