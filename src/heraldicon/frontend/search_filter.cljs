@@ -92,6 +92,10 @@
 (defn- new-badge []
   [:img.new-badge {:src "/img/new-badge.png"}])
 
+(defn- withheld-badge []
+  [:div.withheld-badge {:title (tr :string.moderation/withheld)}
+   [:i.fas.fa-ban]])
+
 (defn- updated-badge []
   [:img.updated-badge {:src "/img/updated-badge.png"}])
 
@@ -165,10 +169,6 @@
           title]
          (when item
            [:div.filter-result-card-access
-            (when (:withheld item)
-              [:div.tag.private {:style {:width "0.9em"}
-                                 :title (tr :string.moderation/withheld)}
-               [:i.fas.fa-ban]])
             (when (= own-username username)
               [frontend.entity/access-tag (:access item)])])])
       [(if item
@@ -182,7 +182,11 @@
          [preview/image kind item]
          [:div.filter-no-item-selected
           [tr :string.miscellaneous/no-item-selected]])
-       (when-not small?
+       (cond
+         ;; takes the place of the other badges
+         (:withheld item) [withheld-badge]
+         small? nil
+         :else
          (cond
            (entity/recently-created? item) [new-badge]
            (entity/recently-updated? item) [updated-badge]
