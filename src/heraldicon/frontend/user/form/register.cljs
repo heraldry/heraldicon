@@ -29,21 +29,19 @@
     :label :string.user/password-again]
    (let [message-id (form/message-id ::id :terms-accepted?)]
      [:div {:class (when @(rf/subscribe [::message/error? message-id])
-                     "error")
-            :style {:margin-top "10px"}}
+                     "error")}
       [message/display message-id]
-      [:input {:type "checkbox"
-               :id "terms-accepted"
-               :checked (boolean @(rf/subscribe [::form/field-value ::id :terms-accepted?]))
-               :on-change #(rf/dispatch-sync [::form/set-field-value ::id :terms-accepted?
-                                              (-> % .-target .-checked)])}]
-      [:label {:for "terms-accepted"
-               :style {:width "auto"
-                       :margin-left "5px"}}
-       [tr :string.user/accept-terms]]
-      [:a {:href "/terms/"
-           :target "_blank"}
-       [tr :string.user/read-terms]]])
+      [:div.terms-acceptance
+       [:input {:type "checkbox"
+                :id "terms-accepted"
+                :checked (boolean @(rf/subscribe [::form/field-value ::id :terms-accepted?]))
+                :on-change #(rf/dispatch-sync [::form/set-field-value ::id :terms-accepted?
+                                               (-> % .-target .-checked)])}]
+       [:label {:for "terms-accepted"}
+        [tr :string.user/accept-terms]]
+       [:a {:href "/terms/"
+            :target "_blank"}
+        [tr :string.user/read-terms]]]])
 
    [:div {:style {:text-align "right"
                   :margin-top "10px"}}

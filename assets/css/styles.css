@@ -986,6 +986,28 @@ span.tutorial-highlight {
   margin-right: 1em;
 }
 
+/* lines up with the inputs, which follow their 12em labels */
+.modal-form .terms-acceptance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 14px 0 6px 13.3em;
+}
+
+.modal-form .terms-acceptance input {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.modal-form .terms-acceptance label {
+  width: auto;
+  margin: 0;
+  text-align: left;
+}
+
 .modal-form input {
   padding: 0.5em 0.6em;
   display: inline-block;
