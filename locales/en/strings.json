@@ -9,6 +9,7 @@
     "users": "Users",
     "charge-types": "Charge Types",
     "contact": "Contact",
+    "terms": "Terms",
     "account": "Account",
     "login": "Login",
     "logout": "Logout",
@@ -762,7 +763,8 @@
     "duplicate": "Duplicate",
     "unknown": "Unknown",
     "delete": "Delete",
-    "close": "Close"
+    "close": "Close",
+    "accept": "Accept"
   },
   "user": {
     "message": {
@@ -784,6 +786,7 @@
       "password-reset-completed": "Password reset completed",
       "password-reset-confirmation-code-sent": "A password reset confirmation code was sent to your email address.",
       "passwords-do-not-match": "Passwords don't match.",
+      "terms-required": "You need to accept the terms of use.",
       "password-required": "Password required.",
       "private-asset-version": "version %s",
       "private-assets-in-public-entity": "Public arms and collections can't use private assets. Make these assets public and select them again to use their new version, or save as private:",
@@ -819,6 +822,8 @@
     "change-temporary-password": "Change Temporary Password",
     "confirmation-code": "Confirmation code",
     "email": "Email",
+    "accept-terms": "I accept the terms of use",
+    "read-terms": "Read the terms",
     "forgotten-password": "Forgotten password",
     "hide-password": "Hide password",
     "new-password": "New password",
@@ -1202,5 +1207,9 @@
     "title": "Structured search",
     "description": "Mix key:value tokens with free text to filter. All tokens must match.",
     "example-label": "Example:"
+  },
+  "terms": {
+    "title": "Terms of use",
+    "acceptance-prompt": "The terms of use are new or have changed. Please read and accept them to continue using your account."
   }
 }

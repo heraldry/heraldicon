@@ -3,6 +3,7 @@
    [cljs.core.async :refer [go]]
    [clojure.string :as str]
    [com.wsscode.async.async-cljs :refer [<?]]
+   [heraldicon.entity.terms :as terms]
    [heraldicon.frontend.api :as api]
    [heraldicon.frontend.language :refer [tr]]
    [heraldicon.frontend.message :as message]
@@ -26,6 +27,23 @@
     :label :string.user/password]
    [form/password-field ::id :password-again :string.user/password-again
     :label :string.user/password-again]
+   (let [message-id (form/message-id ::id :terms-accepted?)]
+     [:div {:class (when @(rf/subscribe [::message/error? message-id])
+                     "error")
+            :style {:margin-top "10px"}}
+      [message/display message-id]
+      [:input {:type "checkbox"
+               :id "terms-accepted"
+               :checked (boolean @(rf/subscribe [::form/field-value ::id :terms-accepted?]))
+               :on-change #(rf/dispatch-sync [::form/set-field-value ::id :terms-accepted?
+                                              (-> % .-target .-checked)])}]
+      [:label {:for "terms-accepted"
+               :style {:width "auto"
+                       :margin-left "5px"}}
+       [tr :string.user/accept-terms]]
+      [:a {:href "/terms/"
+           :target "_blank"}
+       [tr :string.user/read-terms]]])
 
    [:div {:style {:text-align "right"
                   :margin-top "10px"}}
@@ -46,7 +64,7 @@
 
 (rf/reg-event-fx ::submit
   (fn [{:keys [db]} _]
-    (let [{:keys [username password password-again email]} (form/data-from-db db ::id)
+    (let [{:keys [username password password-again email terms-accepted?]} (form/data-from-db db ::id)
           email (str/trim (or email ""))
           username? (not (str/blank? username))
           email? (not (str/blank? email))
@@ -75,10 +93,14 @@
               password-again) (update :dispatch-n conj
                                       [::message/set-error (form/message-id ::id :password-again)
                                        :string.user.message/passwords-do-not-match])
+        (not terms-accepted?) (update :dispatch-n conj
+                                      [::message/set-error (form/message-id ::id :terms-accepted?)
+                                       :string.user.message/terms-required])
         (and username?
              valid-username?
              valid-email?
              password?
+             terms-accepted?
              (= password
                 password-again)) (assoc ::register [username email password])))))
 
@@ -89,7 +111,8 @@
       (try
         (<? (api/call :register {:username username
                                  :email email
-                                 :password password} nil))
+                                 :password password
+                                 :terms-version terms/current-version} nil))
         (rf/dispatch [::form/clear-and-close ::id])
         (rf/dispatch [::confirmation/show username])
         (catch :default e

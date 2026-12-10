@@ -18,6 +18,7 @@
    [heraldicon.frontend.news :as news]
    [heraldicon.frontend.scroll-restoration :as scroll-restoration]
    [heraldicon.frontend.status :as status]
+   [heraldicon.frontend.terms :as terms]
    [heraldicon.frontend.version :as version]
    [heraldicon.util.trailing-slash-router :as trailing-slash-router]
    [reagent.core :as rc]
@@ -49,6 +50,10 @@
    ["/contact/"
     {:name :route.contact/main
      :view contact/view}]
+
+   ["/terms/"
+    {:name :route.terms/main
+     :view terms/view}]
 
    ["/collections/"
     {:name :route.collection/list

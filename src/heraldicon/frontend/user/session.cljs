@@ -2,6 +2,7 @@
   (:require
    [clojure.string :as str]
    [com.wsscode.async.async-cljs :refer [<? go-catch]]
+   [heraldicon.entity.terms :as terms]
    [heraldicon.entity.user :as user]
    [heraldicon.frontend.api :as api]
    [heraldicon.frontend.message :as-alias message]
@@ -95,15 +96,16 @@
      ::set-cookie [(:session-id session-data)]
      ::write-to-local-storage [session-data]}))
 
-;; Refresh the server-authoritative fields (username, user-id) of an existing
-;; session without touching the cookie or clearing messages. Lets a server-side
-;; rename surface on the next page load instead of sticking until re-login.
+;; Refresh the server-authoritative fields (username, user-id, terms-version) of
+;; an existing session without touching the cookie or clearing messages. Lets a
+;; server-side rename surface on the next page load instead of sticking until re-login.
 (rf/reg-event-fx ::refresh
-  (fn [{:keys [db]} [_ {:keys [username user-id]}]]
+  (fn [{:keys [db]} [_ {:keys [username user-id terms-version]}]]
     (let [session-data (get-in db db-path)
           refreshed (assoc session-data
                            :username username
-                           :user-id user-id)]
+                           :user-id user-id
+                           :terms-version terms-version)]
       (when (not= session-data refreshed)
         {:db (assoc-in db db-path refreshed)
          ::write-to-local-storage [refreshed]}))))
@@ -122,6 +124,27 @@
 
   (fn [[session-id username user-id] _]
     (and session-id username user-id)))
+
+;; The accepted terms version isn't kept in local storage, so the key is missing
+;; until the backend has answered; only then is the answer known.
+(rf/reg-sub ::terms-acceptance-required?
+  (fn [_ _]
+    [(rf/subscribe [::logged-in?])
+     (rf/subscribe [:get db-path])])
+
+  (fn [[logged-in? data] _]
+    (boolean (and logged-in?
+                  (contains? data :terms-version)
+                  (not (terms/accepted? (:terms-version data)))))))
+
+(rf/reg-event-db ::terms-accepted
+  (fn [db [_ terms-version]]
+    (assoc-in db (conj db-path :terms-version) terms-version)))
+
+(rf/reg-event-db ::terms-not-accepted
+  (fn [db _]
+    (cond-> db
+      (get-in db (conj db-path :session-id)) (assoc-in (conj db-path :terms-version) nil))))
 
 (rf/reg-sub ::dark-mode?
   (fn [_ _]

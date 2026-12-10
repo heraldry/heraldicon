@@ -15,6 +15,7 @@
    [heraldicon.frontend.search-filter :as search-filter]
    [heraldicon.frontend.state :as state]
    [heraldicon.frontend.storage-migration :as storage-migration]
+   [heraldicon.frontend.terms :as terms]
    [heraldicon.frontend.title :as title]
    [heraldicon.frontend.tutorial :as tutorial]
    [heraldicon.frontend.user.session :as session]
@@ -69,6 +70,7 @@
     [flash-banner]
     [router/view]
     [modal/render]
+    [terms/acceptance-prompt]
     [auto-complete/render]]
    [tutorial/view]])
 

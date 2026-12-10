@@ -31,8 +31,10 @@
      (if (= status 200)
        (:success body)
        (let [error (:error body)]
-         (when (= (:type error) :client-not-logged-in)
-           (rf/dispatch [::session/session-expired]))
+         (case (:type error)
+           :client-not-logged-in (rf/dispatch [::session/session-expired])
+           :client-terms-not-accepted (rf/dispatch [::session/terms-not-accepted])
+           nil)
          (if error
            (throw (ex-info "API error" error :api-error))
            (throw (ex-info (str "API error: " status) {:message body} :api-error))))))))
