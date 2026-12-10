@@ -139,7 +139,10 @@
       (map (fn [{:keys [id created-at action username category note moderator] :as item}]
              {:key id
               :cells [(date created-at)
-                      (name action)
+                      (case action
+                        :withhold [tr :string.moderation/withhold]
+                        :reinstate [tr :string.moderation/reinstate]
+                        (name action))
                       [entity-link item]
                       [user-link username]
                       (when-let [label (moderation/category-label category)]

@@ -35,7 +35,7 @@
 
    [:h3 "What happens"]
    [:ul
-    [:li "The operator withholds content that breaks these rules. Withheld content is no longer "
+    [:li "The operator blocks content that breaks these rules. Blocked content is no longer "
      "shown or rendered, including inside other users' arms and collections. The author receives "
      "an email with the reason."]
     [:li "A second violation leads to a final warning."]
@@ -47,7 +47,7 @@
    [:h3 "Reporting"]
    [:p "Logged-in users can report content with the flag button on its page. "
     "Anyone can report content by email to moderation [at] heraldicon.org. You can answer a "
-    "withholding notice by replying to it."]
+    "blocking notice by replying to it."]
 
    [:p [:em "Version " terms/current-version]]])
 
