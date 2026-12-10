@@ -29,7 +29,8 @@
          [:p "Therefore I made the decision to not try that tightrope walk any longer. I've created a much stricter policy on the very obvious symbols of hate. They will no longer be tolerated on Heraldicon, even in historical arms or flags. There are some symbols that were widely used in heraldry, which also were used by the Nazis, and there I'll try to still judge the context in which they are being used."]
          [:p "The content rules are part of the " [:a {:href "/terms/"} "terms of use"] "."]
          [:p "With that I also deployed a mechanism for all of us to report charges, ribbons, arms, and collections if any of the content might fall under those restrictions from the terms, but also things like copyright/attribution issues or spam. Please use it whenever you see content you think might violate the terms."]
-         [:p "Finally, I'll do a clean-up soon for all the existing content, so maybe hold off on reporting for a few days, lest I get flooded with reports of known issues. :)"]]
+         [:p "Finally, I'll do a clean-up soon for all the existing content, so maybe hold off on reporting for a few days, lest I get flooded with reports of known issues. :)"]
+         [:p [:span {:style {:color "darkred"}} [:b "Note: despite the wording in the terms of service, nobody is getting banned for existing charges after the introduction of the new policy. Only later if users keep ignoring the policy."]]]]
         [:div
          (release-image "/img/2026-12-10-release-update-report-dialog.png" :width "450px")]]])}
 
