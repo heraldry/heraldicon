@@ -245,7 +245,6 @@
             :style {:flex "initial"
                     :align-self "center"
                     :margin-right "8px"
-                    :font-size "0.8em"
                     :white-space "nowrap"}}
         [tr :string.miscellaneous/svg-file]])]))
 
