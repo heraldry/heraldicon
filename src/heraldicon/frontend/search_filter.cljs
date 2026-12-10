@@ -150,7 +150,8 @@
         title-fn (or title-fn :name)
         title (title-fn item)]
     [:li.filter-result-card-wrapper
-     [:div.filter-result-card {:class (when (and item selected?) "selected")
+     [:div.filter-result-card {:class [(when (and item selected?) "selected")
+                                       (when (:withheld item) "withheld")]
                                :style (when selection-placeholder?
                                         {:border "1px solid #888"
                                          :border-radius 0})}

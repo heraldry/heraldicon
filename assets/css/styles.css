@@ -1396,6 +1396,11 @@ li.ui-menu-header {
   filter: none;
 }
 
+.filter-result-card.withheld {
+  outline: 3px solid #e55;
+  outline-offset: -3px;
+}
+
 .filter-result-card.selected {
   background-color: #fff8f0;
 }
