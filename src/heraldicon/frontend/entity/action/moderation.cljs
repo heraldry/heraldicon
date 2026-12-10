@@ -172,7 +172,7 @@
                               :class class
                               :disabled disabled?
                               :style {:flex "initial"
-                                      :margin-right "5px"}
+                                      :margin-left "10px"}
                               :title (tr title)
                               :aria-label (tr title)
                               :on-click handler}

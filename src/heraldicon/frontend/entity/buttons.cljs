@@ -19,10 +19,10 @@
     additional-buttons
 
     [:div {:style {:flex "auto"}}]
-    [moderation/buttons entity-type]
     (let [form-db-path (form/data-path entity-type)
           entity-id @(rf/subscribe [:get (conj form-db-path :id)])]
       [favorite/button entity-id])
+    [moderation/buttons entity-type]
     [share/button entity-type]
 
     [hover-menu/hover-menu

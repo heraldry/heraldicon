@@ -891,17 +891,8 @@ span.tutorial-highlight {
   background-image: none;
   outline: 0;
 }
-.button.moderation,
-.button.moderation:hover,
-.button.moderation:focus {
-  background-color: transparent;
-  background-image: none;
-  outline: 0;
-  padding: 5px 8px;
-}
-
 .button.moderation {
-  color: #aaa;
+  color: #777;
 }
 
 .button.moderation:hover,
