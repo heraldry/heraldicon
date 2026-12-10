@@ -14,7 +14,26 @@
   (or date (subs id 0 10)))
 
 (def posts
-  [{:id "2026-11-07-3"
+  [{:id "2026-12-10"
+    :title "Content moderation"
+    :content
+    (fn []
+      [[:div.release-row
+        [:div.info
+         [:p "I created Heraldicon as a tool to learn about and experiment with heraldry for research and as a hobby. There are many users who create historical arms and flags, but also many who use it for their hobbies, such as world building or alternative history."]]
+        [:div
+         (release-image "/img/2026-12-10-release-update-report-button.png" :width "450px")]]
+       [:div.release-row
+        [:div.info
+         [:p "Now that the site has grown to well over ten thousand users there are quite a few charges, coats of arms, and flags that contain extremist symbols, the most obvious being the swastika, but there are others. This has always been an issue I wanted to address, and I tried to permit historical use while preventing Heraldicon from being used by bigots and far-right extremists to create assets they can use elsewhere. I've deleted charges here and there, reached out to some users about it, but it's difficult and a lot of work. In addition to that there are laws in Germany (where Heraldicon is hosted) that restrict the use of many of those symbols."]
+         [:p "Therefore I made the decision to not try that tightrope walk any longer. I've created a much stricter policy on the very obvious symbols of hate. They will no longer be tolerated on Heraldicon, even in historical arms or flags. There are some symbols that were widely used in heraldry, which also were used by the Nazis, and there I'll try to still judge the context in which they are being used."]
+         [:p "The content rules are part of the " [:a {:href "/terms/"} "terms of use"] "."]
+         [:p "With that I also deployed a mechanism for all of us to report charges, ribbons, arms, and collections if any of the content might fall under those restrictions from the terms, but also things like copyright/attribution issues or spam. Please use it whenever you see content you think might violate the terms."]
+         [:p "Finally, I'll do a clean-up soon for all the existing content, so maybe hold off on reporting for a few days, lest I get flooded with reports of known issues. :)"]]
+        [:div
+         (release-image "/img/2026-12-10-release-update-report-dialog.png" :width "450px")]]])}
+
+   {:id "2026-11-07-3"
     :title "Helms, full achievements and a shield angle in collections"
     :content
     (fn []
