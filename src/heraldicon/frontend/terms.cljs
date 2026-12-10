@@ -44,7 +44,8 @@
     "their account and data."]
 
    [:h3 "Reporting"]
-   [:p "Anyone can report content by email to oliver [at] heraldicon.org. You can answer a "
+   [:p "Logged-in users can report content with the \"Report\" action in the menu of its page. "
+    "Anyone can report content by email to oliver [at] heraldicon.org. You can answer a "
     "withholding notice by replying to that email."]
 
    [:p [:em "Version " terms/current-version]]])
