@@ -329,5 +329,52 @@
     "title": "Pesquisa estruturada",
     "description": "Combine tokens key:value com texto livre para filtrar. Todos os tokens têm de corresponder.",
     "example-label": "Exemplo:"
+  },
+  "moderation": {
+    "withhold": "Reter",
+    "reinstate": "Repor",
+    "withheld": "Retido",
+    "withheld-title": "Este conteúdo foi retido",
+    "withheld-description": "Viola as regras de conteúdo e já não é apresentado.",
+    "withheld-because-of-charge": "Usa uma figura que foi retida e está oculto.",
+    "banner-withheld": "Este conteúdo está retido e oculto para os outros utilizadores.",
+    "banner-withheld-because-of-charge": "Estas armas usam uma figura retida e estão ocultas para os outros utilizadores. Remova a figura e guarde as armas para que voltem a ficar visíveis.",
+    "reason": "Motivo",
+    "note": "Nota interna",
+    "withhold-description": "O conteúdo retido fica oculto para todos exceto os moderadores. O autor é avisado por e-mail.",
+    "reinstate-description": "O conteúdo volta a ficar visível. O autor é avisado por e-mail.",
+    "report": "Denunciar",
+    "comment": "Comentário",
+    "report-description": "Denuncie conteúdo que viola as regras de conteúdo.",
+    "report-success": "Denúncia enviada. Receberá um e-mail com a decisão.",
+    "open-reports": "Denúncias abertas",
+    "no-open-reports": "Não há denúncias abertas.",
+    "record": "Registo de moderação",
+    "no-actions": "Ainda não há ações de moderação.",
+    "dismiss": "Rejeitar",
+    "content": "Conteúdo",
+    "author": "Autor",
+    "reporter": "Denunciante",
+    "moderator": "Moderador",
+    "action": "Ação",
+    "date": "Data",
+    "deleted-content": "eliminado",
+    "filter-author": "Filtrar por autor",
+    "withheld-success": "Conteúdo retido.",
+    "reinstated-success": "Conteúdo reposto.",
+    "category": {
+      "offensive-or-extremist": "Conteúdo ofensivo ou extremista",
+      "copyright-or-attribution": "Direitos de autor ou atribuição",
+      "banned-symbol": "Símbolo de uma organização proibida",
+      "extremist-context": "Uso extremista de um símbolo",
+      "hate-or-harassment": "Ódio, violência ou assédio",
+      "copyright": "Violação de direitos de autor ou de licença",
+      "false-attribution": "Atribuição falsa",
+      "spam": "Spam",
+      "other": "Outro"
+    }
+  },
+  "terms": {
+    "title": "Termos de utilização"
   }
 }
