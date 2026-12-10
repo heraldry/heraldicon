@@ -440,6 +440,13 @@
                     [other-path v])))
            (assoc flags path false)))))
 
+(macros/reg-event-db ::open-nodes
+  (fn [db [_ identifier paths]]
+    (reduce (fn [db path]
+              (open-node db identifier path))
+            db
+            paths)))
+
 (macros/reg-event-db ::toggle-node
   (fn [db [_ identifier path]]
     (if (node-open?

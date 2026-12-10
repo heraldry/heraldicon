@@ -23,6 +23,7 @@
    [heraldicon.frontend.message :as message]
    [heraldicon.frontend.title :as title]
    [heraldicon.frontend.user.session :as session]
+   [heraldicon.frontend.validation :as validation]
    [heraldicon.heraldry.template :as template]
    [heraldicon.interface :as interface]
    [heraldicon.localization.string :as string]
@@ -80,6 +81,38 @@
     (string/resolve (interface/blazon (assoc context/default
                                              :path (conj form-db-path :data :achievement :coat-of-arms))) :en)]])
 
+(defn- charge-paths
+  "The paths of all charges with a charge from the library, anywhere in the data."
+  [data path]
+  (cond
+    (map? data) (cond-> (into []
+                              (mapcat (fn [[k v]]
+                                        (charge-paths v (conj path k))))
+                              data)
+                  (-> data :variant :id) (conj path))
+    (vector? data) (into []
+                         (mapcat (fn [[idx v]]
+                                   (charge-paths v (conj path idx))))
+                         (map-indexed vector data))
+    :else []))
+
+(defn- reveal-blocked-charges
+  "Opens the tree down to blocked charges, which the owner has to find and
+  remove. Each charge is revealed once, so its branch can be closed again."
+  [_form-db-path]
+  (let [revealed (atom #{})]
+    (fn [form-db-path]
+      (let [data-path (conj form-db-path :data)
+            blocked (into #{}
+                          (filter (fn [path]
+                                    (validation/charge-blocked? (assoc context/default :path path))))
+                          (charge-paths @(rf/subscribe [:get data-path]) data-path))
+            new-paths (remove @revealed blocked)]
+        (when (seq new-paths)
+          (swap! revealed into new-paths)
+          (rf/dispatch [::tree/open-nodes ::identifier (mapv (comp vec drop-last) new-paths)]))
+        nil))))
+
 (defn- arms-form [form-db-path]
   (rf/dispatch [::title/set-from-path-or-default
                 (conj form-db-path :name)
@@ -89,6 +122,7 @@
                      form-db-path [form-db-path]])
   (layout/three-columns
    [:<>
+    [reveal-blocked-charges form-db-path]
     [:div {:data-tour "arms-preview"
            :class (when @(rf/subscribe [::session/height-limit-mode?])
                     "height-limited")}

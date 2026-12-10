@@ -179,11 +179,13 @@
   "A blocked charge keeps the arms hidden from other users until it is removed."
   [{:keys [load-charge-data] :as context}]
   (let [variant (interface/get-raw-data (c/++ context :variant))
-        {:keys [status error]} (when (and variant
-                                          load-charge-data)
-                                 (load-charge-data variant))]
-    (when (and (= status :error)
-               (= (:type (ex-data error)) :client-entity-withheld))
+        {:keys [status error entity]} (when (and variant
+                                                 load-charge-data)
+                                        (load-charge-data variant))]
+    ;; the API refuses a blocked charge, except for admins, who get it marked
+    (when (or (and (= status :error)
+                   (= (:type (ex-data error)) :client-entity-withheld))
+              (:withheld entity))
       [{:level :error
         :message :string.validation.charge/blocked}])))
 
