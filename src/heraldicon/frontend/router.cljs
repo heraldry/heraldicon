@@ -15,6 +15,7 @@
    [heraldicon.frontend.library.ribbon.list :as library.ribbon.list]
    [heraldicon.frontend.library.user :as library.user]
    [heraldicon.frontend.maintenance :as maintenance]
+   [heraldicon.frontend.moderation :as moderation]
    [heraldicon.frontend.news :as news]
    [heraldicon.frontend.scroll-restoration :as scroll-restoration]
    [heraldicon.frontend.status :as status]
@@ -156,7 +157,11 @@
    ["/charge-types/"
     {:name :route.charge-types/main
      :app-shell? true
-     :view charge-types/view}]])
+     :view charge-types/view}]
+
+   ["/moderation/"
+    {:name :route.moderation/main
+     :view moderation/view}]])
 
 (def ^:private router
   (trailing-slash-router/create routes))

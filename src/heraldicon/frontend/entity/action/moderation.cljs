@@ -26,18 +26,21 @@
        (try
          (let [{:keys [withheld]} (<? (api/call (case action
                                                   :withhold :withhold-entity
-                                                  :reinstate :reinstate-entity)
+                                                  :reinstate :reinstate-entity
+                                                  :report :report-entity)
                                                 (assoc options :id entity-id)
                                                 session))]
-           (rf/dispatch-sync [:set (conj form-db-path :withheld) withheld])
-           ;; other views fetch the entity again and get its new state
-           (rf/dispatch-sync [::repository.entity/invalidate-entities [entity-id]])
-           (rf/dispatch-sync [::entity-for-rendering/invalidate-entities [entity-id]])
-           (rf/dispatch-sync [::entity-for-editing/invalidate-entities [entity-id]])
+           (when (not= action :report)
+             (rf/dispatch-sync [:set (conj form-db-path :withheld) withheld])
+             ;; other views fetch the entity again and get its new state
+             (rf/dispatch-sync [::repository.entity/invalidate-entities [entity-id]])
+             (rf/dispatch-sync [::entity-for-rendering/invalidate-entities [entity-id]])
+             (rf/dispatch-sync [::entity-for-editing/invalidate-entities [entity-id]]))
            (rf/dispatch [::message/set-success entity-type
                          (case action
                            :withhold :string.moderation/withheld-success
-                           :reinstate :string.moderation/reinstated-success)]))
+                           :reinstate :string.moderation/reinstated-success
+                           :report :string.moderation/report-success)]))
          (catch :default e
            (log/error e "moderation action failed")
            (rf/dispatch [::message/set-error
@@ -56,8 +59,13 @@
        [:p {:style {:margin-top 0}}
         [tr (case action
               :withhold :string.moderation/withhold-description
-              :reinstate :string.moderation/reinstate-description)]]
-       (when (= action :withhold)
+              :reinstate :string.moderation/reinstate-description
+              :report :string.moderation/report-description)]
+        (when (= action :report)
+          [:<> " " [:a {:href "/terms/"
+                        :target "_blank"}
+                    [tr :string.terms/title]]])]
+       (when (not= action :reinstate)
          [:div {:style {:margin-bottom "10px"}}
           [:label {:for "moderation-category"
                    :style {:display "block"}}
@@ -73,7 +81,9 @@
                  moderation/categories)]])
        [:label {:for "moderation-note"
                 :style {:display "block"}}
-        [tr :string.moderation/note]]
+        [tr (if (= action :report)
+              :string.moderation/comment
+              :string.moderation/note)]]
        [:textarea {:id "moderation-note"
                    :rows 3
                    :style {:width "100%"
@@ -96,11 +106,17 @@
           :style {:flex "initial"
                   :margin-left "10px"}
           :on-click #(rf/dispatch [::confirm action entity-type entity-id
-                                   (cond-> (select-keys @options [:note])
-                                     (= action :withhold) (assoc :category (:category @options)))])}
+                                   (let [{:keys [category note]} @options]
+                                     (case action
+                                       :withhold {:category category
+                                                  :note note}
+                                       :reinstate {:note note}
+                                       :report {:category category
+                                                :comment note}))])}
          [tr (case action
                :withhold :string.moderation/withhold
-               :reinstate :string.moderation/reinstate)]]]])))
+               :reinstate :string.moderation/reinstate
+               :report :string.moderation/report)]]]])))
 
 (rf/reg-event-fx ::invoke
   (fn [{:keys [db]} [_ action entity-type]]
@@ -109,7 +125,8 @@
       (modal/create
        [tr (case action
              :withhold :string.moderation/withhold
-             :reinstate :string.moderation/reinstate)]
+             :reinstate :string.moderation/reinstate
+             :report :string.moderation/report)]
        [confirm-content action entity-type entity-id])
       {})))
 
@@ -129,3 +146,13 @@
          :icon "fas fa-ban"
          :destructive? true
          :handler #(rf/dispatch [::invoke :withhold entity-type])}))))
+
+(defn report-action [entity-type]
+  (let [form-db-path (form/data-path entity-type)
+        session-data @(rf/subscribe [::session/data])]
+    (when (and @(rf/subscribe [::session/logged-in?])
+               @(rf/subscribe [::entity/saved? form-db-path])
+               (not @(rf/subscribe [::entity/owned-by? form-db-path session-data])))
+      {:title :string.moderation/report
+       :icon "fas fa-flag"
+       :handler #(rf/dispatch [::invoke :report entity-type])})))

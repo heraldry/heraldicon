@@ -34,6 +34,7 @@
               (share/action entity-type)
               (copy-to-new/action entity-type)
               (delete/action entity-type)
+              (moderation/report-action entity-type)
               (moderation/action entity-type)])
      [:button.button {:style {:flex "initial"
                               :color "#777"
