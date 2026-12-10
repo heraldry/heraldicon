@@ -1208,6 +1208,31 @@
     "description": "Mix key:value tokens with free text to filter. All tokens must match.",
     "example-label": "Example:"
   },
+  "moderation": {
+    "withhold": "Withhold",
+    "reinstate": "Reinstate",
+    "withheld": "Withheld",
+    "withheld-title": "This content has been withheld",
+    "withheld-description": "It breaks the content rules and is no longer shown.",
+    "withheld-because-of-charge": "It uses a charge that has been withheld and is hidden.",
+    "banner-withheld": "This content is withheld and hidden from other users.",
+    "banner-withheld-because-of-charge": "These arms use a withheld charge and are hidden from other users. Remove the charge and save the arms to make them visible again.",
+    "reason": "Reason",
+    "note": "Internal note",
+    "withhold-description": "Withheld content is hidden from everyone but moderators. The author is notified by email.",
+    "reinstate-description": "The content becomes visible again. The author is notified by email.",
+    "withheld-success": "Content withheld.",
+    "reinstated-success": "Content reinstated.",
+    "category": {
+      "banned-symbol": "Symbol of a banned organisation",
+      "extremist-context": "Extremist use of a symbol",
+      "hate-or-harassment": "Hatred, violence or harassment",
+      "copyright": "Copyright or licence infringement",
+      "false-attribution": "False attribution",
+      "spam": "Spam",
+      "other": "Does not fit the site"
+    }
+  },
   "terms": {
     "title": "Terms of use",
     "acceptance-prompt": "The terms of use are new or have changed. Please read and accept them to continue using your account."

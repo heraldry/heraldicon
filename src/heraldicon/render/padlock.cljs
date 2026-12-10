@@ -69,4 +69,6 @@
   not see it."
   [{:keys [status error]}]
   (and (= status :error)
-       (= (ex-cause error) :entity-not-found)))
+       (or (= (ex-cause error) :entity-not-found)
+           ;; withheld content, as the API reports it
+           (= (:type (ex-data error)) :client-entity-withheld))))

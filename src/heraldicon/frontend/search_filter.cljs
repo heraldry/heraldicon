@@ -165,6 +165,10 @@
           title]
          (when item
            [:div.filter-result-card-access
+            (when (:withheld item)
+              [:div.tag.private {:style {:width "0.9em"}
+                                 :title (tr :string.moderation/withheld)}
+               [:i.fas.fa-ban]])
             (when (= own-username username)
               [frontend.entity/access-tag (:access item)])])])
       [(if item

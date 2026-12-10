@@ -4,6 +4,7 @@
    [clojure.string :as str]
    [com.wsscode.async.async-cljs :refer [<?]]
    [heraldicon.entity.id :as id]
+   [heraldicon.entity.moderation :as moderation]
    [heraldicon.frontend.entity.action.copy-to-new :as copy-to-new]
    [heraldicon.frontend.entity.form :as form]
    [heraldicon.frontend.history.core :as history]
@@ -57,6 +58,18 @@
   (when @(rf/subscribe [::history/identifier-changed? form-db-path entity-id])
     (rf/dispatch-sync [::history/clear form-db-path entity-id])))
 
+(defn- withheld-notice [{:keys [category derived?]}]
+  [:div {:style {:padding "20px"
+                 :max-width "40em"
+                 :margin "auto"}}
+   [:h3 [:i.fas.fa-ban] " " [tr :string.moderation/withheld-title]]
+   [:p [tr (if derived?
+             :string.moderation/withheld-because-of-charge
+             :string.moderation/withheld-description)]]
+   (when-let [label (moderation/category-label category)]
+     [:p [tr :string.moderation/reason] ": " [tr label]])
+   [:p [:a {:href "/terms/"} [tr :string.terms/title]]]])
+
 (defn by-id-view [entity-id version component-fn]
   (let [entity-type (id/type-from-id entity-id)
         form-db-path (form/data-path entity-type)]
@@ -69,9 +82,10 @@
          [component-fn form-db-path]
          [status/loading]))
      :on-error (fn [error]
-                 (if (-> error ex-cause (= :entity-not-found))
-                   [status/not-found]
-                   [status/error-display]))]))
+                 (cond
+                   (-> error ex-cause (= :entity-not-found)) [status/not-found]
+                   (-> error ex-data :type (= :client-entity-withheld)) [withheld-notice (-> error ex-data :data)]
+                   :else [status/error-display]))]))
 
 (defn- load-new-entity-data [entity-type generate-data-fn target-path]
   (if @(rf/subscribe [::copy-to-new/copy-data entity-type])
@@ -143,7 +157,20 @@
                                                        data])
                                          (rf/dispatch [::message/set-error entity-type message]))))}]]]})))
 
-(defn latest-version-banner [entity-id version on-select]
+(defn- withheld-banner [entity-id]
+  (let [form-db-path (form/data-path (id/type-from-id entity-id))
+        {:keys [category derived?]} @(rf/subscribe [:get (conj form-db-path :withheld)])]
+    (when category
+      [:div.banner.warning
+       [:i.fas.fa-ban]
+       [:span
+        [tr (if derived?
+              :string.moderation/banner-withheld-because-of-charge
+              :string.moderation/banner-withheld)]
+        " "
+        [tr :string.moderation/reason] ": " [tr (moderation/category-label category)]]])))
+
+(defn- outdated-version-banner [entity-id version on-select]
   (when entity-id
     (when (not= version
                 @(rf/subscribe [::entity/latest-version entity-id]))
@@ -159,3 +186,9 @@
         " "
         [:a on-select
          [tr :string.banner/open-latest-version]]]])))
+
+(defn latest-version-banner [entity-id version on-select]
+  (when entity-id
+    [:<>
+     [withheld-banner entity-id]
+     [outdated-version-banner entity-id version on-select]]))

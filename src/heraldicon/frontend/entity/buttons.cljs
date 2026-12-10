@@ -6,6 +6,7 @@
    [heraldicon.frontend.entity.action.export-png :as export-png]
    [heraldicon.frontend.entity.action.export-svg :as export-svg]
    [heraldicon.frontend.entity.action.favorite :as favorite]
+   [heraldicon.frontend.entity.action.moderation :as moderation]
    [heraldicon.frontend.entity.action.save :as save]
    [heraldicon.frontend.entity.action.share :as share]
    [heraldicon.frontend.entity.form :as form]
@@ -32,7 +33,8 @@
               (export-png/action entity-type)
               (share/action entity-type)
               (copy-to-new/action entity-type)
-              (delete/action entity-type)])
+              (delete/action entity-type)
+              (moderation/action entity-type)])
      [:button.button {:style {:flex "initial"
                               :color "#777"
                               :margin-left "10px"}}
