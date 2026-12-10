@@ -154,7 +154,9 @@
         session-data @(rf/subscribe [::session/data])]
     (when (and @(rf/subscribe [::session/logged-in?])
                @(rf/subscribe [::entity/saved? form-db-path])
-               (not @(rf/subscribe [::entity/owned-by? form-db-path session-data])))
+               ;; admins may report their own content, to try out the flow
+               (or @(rf/subscribe [::session/admin?])
+                   (not @(rf/subscribe [::entity/owned-by? form-db-path session-data]))))
       {:title :string.moderation/report
        :icon "fas fa-flag"
        :handler #(rf/dispatch [::invoke :report entity-type])})))
