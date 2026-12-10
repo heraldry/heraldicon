@@ -205,6 +205,37 @@ p {
   max-width: 600px;
 }
 
+.terms-scroll-area {
+  max-height: 50vh;
+  overflow-y: auto;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+  border-radius: 5px;
+}
+
+.terms-scroll-content {
+  padding: 0 12px;
+}
+
+.terms-scroll-hint {
+  position: sticky;
+  bottom: 0;
+  height: 3.5em;
+  margin-top: -3.5em;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+  box-sizing: border-box;
+  color: #777;
+  background: linear-gradient(rgba(255, 255, 255, 0), #fff 75%);
+  pointer-events: none;
+}
+
+.dark .terms-scroll-hint {
+  color: #aaa;
+  background: linear-gradient(rgba(34, 34, 34, 0), #222 75%);
+}
+
 .modal.dialog.blazonry-editor-modal {
   max-width: none;
 }

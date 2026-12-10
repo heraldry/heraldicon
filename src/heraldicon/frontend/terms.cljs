@@ -9,6 +9,7 @@
    [heraldicon.frontend.title :as title]
    [heraldicon.frontend.user.session :as session]
    [re-frame.core :as rf]
+   [reagent.core :as r]
    [taoensso.timbre :as log]))
 
 (defn- text []
@@ -75,6 +76,25 @@
   (fn [{:keys [db]} _]
     {::accept [(session/data-from-db db)]}))
 
+(defn- scrollable-text
+  "The terms in a bordered box, with a hint at its bottom while there is more
+  to scroll to."
+  []
+  (let [at-end? (r/atom false)]
+    (fn []
+      [:div.terms-scroll-area
+       {:on-scroll (fn [event]
+                     (let [element (.-target event)]
+                       (reset! at-end? (<= (- (.-scrollHeight element)
+                                              (.-scrollTop element)
+                                              (.-clientHeight element))
+                                           8))))}
+       [:div.terms-scroll-content
+        [text]]
+       (when-not @at-end?
+         [:div.terms-scroll-hint
+          [:i.fas.fa-chevron-down]])])))
+
 (defn acceptance-prompt []
   (when @(rf/subscribe [::session/terms-acceptance-required?])
     [:<>
@@ -89,10 +109,7 @@
        [message/display ::id]
        [:p {:style {:margin-top 0}}
         [tr :string.terms/acceptance-prompt]]
-       [:div {:style {:max-height "50vh"
-                      :overflow-y "auto"
-                      :padding-right "10px"}}
-        [text]]
+       [scrollable-text]
        [:div {:style {:text-align "right"
                       :margin-top "10px"}}
         [:button.button {:style {:margin-right "5px"}
