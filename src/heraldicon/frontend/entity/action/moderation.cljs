@@ -106,7 +106,9 @@
           :style {:flex "initial"
                   :margin-left "10px"}
           :on-click #(rf/dispatch [::confirm action entity-type entity-id
-                                   (let [{:keys [category note]} @options]
+                                   ;; the API takes only plain values, no keywords
+                                   (let [{:keys [category note]} @options
+                                         category (name category)]
                                      (case action
                                        :withhold {:category category
                                                   :note note}
