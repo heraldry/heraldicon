@@ -13,8 +13,20 @@
 (def category?
   (set categories))
 
+;; what a reporter chooses from; the moderator decides the precise reason
+(def report-categories
+  [:offensive-or-extremist
+   :copyright-or-attribution
+   :spam
+   :other])
+
+(def report-category?
+  (set report-categories))
+
 (def category-label
-  {:banned-symbol :string.moderation.category/banned-symbol
+  {:offensive-or-extremist :string.moderation.category/offensive-or-extremist
+   :copyright-or-attribution :string.moderation.category/copyright-or-attribution
+   :banned-symbol :string.moderation.category/banned-symbol
    :extremist-context :string.moderation.category/extremist-context
    :hate-or-harassment :string.moderation.category/hate-or-harassment
    :copyright :string.moderation.category/copyright

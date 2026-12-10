@@ -1242,13 +1242,15 @@
     "withheld-success": "Content withheld.",
     "reinstated-success": "Content reinstated.",
     "category": {
+      "offensive-or-extremist": "Offensive or extremist content",
+      "copyright-or-attribution": "Copyright or attribution",
       "banned-symbol": "Symbol of a banned organisation",
       "extremist-context": "Extremist use of a symbol",
       "hate-or-harassment": "Hatred, violence or harassment",
       "copyright": "Copyright or licence infringement",
       "false-attribution": "False attribution",
       "spam": "Spam",
-      "other": "Does not fit the site"
+      "other": "Other"
     }
   },
   "terms": {

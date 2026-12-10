@@ -50,8 +50,11 @@
            (modal/stop-loading))))
       {})))
 
-(defn- confirm-content [_action _entity-type _entity-id]
-  (let [options (r/atom {:category (first moderation/categories)
+(defn- confirm-content [action _entity-type _entity-id]
+  (let [categories (if (= action :report)
+                     moderation/report-categories
+                     moderation/categories)
+        options (r/atom {:category (first categories)
                          :note ""})]
     (fn [action entity-type entity-id]
       [:div {:style {:width "25em"
@@ -78,7 +81,7 @@
                         ^{:key category}
                         [:option {:value (name category)}
                          (tr (moderation/category-label category))]))
-                 moderation/categories)]])
+                 categories)]])
        [:label {:for "moderation-note"
                 :style {:display "block"}}
         [tr (if (= action :report)
