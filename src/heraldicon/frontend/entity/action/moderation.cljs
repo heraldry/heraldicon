@@ -86,7 +86,8 @@
                 :style {:display "block"}}
         [tr (if (= action :report)
               :string.moderation/comment
-              :string.moderation/note)]]
+              :string.moderation/note)]
+        " (" [tr :string.moderation/optional] ")"]
        [:textarea {:id "moderation-note"
                    :rows 3
                    :style {:width "100%"

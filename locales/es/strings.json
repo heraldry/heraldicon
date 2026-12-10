@@ -1214,6 +1214,7 @@
     "reinstate-description": "El contenido vuelve a ser visible. Se avisa al autor por correo electrónico.",
     "report": "Denunciar",
     "comment": "Comentario",
+    "optional": "opcional",
     "report-description": "Denuncia contenido que infringe las normas de contenido.",
     "report-success": "Denuncia enviada. Recibirás un correo electrónico con la decisión.",
     "open-reports": "Denuncias abiertas",

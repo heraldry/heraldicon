@@ -1202,6 +1202,7 @@
     "reinstate-description": "Il contenuto torna visibile. L'autore viene avvisato via e-mail.",
     "report": "Segnala",
     "comment": "Commento",
+    "optional": "facoltativo",
     "report-description": "Segnala un contenuto che viola le regole sui contenuti.",
     "report-success": "Segnalazione inviata. Riceverai un'e-mail con la decisione.",
     "open-reports": "Segnalazioni aperte",

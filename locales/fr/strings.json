@@ -1218,6 +1218,7 @@
     "reinstate-description": "Le contenu redevient visible. L'auteur est prévenu par e-mail.",
     "report": "Signaler",
     "comment": "Commentaire",
+    "optional": "facultatif",
     "report-description": "Signalez un contenu qui enfreint les règles de contenu.",
     "report-success": "Signalement envoyé. Vous recevrez un e-mail avec la décision.",
     "open-reports": "Signalements ouverts",

@@ -1219,6 +1219,7 @@
     "reinstate-description": "Der Inhalt wird wieder sichtbar. Der Autor wird per E-Mail benachrichtigt.",
     "report": "Melden",
     "comment": "Kommentar",
+    "optional": "optional",
     "report-description": "Melde Inhalte, die gegen die Inhaltsregeln verstoßen.",
     "report-success": "Meldung gesendet. Du erhältst eine E-Mail mit der Entscheidung.",
     "open-reports": "Offene Meldungen",

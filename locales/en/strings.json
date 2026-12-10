@@ -1224,6 +1224,7 @@
     "reinstate-description": "The content becomes visible again. The author is notified by email.",
     "report": "Report",
     "comment": "Comment",
+    "optional": "optional",
     "report-description": "Report content that breaks the content rules.",
     "report-success": "Report sent. You will get an email with the decision.",
     "open-reports": "Open reports",
