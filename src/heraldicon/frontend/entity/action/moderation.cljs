@@ -150,13 +150,9 @@
          :handler #(rf/dispatch [::invoke :withhold entity-type])}))))
 
 (defn report-action [entity-type]
-  (let [form-db-path (form/data-path entity-type)
-        session-data @(rf/subscribe [::session/data])]
+  (let [form-db-path (form/data-path entity-type)]
     (when (and @(rf/subscribe [::session/logged-in?])
-               @(rf/subscribe [::entity/saved? form-db-path])
-               ;; admins may report their own content, to try out the flow
-               (or @(rf/subscribe [::session/admin?])
-                   (not @(rf/subscribe [::entity/owned-by? form-db-path session-data]))))
+               @(rf/subscribe [::entity/saved? form-db-path]))
       {:title :string.moderation/report
        :icon "fas fa-flag"
        :handler #(rf/dispatch [::invoke :report entity-type])})))
