@@ -1217,6 +1217,7 @@
     "withhold-description": "Un contenu retenu est masqué pour tous sauf les modérateurs. L'auteur est prévenu par e-mail.",
     "reinstate-description": "Le contenu redevient visible. L'auteur est prévenu par e-mail.",
     "report": "Signaler",
+    "reported": "Vous avez signalé ce contenu",
     "comment": "Commentaire",
     "optional": "facultatif",
     "report-description": "Signalez un contenu qui enfreint les règles de contenu.",

@@ -344,6 +344,7 @@
     "withhold-description": "O conteúdo retido fica oculto para todos exceto os moderadores. O autor é avisado por e-mail.",
     "reinstate-description": "O conteúdo volta a ficar visível. O autor é avisado por e-mail.",
     "report": "Denunciar",
+    "reported": "Já denunciou este conteúdo",
     "comment": "Comentário",
     "optional": "opcional",
     "report-description": "Denuncie conteúdo que viola as regras de conteúdo.",

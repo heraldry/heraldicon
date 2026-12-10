@@ -30,6 +30,8 @@
                                                   :report :report-entity)
                                                 (assoc options :id entity-id)
                                                 session))]
+           (when (= action :report)
+             (rf/dispatch-sync [:set (conj form-db-path :reported?) true]))
            (when (not= action :report)
              (rf/dispatch-sync [:set (conj form-db-path :withheld) withheld])
              ;; other views fetch the entity again and get its new state
@@ -157,13 +159,18 @@
   (let [form-db-path (form/data-path entity-type)]
     (when (and @(rf/subscribe [::session/logged-in?])
                @(rf/subscribe [::entity/saved? form-db-path]))
-      {:title :string.moderation/report
-       :icon "fas fa-flag"
-       :handler #(rf/dispatch [::invoke :report entity-type])})))
+      (if @(rf/subscribe [:get (conj form-db-path :reported?)])
+        {:title :string.moderation/reported
+         :icon "fas fa-flag"
+         :disabled? true}
+        {:title :string.moderation/report
+         :icon "fas fa-flag"
+         :handler #(rf/dispatch [::invoke :report entity-type])}))))
 
-(defn- icon-button [{:keys [title icon handler]} class]
+(defn- icon-button [{:keys [title icon handler disabled?]} class]
   [:button.button.moderation {:type "button"
                               :class class
+                              :disabled disabled?
                               :style {:flex "initial"
                                       :margin-right "5px"}
                               :title (tr title)
@@ -178,7 +185,8 @@
         moderate (action entity-type)]
     [:<>
      (when report
-       [icon-button report nil])
+       [icon-button report (when (:disabled? report)
+                             "reported")])
      (when moderate
        [icon-button moderate (when (:destructive? moderate)
                                "withhold")])]))

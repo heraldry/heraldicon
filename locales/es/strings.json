@@ -1213,6 +1213,7 @@
     "withhold-description": "El contenido retenido queda oculto para todos excepto los moderadores. Se avisa al autor por correo electrónico.",
     "reinstate-description": "El contenido vuelve a ser visible. Se avisa al autor por correo electrónico.",
     "report": "Denunciar",
+    "reported": "Ya lo has denunciado",
     "comment": "Comentario",
     "optional": "opcional",
     "report-description": "Denuncia contenido que infringe las normas de contenido.",

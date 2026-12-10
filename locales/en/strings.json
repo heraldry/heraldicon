@@ -1223,6 +1223,7 @@
     "withhold-description": "Withheld content is hidden from everyone but moderators. The author is notified by email.",
     "reinstate-description": "The content becomes visible again. The author is notified by email.",
     "report": "Report",
+    "reported": "You reported this",
     "comment": "Comment",
     "optional": "optional",
     "report-description": "Report content that breaks the content rules.",

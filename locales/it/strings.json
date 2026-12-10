@@ -1201,6 +1201,7 @@
     "withhold-description": "Un contenuto trattenuto è nascosto a tutti tranne che ai moderatori. L'autore viene avvisato via e-mail.",
     "reinstate-description": "Il contenuto torna visibile. L'autore viene avvisato via e-mail.",
     "report": "Segnala",
+    "reported": "Hai già segnalato questo contenuto",
     "comment": "Commento",
     "optional": "facoltativo",
     "report-description": "Segnala un contenuto che viola le regole sui contenuti.",

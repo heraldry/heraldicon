@@ -1218,6 +1218,7 @@
     "withhold-description": "Zurückgehaltene Inhalte sind für alle außer Moderatoren verborgen. Der Autor wird per E-Mail benachrichtigt.",
     "reinstate-description": "Der Inhalt wird wieder sichtbar. Der Autor wird per E-Mail benachrichtigt.",
     "report": "Melden",
+    "reported": "Du hast das gemeldet",
     "comment": "Kommentar",
     "optional": "optional",
     "report-description": "Melde Inhalte, die gegen die Inhaltsregeln verstoßen.",

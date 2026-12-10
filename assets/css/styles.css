@@ -905,8 +905,13 @@ span.tutorial-highlight {
 }
 
 .button.moderation:hover,
-.button.moderation.withhold {
+.button.moderation.withhold,
+.button.moderation.reported {
   color: #e55;
+}
+
+.button.moderation.reported {
+  cursor: default;
 }
 
 .button.favorite {
