@@ -1053,6 +1053,9 @@
       "all-source-fields-required": "Tous les champs source requis pour les travaux dérivés.",
       "license-required-for-public-objects": "Licence requise pour les objets publics."
     },
+    "charge": {
+      "blocked": "Cette charge a été bloquée. Retirez-la pour que les armes redeviennent visibles pour les autres."
+    },
     "partition": {
       "barry-should-have-even-number-of-fields": "Le fascé doit avoir un nombre pair de champs, pour un nombre impair utilisez des fasces.",
       "bendy-should-have-even-number-of-fields": "Le bandé et le barré doivent avoir un nombre pair de champs, pour un nombre impair utilisez des bandes ou des barres.",

@@ -1054,6 +1054,9 @@
       "all-source-fields-required": "Alle Felder für die Quelle müssen ausgefüllt sein für abgeleitete Arbeit.",
       "license-required-for-public-objects": "Lizenz benötigt für öffentliche Objekte."
     },
+    "charge": {
+      "blocked": "Diese Wappenfigur wurde gesperrt. Entferne sie, damit das Wappen für andere wieder sichtbar wird."
+    },
     "partition": {
       "barry-should-have-even-number-of-fields": "Das Feld sollte in eine gerade Zahl von Felder geteilt sein, für ungerade Anzahl sollten Balken benutzt werden.",
       "bendy-should-have-even-number-of-fields": "Das Feld sollte in eine gerade Zahl von Felder geteilt sein, für ungerade Anzahl sollten Schrägbalken benutzt werden.",

@@ -1037,6 +1037,9 @@
       "all-source-fields-required": "Tutti i campi di origine per il lavoro derivato.",
       "license-required-for-public-objects": "Licenza necessaria per oggetti pubblici."
     },
+    "charge": {
+      "blocked": "Questa figura è stata bloccata. Rimuovila per rendere lo stemma di nuovo visibile agli altri."
+    },
     "partition": {
       "barry-should-have-even-number-of-fields": "La fascia dovrebbe avere un numero pari di campi, per un numero dispari usare le barrette.",
       "bendy-should-have-even-number-of-fields": "Le cotisse dovrebbero avere un numero pari di campi, per un numero dispari usa le sbarre.",

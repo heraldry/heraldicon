@@ -70,6 +70,7 @@
            {:default url
             :selected url})
    :validation (validation/validate-charge context)
+   :struck-through? (validation/charge-blocked? context)
    :draggable? ((some-fn component? element? charge-group?)
                 (:path context))
    :drop-options-fn drag/drop-options

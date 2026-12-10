@@ -1053,6 +1053,9 @@
       "all-source-fields-required": "Todos los campos de fuentes son necesarios para el trabajo derivado.",
       "license-required-for-public-objects": "Licencia requerida para objetos públicos."
     },
+    "charge": {
+      "blocked": "Esta carga ha sido bloqueada. Quítala para que las armas vuelvan a ser visibles para los demás."
+    },
     "partition": {
       "barry-should-have-even-number-of-fields": "El fajado debe tener un número par de campos, por un número impar de barras.",
       "bendy-should-have-even-number-of-fields": "El bandado debe tener un número par de campos, por un número impar de bandas.",

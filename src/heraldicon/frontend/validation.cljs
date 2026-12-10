@@ -175,6 +175,21 @@
          (filter identity)
          sort-validations)))
 
+(defn- validate-charge-blocked
+  "A blocked charge keeps the arms hidden from other users until it is removed."
+  [{:keys [load-charge-data] :as context}]
+  (let [variant (interface/get-raw-data (c/++ context :variant))
+        {:keys [status error]} (when (and variant
+                                          load-charge-data)
+                                 (load-charge-data variant))]
+    (when (and (= status :error)
+               (= (:type (ex-data error)) :client-entity-withheld))
+      [{:level :error
+        :message :string.validation.charge/blocked}])))
+
+(defn charge-blocked? [context]
+  (boolean (seq (validate-charge-blocked context))))
+
 ;; TODO: probably a bug, this derefs subscriptions inside the subscription building function
 (defn validate-charge [context]
   (let [field-context (c/++ context :field)
@@ -188,7 +203,8 @@
                                :heraldry/semy (c/-- parent-semy-context 2)
                                (c/-- context 2))
         main-validation (validate-tinctures field-context parent-field-context (c/++ context :fimbriation))]
-    (sort-validations (second main-validation))))
+    (sort-validations (concat (validate-charge-blocked context)
+                              (second main-validation)))))
 
 (defn validate-cottise [context]
   (let [field-context (c/++ context :field)

@@ -53,6 +53,9 @@
   },
   "validation": {
     "attribution": {},
+    "charge": {
+      "blocked": "Esta figura foi bloqueada. Remova-a para que as armas voltem a ficar visíveis para os outros."
+    },
     "partition": {},
     "rule-of-tincture": {}
   },

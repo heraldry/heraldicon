@@ -1059,6 +1059,9 @@
       "all-source-fields-required": "All source fields required for derivative work.",
       "license-required-for-public-objects": "License required for public objects."
     },
+    "charge": {
+      "blocked": "This charge has been blocked. Remove it to make the arms visible to others again."
+    },
     "partition": {
       "barry-should-have-even-number-of-fields": "Barry should have an even number of fields, for an odd number use bars.",
       "bendy-should-have-even-number-of-fields": "Bendy should have an even number of fields, for an odd number use bends.",

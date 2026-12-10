@@ -151,6 +151,7 @@
                 buttons
                 annotation
                 validation
+                struck-through?
                 icon
                 editable-path
                 draggable?
@@ -271,7 +272,10 @@
         (if (and (= extra :second)
                  editing-node?)
           [node-name-input identifier editable-path]
-          [tr title])
+          (if struck-through?
+            [:span {:style {:text-decoration "line-through"}}
+             [tr title]]
+            [tr title]))
 
         annotation
 
