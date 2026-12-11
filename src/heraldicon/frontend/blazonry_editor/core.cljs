@@ -1,7 +1,9 @@
 (ns heraldicon.frontend.blazonry-editor.core
   (:require
    [clojure.walk :as walk]
+   [com.wsscode.async.async-cljs :refer [<? go-catch]]
    [heraldicon.context :as c]
+   [heraldicon.frontend.api :as api]
    [heraldicon.frontend.auto-complete :as auto-complete]
    [heraldicon.frontend.blazonry-editor.editor :as editor]
    [heraldicon.frontend.blazonry-editor.help :as help]
@@ -10,12 +12,13 @@
    [heraldicon.frontend.context :as context]
    [heraldicon.frontend.language :refer [tr]]
    [heraldicon.frontend.modal :as modal]
-   [heraldicon.frontend.repository.entity-list :as entity-list]
    [heraldicon.frontend.tooltip :as tooltip]
+   [heraldicon.frontend.user.session :as session]
    [heraldicon.heraldry.template :as template]
    [heraldicon.interface :as interface]
    [heraldicon.reader.blazonry.result :as result]
-   [re-frame.core :as rf]))
+   [re-frame.core :as rf]
+   [taoensso.timbre :as log]))
 
 (def ^:private hdn-path
   (conj shared/blazonry-editor-path :hdn))
@@ -51,9 +54,24 @@
                                     merge {:escutcheon escutcheon
                                            :outline? true})))))
 
+(rf/reg-fx ::fetch-charge-variants
+  (fn [session]
+    (go-catch
+     (try
+       (rf/dispatch [::parser/update (:variants (<? (api/call :fetch-charge-variants {} session)))])
+       (catch :default e
+         (log/error e "fetch charge variants error"))))))
+
+;; the charge types and charges the parser knows; kept for the browser session
+(rf/reg-event-fx ::load-charge-variants
+  (fn [{:keys [db]} _]
+    (if (parser/loaded? db)
+      {}
+      {::fetch-charge-variants (session/data-from-db db)})))
+
 (defn open [context]
   (rf/dispatch-sync [::editor/clear])
-  (rf/dispatch [::entity-list/load-if-absent :heraldicon.entity.type/charge #(rf/dispatch [::parser/update %])])
+  (rf/dispatch [::load-charge-variants])
   (rf/dispatch-sync [::set-hdn-escutcheon context])
   (modal/create
    [:div

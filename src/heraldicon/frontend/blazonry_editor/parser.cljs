@@ -17,12 +17,15 @@
   (conj shared/blazonry-editor-path :status))
 
 (rf/reg-event-db ::update
-  (fn [db [_ charges]]
+  (fn [db [_ variants]]
     (cond-> db
       (-> db
-          (get-in (conj parser-path :charges))
-          (not= charges)) (assoc-in parser-path {:charges charges
-                                                 :parser (parser/generate charges)}))))
+          (get-in (conj parser-path :variants))
+          (not= variants)) (assoc-in parser-path {:variants variants
+                                                  :parser (parser/generate variants)}))))
+
+(defn loaded? [db]
+  (some? (get-in db (conj parser-path :variants))))
 
 (defn parse-blazonry [blazon parser]
   (try

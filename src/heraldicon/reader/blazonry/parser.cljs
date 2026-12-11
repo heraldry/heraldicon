@@ -110,7 +110,8 @@
 
 (defn variant-sort-key
   "Ranks the charges of one charge type; a blazon gets the first that matches
-  its attitude and facing."
+  its attitude and facing. The backend builds the variants for `generate`
+  with it."
   [charge]
   [(if (-> charge :username (= "heraldicon"))
      0
@@ -135,12 +136,13 @@
    (-> charge :data :attributes count)
    (:id charge)])
 
-(defn generate [charges]
-  (let [charge-type-map (into {}
-                              (map (fn [[key value]]
-                                     [key (sort-by variant-sort-key value)]))
-                              (group-by #(some-> % :data :charge-type)
-                                        charges))
+(defn generate
+  "The parser that knows the given charge types. `variants` maps a charge type
+  to the charges a blazon can resolve to, best first, each with :id, :version
+  and optionally :attitude and :facing, as the API call fetch-charge-variants
+  returns them."
+  [variants]
+  (let [charge-type-map variants
         charge-type-id (atom 0)
         charge-type-id-map (atom {})
         mount-special-types #{"mount" "trimount"}
