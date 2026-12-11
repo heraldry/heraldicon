@@ -29,7 +29,9 @@
     [:li "Content that promotes hatred against groups of people, glorifies violence or crimes, or "
      "harasses or mocks individuals."]
     [:li "Content that infringes copyright or a licence, or that carries a false attribution."]
-    [:li "Spam."]]
+    [:li "Spam."]
+    [:li "Pornographic content: depictions of sexual acts and sexualised nudity. Nudity as "
+     "heraldry has always shown it is permitted."]]
    [:p "The examples are not exhaustive. The operator decides at his discretion whether content "
     "fits the site."]
 

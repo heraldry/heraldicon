@@ -8,6 +8,7 @@
    :copyright
    :false-attribution
    :spam
+   :pornography
    :other])
 
 (def category?
@@ -18,6 +19,7 @@
   [:offensive-or-extremist
    :copyright-or-attribution
    :spam
+   :pornography
    :other])
 
 (def report-category?
@@ -32,4 +34,5 @@
    :copyright :string.moderation.category/copyright
    :false-attribution :string.moderation.category/false-attribution
    :spam :string.moderation.category/spam
+   :pornography :string.moderation.category/pornography
    :other :string.moderation.category/other})
