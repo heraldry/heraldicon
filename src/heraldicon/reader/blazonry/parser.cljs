@@ -108,32 +108,37 @@
                   (assoc :charge-other-type charge-other-type-rule)
                   (merge charge-type-rule-definitions))))))
 
+(defn variant-sort-key
+  "Ranks the charges of one charge type; a blazon gets the first that matches
+  its attitude and facing."
+  [charge]
+  [(if (-> charge :username (= "heraldicon"))
+     0
+     1)
+   (if (-> charge :access (= :public))
+     0
+     1)
+   (cond
+     (-> charge :name str/lower-case (str/includes? "ww")) 0
+     (-> charge :name str/lower-case (str/includes? "sodacan")) 1
+     :else 2)
+   (case (-> charge :data :attitude)
+     :none [0 :_]
+     :rampant [1 :_]
+     nil [2 :_]
+     [3 (-> charge :data :attitude)])
+   (case (-> charge :data :facing)
+     :none [0 :_]
+     :to-dexter [1 :_]
+     nil [2 :_]
+     [3 (-> charge :data :facing)])
+   (-> charge :data :attributes count)
+   (:id charge)])
+
 (defn generate [charges]
   (let [charge-type-map (into {}
                               (map (fn [[key value]]
-                                     [key (sort-by (fn [charge]
-                                                     [(if (-> charge :username (= "heraldicon"))
-                                                        0
-                                                        1)
-                                                      (if (-> charge :access (= :public))
-                                                        0
-                                                        1)
-                                                      (cond
-                                                        (-> charge :name str/lower-case (str/includes? "ww")) 0
-                                                        (-> charge :name str/lower-case (str/includes? "sodacan")) 1
-                                                        :else 2)
-                                                      (case (-> charge :data :attitude)
-                                                        :none [0 :_]
-                                                        :rampant [1 :_]
-                                                        nil [2 :_]
-                                                        [3 (-> charge :data :attitude)])
-                                                      (case (-> charge :data :facing)
-                                                        :none [0 :_]
-                                                        :to-dexter [1 :_]
-                                                        nil [2 :_]
-                                                        [3 (-> charge :data :facing)])
-                                                      (-> charge :data :attributes count)
-                                                      (:id charge)]) value)]))
+                                     [key (sort-by variant-sort-key value)]))
                               (group-by #(some-> % :data :charge-type)
                                         charges))
         charge-type-id (atom 0)
