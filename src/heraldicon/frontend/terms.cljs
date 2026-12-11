@@ -33,9 +33,9 @@
     [:li "Pornographic content: depictions of sexual acts and sexualised nudity. Nudity as "
      "heraldry has always shown it is permitted."]]
    [:p "The operator may exempt an established emblem, for instance of a state or a religious "
-    "community, that contains such a symbol as a minor part, when nothing in the content or its "
-    "context points to National Socialist use. He decides case by case, and no claim to an "
-    "exemption exists."]
+    "community, that contains such a symbol as a minor part, or a religious symbol in its "
+    "traditional form, when nothing in the content or its context points to National Socialist "
+    "use. He decides case by case, and no claim to an exemption exists."]
    [:p "The examples are not exhaustive. The operator decides at his discretion whether content "
     "fits the site."]
 
