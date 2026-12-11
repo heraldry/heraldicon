@@ -8,5 +8,7 @@
 ;; Permissions are stored with the user, see users.permissions:
 ;; :read-all-charges - read every charge, also other users' private ones
 ;; :bulk-report - report without the hourly limit and without decision emails
+;; :block - block and unblock content
+;; :read-all-texts - read the names and texts of every entity, also private ones
 (defn permission? [user permission]
   (contains? (:permissions user) permission))
