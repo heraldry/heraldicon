@@ -22,7 +22,7 @@
    [:ol
     [:li "Symbols of National Socialist organisations and their imitations, in any form, "
      "orientation or context. This includes the swastika, SS runes and the SS death's head. "
-     "No exception exists for historical, religious or fictional use."]
+     "Historical, religious or fictional use is no exception."]
     [:li "Symbols of other organisations banned in Germany."]
     [:li "Symbols that also have an innocent heraldic history, such as the Wolfsangel, the Othala "
      "rune or the Celtic cross, when the design or its context points to extremist use."]
@@ -32,6 +32,10 @@
     [:li "Spam."]
     [:li "Pornographic content: depictions of sexual acts and sexualised nudity. Nudity as "
      "heraldry has always shown it is permitted."]]
+   [:p "The operator may exempt an established emblem, for instance of a state or a religious "
+    "community, that contains such a symbol as a minor part, when nothing in the content or its "
+    "context points to National Socialist use. He decides case by case, and no claim to an "
+    "exemption exists."]
    [:p "The examples are not exhaustive. The operator decides at his discretion whether content "
     "fits the site."]
 
