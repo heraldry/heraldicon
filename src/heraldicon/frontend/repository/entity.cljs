@@ -6,7 +6,6 @@
    [heraldicon.frontend.api :as api]
    [heraldicon.frontend.entity.action.favorite :as favorite]
    [heraldicon.frontend.repository.core :as repository]
-   [heraldicon.frontend.repository.entity-list :as-alias entity-list]
    [heraldicon.frontend.repository.query :as query]
    [heraldicon.frontend.user.session :as session]
    [re-frame.core :as rf]
@@ -69,15 +68,14 @@
     ;; rather than the latest one a list or an earlier fetch has seen
     (update-in db db-path-latest-versions dissoc entity-id)))
 
-(rf/reg-event-fx ::store
-  (fn [{:keys [db]} [_ {:keys [id version favorite-count is-user-favorite] :as entity}]]
-    {:db (-> db
-             (assoc-in (entity-path id version) {:status :done
-                                                 :entity entity})
-             (update-latest-versions [entity])
-             (favorite/set-favorite-count id favorite-count)
-             (favorite/set-is-user-favorite id is-user-favorite))
-     :fx [[:dispatch [::entity-list/update entity]]]}))
+(rf/reg-event-db ::store
+  (fn [db [_ {:keys [id version favorite-count is-user-favorite] :as entity}]]
+    (-> db
+        (assoc-in (entity-path id version) {:status :done
+                                            :entity entity})
+        (update-latest-versions [entity])
+        (favorite/set-favorite-count id favorite-count)
+        (favorite/set-is-user-favorite id is-user-favorite))))
 
 (rf/reg-event-db ::store-error
   (fn [db [_ entity-id version error]]

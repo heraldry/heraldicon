@@ -10,7 +10,6 @@
    [heraldicon.frontend.repository.entity :as repository.entity]
    [heraldicon.frontend.repository.entity-for-editing :as entity-for-editing]
    [heraldicon.frontend.repository.entity-for-rendering :as entity-for-rendering]
-   [heraldicon.frontend.repository.entity-list :as entity-list]
    [heraldicon.frontend.repository.entity-search :as entity-search]
    [heraldicon.frontend.user.session :as session]
    [re-frame.core :as rf]
@@ -72,7 +71,6 @@
                                                               session))
                transferred? (= status :transferred)]
            (modal/stop-loading)
-           (rf/dispatch-sync [::entity-list/remove entity-type entity-id])
            (rf/dispatch-sync [::entity-search/remove entity-type entity-id])
            (rf/dispatch-sync [::repository.entity/invalidate-entities invalidated-ids])
            (rf/dispatch-sync [::entity-for-rendering/invalidate-entities invalidated-ids])
