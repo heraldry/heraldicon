@@ -41,6 +41,9 @@
     [:li "A second violation leads to a final warning."]
     [:li "A further violation leads to a ban of the account."]
     [:li "A severe or evidently deliberate violation leads to a ban without warning."]]
+   [:p "These rules took effect in December 2026, and existing content is being checked against "
+    "them. Content uploaded before then is blocked if it breaks the rules, but the block does not "
+    "count as a violation. Nobody is warned or banned for content that predates the rules."]
    [:p "A ban does not remove a user's other content. Banned users can still ask for deletion of "
     "their account and data."]
 
