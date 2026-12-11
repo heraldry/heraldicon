@@ -15,6 +15,7 @@
    [heraldicon.frontend.repository.entity :as entity]
    [heraldicon.frontend.repository.entity-for-editing :as entity-for-editing]
    [heraldicon.frontend.status :as status]
+   [heraldicon.frontend.user.session :as session]
    [heraldicon.localization.string :as string]
    [re-frame.core :as rf]
    [reitit.frontend.easy :as reife]))
@@ -58,14 +59,17 @@
   (when @(rf/subscribe [::history/identifier-changed? form-db-path entity-id])
     (rf/dispatch-sync [::history/clear form-db-path entity-id])))
 
-(defn- withheld-notice [{:keys [category derived?]}]
+(defn- withheld-notice [{:keys [category derived? owner-banned?]}]
   [:div {:style {:padding "20px"
                  :max-width "40em"
                  :margin "auto"}}
-   [:h3 [:i.fas.fa-ban] " " [tr :string.moderation/withheld-title]]
-   [:p [tr (if derived?
-             :string.moderation/withheld-because-of-charge
-             :string.moderation/withheld-description)]]
+   [:h3 [:i.fas.fa-ban] " " [tr (if owner-banned?
+                                  :string.moderation/owner-banned-title
+                                  :string.moderation/withheld-title)]]
+   [:p [tr (cond
+             owner-banned? :string.moderation/owner-banned-description
+             derived? :string.moderation/withheld-because-of-charge
+             :else :string.moderation/withheld-description)]]
    (when-let [label (moderation/category-label category)]
      [:p [tr :string.moderation/reason] ": " [tr label]])
    [:p [:a {:href "/terms/"} [tr :string.terms/title]]]])
@@ -78,9 +82,13 @@
     [status/default
      (rf/subscribe [::entity-for-editing/data entity-id version])
      (fn [_]
-       (if version
-         [component-fn form-db-path]
-         [status/loading]))
+       (cond
+         (not version) [status/loading]
+         ;; a banned user's charges and ribbons still load, other users' arms
+         ;; render them; their own pages show the notice
+         (and @(rf/subscribe [:get (conj form-db-path :owner-banned?)])
+              (not @(rf/subscribe [::session/admin?]))) [withheld-notice {:owner-banned? true}]
+         :else [component-fn form-db-path]))
      :on-error (fn [error]
                  (cond
                    (-> error ex-cause (= :entity-not-found)) [status/not-found]
@@ -159,16 +167,22 @@
 
 (defn- withheld-banner [entity-id]
   (let [form-db-path (form/data-path (id/type-from-id entity-id))
-        {:keys [category derived?]} @(rf/subscribe [:get (conj form-db-path :withheld)])]
-    (when category
-      [:div.banner.warning
-       [:i.fas.fa-ban]
-       [:span
-        [tr (if derived?
-              :string.moderation/banner-withheld-because-of-charge
-              :string.moderation/banner-withheld)]
-        " "
-        [tr :string.moderation/reason] ": " [tr (moderation/category-label category)]]])))
+        {:keys [category derived?]} @(rf/subscribe [:get (conj form-db-path :withheld)])
+        owner-banned? @(rf/subscribe [:get (conj form-db-path :owner-banned?)])]
+    [:<>
+     (when owner-banned?
+       [:div.banner.warning
+        [:i.fas.fa-ban]
+        [:span [tr :string.moderation/banner-owner-banned]]])
+     (when category
+       [:div.banner.warning
+        [:i.fas.fa-ban]
+        [:span
+         [tr (if derived?
+               :string.moderation/banner-withheld-because-of-charge
+               :string.moderation/banner-withheld)]
+         " "
+         [tr :string.moderation/reason] ": " [tr (moderation/category-label category)]]])]))
 
 (defn- outdated-version-banner [entity-id version on-select]
   (when entity-id

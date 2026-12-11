@@ -26,6 +26,10 @@
     (assoc-in db (user-path username) {:status :error
                                        :error error})))
 
+(rf/reg-event-db ::invalidate
+  (fn [db [_ username]]
+    (update-in db db-path-user dissoc username)))
+
 (defn- fetch [username session]
   (go
     (let [query-id [::fetch username session]]
