@@ -218,6 +218,19 @@
   color: #5ba6d0;
 }
 
+.dark .charge-upgrade-indicator {
+  color: #8c8;
+}
+
+.dark .ui-setting .charge-upgrade-indicator {
+  background-color: rgba(34, 34, 34, 0.85);
+}
+
+.dark .ui-setting .charge-upgrade-indicator:hover {
+  color: #222;
+  background-color: #8c8;
+}
+
 .dark .ui-tree .selected {
   color: #5ba6d0;
 }

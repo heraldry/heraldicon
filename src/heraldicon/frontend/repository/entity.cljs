@@ -136,3 +136,16 @@
        (repository/async-query-data (entity-path entity-id version)
                                     (partial fetch entity-id version session)
                                     :on-loaded on-loaded)))))
+
+(rf/reg-sub-raw ::newer-version
+  ;; The newer version counts only once it has loaded: the latest version of
+  ;; someone else's charge may be private or blocked.
+  (fn [_app-db [_ entity-id version]]
+    (reaction
+     (let [latest-version @(rf/subscribe [::latest-version entity-id])]
+       (when (and (pos-int? version)
+                  latest-version
+                  (< version latest-version))
+         (let [{:keys [status entity]} @(rf/subscribe [::data entity-id latest-version])]
+           (when (= status :done)
+             entity)))))))

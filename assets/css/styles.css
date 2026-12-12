@@ -1151,6 +1151,29 @@ span.tutorial-highlight {
   vertical-align: middle;
 }
 
+.charge-upgrade-indicator {
+  color: #4a4;
+}
+
+.ui-tree .node-name .charge-upgrade-indicator {
+  margin-left: 0.3em;
+  font-size: 0.9em;
+}
+
+.ui-setting .charge-upgrade-indicator {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  padding: 1px 2px;
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.85);
+}
+
+.ui-setting .charge-upgrade-indicator:hover {
+  color: #fff;
+  background-color: #4a4;
+}
+
 .node-highlighted {
   color: #e58a39 !important;
   stroke: #e58a39 !important;

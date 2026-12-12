@@ -9,6 +9,7 @@
    [heraldicon.frontend.js-event :as js-event]
    [heraldicon.frontend.language :refer [tr]]
    [heraldicon.frontend.macros :as macros]
+   [heraldicon.frontend.repository.entity :as repository.entity]
    [heraldicon.frontend.tooltip :as tooltip]
    [heraldicon.heraldry.charge.options :as charge.options]
    [heraldicon.interface :as interface]
@@ -49,6 +50,47 @@
          :height 120)
         (str "/svg/charge-type-" (name value) "-unselected.svg")))))
 
+(defn- variant-changes [{:keys [id version data]}]
+  (merge {:type :heraldry.charge.type/other
+          :variant {:id id
+                    :version version}
+          :attitude nil
+          :facing nil}
+         (select-keys data [:attitude :facing])))
+
+(defn- newer-version
+  "The latest version of the charge, if the context uses an older one."
+  [context]
+  (let [{:keys [id version]} (interface/get-raw-data (c/++ context :variant))]
+    (when (string? id)
+      @(rf/subscribe [::repository.entity/newer-version id version]))))
+
+(defn- upgrade-handler [context charge]
+  (js-event/handled #(rf/dispatch [::update (:path context) (variant-changes charge)])))
+
+(defn upgrade-indicator
+  "Marks a charge that has a newer version. With :upgrade? true a click upgrades the charge."
+  [context & {:keys [upgrade?]}]
+  (when-let [charge (newer-version context)]
+    [:i.fas.fa-angle-double-up.charge-upgrade-indicator
+     (if upgrade?
+       {:class "clickable"
+        :title (tr :string.banner/newer-charge-version-click)
+        :on-click (upgrade-handler context charge)}
+       {:title (tr :string.banner/newer-charge-version)})]))
+
+(defn- upgrade-banner [context]
+  (when-let [charge (newer-version context)]
+    [:div.banner.success {:style {:margin-bottom "10px"}}
+     [:i.fas.fa-angle-double-up]
+     ;; the span keeps the text inline, flex would drop the whitespace before the link
+     [:span
+      [tr :string.banner/newer-charge-version]
+      " "
+      [:a {:href "#"
+           :on-click (upgrade-handler context charge)}
+       [tr :string.banner/upgrade-charge-version]]]]))
+
 (defn- choice-preview [context]
   (let [variant-context (c/++ context :variant)
         variant (interface/get-raw-data variant-context)
@@ -68,7 +110,8 @@
                               :right 0
                               :bottom 0
                               :max-width "100%"
-                              :max-height "100%"}}]]))
+                              :max-height "100%"}}]
+     [upgrade-indicator context :upgrade? true]]))
 
 (defmethod element/element :ui.element/charge-variant-select [context]
   (when-let [option (interface/get-options context)]
@@ -95,6 +138,7 @@
                   :top "10vh"
                   :height "80vh"}}
          [:div
+          [upgrade-banner charge-context]
           (into [:<>]
                 (map (fn [[display-name key]]
                        ^{:key key}
@@ -102,20 +146,13 @@
                                                                                                    (not variant))]))
                 choices)
           [charge-select/list-charges
-           (fn [{:keys [id version data]}]
+           (fn [{:keys [id] :as charge}]
              {:href (reife/href :route.charge.details/by-id {:id (id/for-url id)})
               :on-click (fn [event]
                           (doto event
                             .preventDefault
                             .stopPropagation)
-                          (rf/dispatch [::update
-                                        (:path charge-context)
-                                        (merge {:type :heraldry.charge.type/other
-                                                :variant {:id id
-                                                          :version version}
-                                                :attitude nil
-                                                :facing nil}
-                                               (select-keys data [:attitude :facing]))]))})
+                          (rf/dispatch [::update (:path charge-context) (variant-changes charge)]))})
            {:selected-item variant
             :favour-heraldicon? true
             :initial-sorting-mode :favorites
