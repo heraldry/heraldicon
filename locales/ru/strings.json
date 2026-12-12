@@ -1216,7 +1216,7 @@
     "content": "Материал",
     "author": "Автор",
     "reporter": "Заявитель",
-    "moderator": "Модератор",
+    "by": "Кем",
     "action": "Действие",
     "date": "Дата",
     "deleted-content": "удалено",

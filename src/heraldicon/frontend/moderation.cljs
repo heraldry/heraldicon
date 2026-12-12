@@ -75,14 +75,26 @@
     [:a {:href (str "/users/" username)}
      username]))
 
+(defn- reason [category]
+  (when-let [label (moderation/category-label category)]
+    [:span {:title (tr label)
+            :style {:cursor "help"}}
+     (name category)]))
+
+(defn- free-text [text]
+  (when-not (str/blank? text)
+    [:div {:style {:white-space "normal"
+                   :min-width "15em"}}
+     text]))
+
 (def ^:private cell-style
-  {:padding "4px 10px 4px 0"
+  {:padding "4px 16px 4px 0"
    :vertical-align "top"
-   :text-align "left"})
+   :text-align "left"
+   :white-space "nowrap"})
 
 (defn- table [headers rows]
-  [:table {:style {:border-collapse "collapse"
-                   :width "100%"}}
+  [:table {:style {:border-collapse "collapse"}}
    [:thead
     (into [:tr]
           (map (fn [header]
@@ -111,8 +123,8 @@
               :cells [(date created-at)
                       [entity-link report]
                       [user-link entity-owner]
-                      [tr (moderation/category-label category)]
-                      comment
+                      [reason category]
+                      [free-text comment]
                       [user-link reporter]
                       [:button.button {:type "button"
                                        :on-click #(rf/dispatch [::dismiss id])}
@@ -135,7 +147,7 @@
      [table
       [:string.moderation/date :string.moderation/action :string.moderation/content
        :string.moderation/author :string.moderation/reason :string.moderation/note
-       :string.moderation/moderator]
+       :string.moderation/by]
       (map (fn [{:keys [id created-at action username category note moderator] :as item}]
              {:key id
               :cells [(date created-at)
@@ -145,9 +157,8 @@
                         (name action))
                       [entity-link item]
                       [user-link username]
-                      (when-let [label (moderation/category-label category)]
-                        [tr label])
-                      note
+                      [reason category]
+                      [free-text note]
                       moderator]})
            items)])])
 
@@ -158,9 +169,7 @@
     (let [data @(rf/subscribe [:get (conj db-path :data)])]
       (when-not data
         (rf/dispatch [::fetch]))
-      [:div {:style {:padding "10px 20px"
-                     :max-width "80em"
-                     :margin "auto"}}
+      [:div {:style {:padding "10px 20px"}}
        [message/display ::id]
        (if data
          [:<>

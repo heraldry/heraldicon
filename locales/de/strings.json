@@ -1235,7 +1235,7 @@
     "content": "Inhalt",
     "author": "Autor",
     "reporter": "Melder",
-    "moderator": "Moderator",
+    "by": "Von",
     "action": "Aktion",
     "date": "Datum",
     "deleted-content": "gelöscht",

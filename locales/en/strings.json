@@ -1243,7 +1243,7 @@
     "content": "Content",
     "author": "Author",
     "reporter": "Reporter",
-    "moderator": "Moderator",
+    "by": "By",
     "action": "Action",
     "date": "Date",
     "deleted-content": "deleted",
