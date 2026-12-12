@@ -9,6 +9,7 @@
     "users": "Benutzer",
     "contact": "Kontakt",
     "terms": "Nutzungsbedingungen",
+    "privacy": "Datenschutz",
     "account": "Konto",
     "login": "Einloggen",
     "logout": "Ausloggen",
@@ -1266,6 +1267,9 @@
       "pornography": "Pornografie",
       "other": "Sonstiges"
     }
+  },
+  "privacy": {
+    "title": "Datenschutz"
   },
   "terms": {
     "title": "Nutzungsbedingungen"

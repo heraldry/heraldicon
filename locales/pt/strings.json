@@ -7,7 +7,9 @@
   "ordinary": {
     "type": {}
   },
-  "menu": {},
+  "menu": {
+    "privacy": "Privacidade"
+  },
   "miscellaneous": {
     "search": "Procurar...",
     "png-width-hint": "Largura da imagem em píxeis. Larguras maiores dão mais detalhe e ficheiros maiores. A altura resulta das proporções."
@@ -392,6 +394,9 @@
       "pornography": "Pornografia",
       "other": "Outro"
     }
+  },
+  "privacy": {
+    "title": "Privacidade"
   },
   "terms": {
     "title": "Termos de utilização"

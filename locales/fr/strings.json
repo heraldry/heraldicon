@@ -10,6 +10,7 @@
     "charge-types": "Types de charge",
     "contact": "Contact",
     "terms": "Conditions",
+    "privacy": "Confidentialité",
     "account": "Mon Compte",
     "login": "Connexion",
     "logout": "Déconnexion",
@@ -1265,6 +1266,9 @@
       "pornography": "Pornographie",
       "other": "Autre"
     }
+  },
+  "privacy": {
+    "title": "Confidentialité"
   },
   "terms": {
     "title": "Conditions d'utilisation"

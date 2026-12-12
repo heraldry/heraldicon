@@ -11,6 +11,7 @@
     "moderation": "Moderation",
     "contact": "Contact",
     "terms": "Terms",
+    "privacy": "Privacy",
     "account": "Account",
     "login": "Login",
     "logout": "Logout",
@@ -1274,6 +1275,9 @@
       "pornography": "Pornography",
       "other": "Other"
     }
+  },
+  "privacy": {
+    "title": "Privacy"
   },
   "terms": {
     "title": "Terms of use",

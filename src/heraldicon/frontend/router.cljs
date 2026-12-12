@@ -17,6 +17,7 @@
    [heraldicon.frontend.maintenance :as maintenance]
    [heraldicon.frontend.moderation :as moderation]
    [heraldicon.frontend.news :as news]
+   [heraldicon.frontend.privacy :as privacy]
    [heraldicon.frontend.scroll-restoration :as scroll-restoration]
    [heraldicon.frontend.status :as status]
    [heraldicon.frontend.terms :as terms]
@@ -55,6 +56,10 @@
    ["/terms/"
     {:name :route.terms/main
      :view terms/view}]
+
+   ["/privacy/"
+    {:name :route.privacy/main
+     :view privacy/view}]
 
    ["/collections/"
     {:name :route.collection/list
