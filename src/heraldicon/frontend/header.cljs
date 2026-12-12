@@ -92,9 +92,9 @@
          [menu-item :route.user/list :string.menu/users]
          [menu-item :route.charge-types/main :string.menu/charge-types]
          [menu-item :route.moderation/main :string.menu/moderation]])
-      [menu-item :route.contact/main :string.menu/contact]
       [menu-item :route.terms/main :string.menu/terms]
-      [menu-item :route.privacy/main :string.menu/privacy]]
+      [menu-item :route.privacy/main :string.menu/privacy]
+      [menu-item :route.contact/main :string.menu/contact]]
      [:div {:style {:flex "1 1 1em"}}]
      [:ul.nav-menu.nav-menu-right
       [tutorial/selector]]
