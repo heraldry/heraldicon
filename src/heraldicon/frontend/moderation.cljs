@@ -58,9 +58,13 @@
 (defn- date [iso-string]
   (some-> iso-string (subs 0 10)))
 
+(def ^:private wrapping-style
+  {:white-space "normal"
+   :max-width "25vw"})
+
 (defn- entity-link [{:keys [entity-id entity-type entity-name entity-withheld]}]
   (let [raw-id (some-> entity-id (str/split #":" 2) last)]
-    [:<>
+    [:div {:style wrapping-style}
      (if entity-name
        [:a {:href (str (type-path entity-type) raw-id "/")}
         entity-name]
@@ -83,8 +87,7 @@
 
 (defn- free-text [text]
   (when-not (str/blank? text)
-    [:div {:style {:white-space "normal"
-                   :min-width "15em"}}
+    [:div {:style (assoc wrapping-style :min-width "15em")}
      text]))
 
 (def ^:private cell-style
