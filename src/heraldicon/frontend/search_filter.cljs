@@ -17,6 +17,7 @@
    [heraldicon.frontend.macros :as macros]
    [heraldicon.frontend.parameters :as parameters]
    [heraldicon.frontend.repository.charge-types :as repository.charge-types]
+   [heraldicon.frontend.repository.entity :as repository.entity]
    [heraldicon.frontend.repository.entity-search :as entity-search]
    [heraldicon.frontend.repository.user :as repository.user]
    [heraldicon.frontend.search-string :as search-string]
@@ -139,11 +140,17 @@
   @(rf/subscribe [:get (filter-charge-type-path id)]))
 
 (defn- result-card [id item-id kind on-select {:keys [selection-placeholder?
+                                                      selected-item
                                                       filter-tags
                                                       title-fn]
                                                :as options}]
   (let [{:keys [username]
-         :as item} @(rf/subscribe [::search-result-item id kind item-id])
+         :as item} (if selection-placeholder?
+                     ;; the selected item in its selected version, also when the
+                     ;; results don't contain it
+                     (when item-id
+                       (:entity @(rf/subscribe [::repository.entity/data item-id (:version selected-item)])))
+                     @(rf/subscribe [::search-result-item id kind item-id]))
         selected? false
         own-username (:username @(rf/subscribe [::session/data]))
         small? (= (get-list-mode id options) :small)
