@@ -124,9 +124,9 @@
             :style {:cursor "help"}}
      (name category)]))
 
-(defn- free-text [text]
+(defn- free-text [text & {:keys [style]}]
   (when-not (str/blank? text)
-    [:div {:style (assoc wrapping-style :min-width "15em")}
+    [:div {:style (merge wrapping-style {:min-width "15em"} style)}
      text]))
 
 (def ^:private cell-style
@@ -192,17 +192,21 @@
       [:string.moderation/date :string.moderation/action :string.moderation/content
        :string.moderation/author :string.moderation/reason :string.moderation/note
        :string.moderation/by]
-      (map (fn [{:keys [id created-at action username category note moderator] :as item}]
+      (map (fn [{:keys [id created-at action username category note report-comment moderator] :as item}]
              {:key id
               :cells [(date created-at)
                       (case action
                         :withhold [tr :string.moderation/withhold]
                         :reinstate [tr :string.moderation/reinstate]
+                        :dismiss [tr :string.moderation/dismiss]
                         (name action))
                       [entity-link item]
                       [user-link username]
                       [reason category]
-                      [free-text note]
+                      [:<>
+                       ;; the reporter's words, then the admin's
+                       [free-text report-comment :style {:font-style "italic"}]
+                       [free-text note]]
                       moderator]})
            items)])])
 
