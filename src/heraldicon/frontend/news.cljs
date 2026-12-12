@@ -14,7 +14,26 @@
   (or date (subs id 0 10)))
 
 (def posts
-  [{:id "2026-12-10"
+  [{:id "2026-12-12"
+    :title "Upgrade charges to their latest version"
+    :content
+    (fn []
+      [[:div.release-row
+        [:div.info
+         [:p "A coat of arms uses each charge in the version it had when you picked it. That is on purpose: when the author of a charge changes it later, your arms don't change behind your back."]
+         [:p "The downside was that you couldn't see when a charge had a newer version, and getting it was cumbersome: you had to select a different charge and then the original one again."]
+         [:p "Now the arms editor marks such charges with a green double arrow, next to the charge's name in the component tree and on the charge's preview in its form. A click on the arrow on the preview upgrades the charge to the latest version."]]
+        [:div
+         (release-image "/img/2026-12-12-release-update-charge-upgrade-indicator.png" :width "400px")]]
+
+       [:div.release-row
+        [:div.info
+         [:p "The charge selection also has a banner with a link that does the same."]
+         [:p "An upgrade keeps your settings for the charge, such as its position, size and tinctures. If you don't like the new version, undo brings the old one back."]]
+        [:div
+         (release-image "/img/2026-12-12-release-update-charge-upgrade-selection.png" :width "520px")]]])}
+
+   {:id "2026-12-10"
     :title "Content moderation"
     :content
     (fn []
