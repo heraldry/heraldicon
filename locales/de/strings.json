@@ -1232,6 +1232,8 @@
     "record": "Moderationsprotokoll",
     "no-actions": "Noch keine Moderationsaktionen.",
     "dismiss": "Verwerfen",
+    "dismiss-description": "Die Meldung wird geschlossen, der Inhalt bleibt sichtbar. Der Melder wird per E-Mail benachrichtigt.",
+    "dismiss-reason": "Grund, wird dem Melder mitgeteilt",
     "content": "Inhalt",
     "author": "Autor",
     "reporter": "Melder",

@@ -6,10 +6,12 @@
    [heraldicon.frontend.api :as api]
    [heraldicon.frontend.language :refer [tr]]
    [heraldicon.frontend.message :as message]
+   [heraldicon.frontend.modal :as modal]
    [heraldicon.frontend.status :as status]
    [heraldicon.frontend.title :as title]
    [heraldicon.frontend.user.session :as session]
    [re-frame.core :as rf]
+   [reagent.core :as r]
    [taoensso.timbre :as log]))
 
 (def ^:private db-path
@@ -42,18 +44,55 @@
               (get-in db (conj db-path :username))]}))
 
 (rf/reg-fx ::dismiss
-  (fn [[session report-id]]
+  (fn [[session report-id reason]]
     (go-catch
      (try
-       (<? (api/call :dismiss-report {:id report-id} session))
+       (<? (api/call :dismiss-report (cond-> {:id report-id}
+                                       (not (str/blank? reason)) (assoc :reason reason))
+                     session))
        (rf/dispatch [::fetch])
        (catch :default e
          (log/error e "dismissing report failed")
          (rf/dispatch [::message/set-error ::id (or (:message (ex-data e)) (.-message e))]))))))
 
 (rf/reg-event-fx ::dismiss
-  (fn [{:keys [db]} [_ report-id]]
-    {::dismiss [(session/data-from-db db) report-id]}))
+  (fn [{:keys [db]} [_ report-id reason]]
+    {::dismiss [(session/data-from-db db) report-id reason]}))
+
+(defn- dismiss-content [_report-id]
+  (let [reason (r/atom "")]
+    (fn [report-id]
+      [:div {:style {:width "25em"
+                     :max-width "80vw"}}
+       [:p {:style {:margin-top 0}}
+        [tr :string.moderation/dismiss-description]]
+       [:label {:for "moderation-dismiss-reason"
+                :style {:display "block"}}
+        [tr :string.moderation/dismiss-reason]
+        " (" [tr :string.moderation/optional] ")"]
+       [:textarea {:id "moderation-dismiss-reason"
+                   :rows 3
+                   :style {:width "100%"
+                           :box-sizing "border-box"}
+                   :value @reason
+                   :on-change #(reset! reason (-> % .-target .-value))}]
+       [:div.buttons {:style {:display "flex"
+                              :margin-top "10px"}}
+        [:div {:style {:flex "auto"}}]
+        [:button.button
+         {:type "button"
+          :style {:flex "initial"
+                  :margin-left "10px"}
+          :on-click #(modal/clear)}
+         [tr :string.button/cancel]]
+        [:button.button
+         {:type "button"
+          :style {:flex "initial"
+                  :margin-left "10px"}
+          :on-click (fn []
+                      (modal/clear)
+                      (rf/dispatch [::dismiss report-id @reason]))}
+         [tr :string.moderation/dismiss]]]])))
 
 (defn- date [iso-string]
   (some-> iso-string (subs 0 10)))
@@ -130,7 +169,9 @@
                       [free-text comment]
                       [user-link reporter]
                       [:button.button {:type "button"
-                                       :on-click #(rf/dispatch [::dismiss id])}
+                                       :on-click #(modal/create
+                                                   [tr :string.moderation/dismiss]
+                                                   [dismiss-content id])}
                        [tr :string.moderation/dismiss]]]})
            items)])])
 

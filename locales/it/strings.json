@@ -1215,6 +1215,8 @@
     "record": "Registro di moderazione",
     "no-actions": "Ancora nessuna azione di moderazione.",
     "dismiss": "Respingi",
+    "dismiss-description": "La segnalazione viene chiusa e il contenuto resta visibile. Il segnalatore viene avvisato via e-mail.",
+    "dismiss-reason": "Motivo, inviato al segnalatore",
     "content": "Contenuto",
     "author": "Autore",
     "reporter": "Segnalatore",

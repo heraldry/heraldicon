@@ -359,6 +359,8 @@
     "record": "Registo de moderação",
     "no-actions": "Ainda não há ações de moderação.",
     "dismiss": "Rejeitar",
+    "dismiss-description": "A denúncia é encerrada e o conteúdo continua visível. O denunciante é avisado por e-mail.",
+    "dismiss-reason": "Motivo, enviado ao denunciante",
     "content": "Conteúdo",
     "author": "Autor",
     "reporter": "Denunciante",

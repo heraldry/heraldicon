@@ -1231,6 +1231,8 @@
     "record": "Journal de modération",
     "no-actions": "Aucune action de modération pour l'instant.",
     "dismiss": "Rejeter",
+    "dismiss-description": "Le signalement est clos et le contenu reste visible. L'auteur du signalement est prévenu par e-mail.",
+    "dismiss-reason": "Motif, envoyé à l'auteur du signalement",
     "content": "Contenu",
     "author": "Auteur",
     "reporter": "Auteur du signalement",

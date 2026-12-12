@@ -1227,6 +1227,8 @@
     "record": "Registro de moderación",
     "no-actions": "Aún no hay acciones de moderación.",
     "dismiss": "Descartar",
+    "dismiss-description": "La denuncia se cierra y el contenido sigue visible. Se avisa al denunciante por correo electrónico.",
+    "dismiss-reason": "Motivo, se envía al denunciante",
     "content": "Contenido",
     "author": "Autor",
     "reporter": "Denunciante",

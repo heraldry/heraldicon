@@ -1240,6 +1240,8 @@
     "record": "Moderation record",
     "no-actions": "No moderation actions yet.",
     "dismiss": "Dismiss",
+    "dismiss-description": "The report is closed and the content stays visible. The reporter is notified by email.",
+    "dismiss-reason": "Reason, sent to the reporter",
     "content": "Content",
     "author": "Author",
     "reporter": "Reporter",
